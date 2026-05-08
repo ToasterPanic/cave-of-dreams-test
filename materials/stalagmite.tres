@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bn423gccnsj5s"]
+
+[ext_resource type="Texture2D" uid="uid://poepp7kmc5us" path="res://textures/stalagmite.png" id="1_3arcn"]
+
+[resource]
+albedo_texture = ExtResource("1_3arcn")
+texture_filter = 0
