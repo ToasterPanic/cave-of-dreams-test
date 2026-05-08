@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bxdnehietcpkj"]
 
+[ext_resource type="Script" uid="uid://dhfun46prq3uk" path="res://scripts/game.gd" id="1_gee14"]
 [ext_resource type="Script" uid="uid://crf3d7dpjvlsl" path="res://scripts/player_camera.gd" id="1_lnu2h"]
 [ext_resource type="Script" uid="uid://66iq60cxqomg" path="res://scripts/player.gd" id="1_yqjtg"]
 [ext_resource type="Texture2D" uid="uid://dp3jbqmr5toth" path="res://textures/character-body.png" id="3_p57ef"]
@@ -568,6 +569,7 @@ radius = 0.25
 height = 1.0
 
 [node name="Game" type="Node3D" unique_id=1358608749]
+script = ExtResource("1_gee14")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1781956012]
 use_collision = true
