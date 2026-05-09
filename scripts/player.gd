@@ -10,6 +10,7 @@ var face_left = false
 var combatable = true
 
 var iframes = 0
+var knockback_time = 0
 var health = 100
 
 @onready var game = get_parent()
@@ -18,6 +19,14 @@ var health = 100
 func hit_me():
 	iframes = 0.5
 	health -= 10
+	
+func on_hit(hitter: Node3D = null) -> void:
+	iframes = 0.8
+	
+	if hitter:
+		knockback_time = 0.25
+		velocity += hitter.global_position.direction_to(global_position) * 8
+		velocity.y = 0
 
 func _ready() -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
@@ -32,6 +41,9 @@ func _process(delta: float) -> void:
 		$DreamerBody/Body.modulate.a = 0.5
 	else:
 		$DreamerBody/Body.modulate.a = 1
+		
+	if knockback_time > 0:
+		knockback_time -= delta
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -39,9 +51,6 @@ func _physics_process(delta: float) -> void:
 		
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	var player_position = camera.unproject_position(global_transform.origin)
-	
-	print(viewport_half)
-	print(player_position)
 	
 	if face_left:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
@@ -106,15 +115,15 @@ func _physics_process(delta: float) -> void:
 					body.on_knockback()
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if direction:
+	if direction and (knockback_time <= 0):
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
 	else:
 		
-		velocity.x = move_toward(velocity.x, 0, SPEED)
-		velocity.z = move_toward(velocity.z, 0, SPEED)
+		velocity.x = move_toward(velocity.x, 0, delta * 24)
+		velocity.z = move_toward(velocity.z, 0, delta * 24)
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		

@@ -7,7 +7,7 @@ var face_rotation = null
 var face_left = false
 
 var combatable = false
-var health = 100
+var health = 40
 var mid_knockback = false
 
 @onready var player = get_parent().get_node("Player")
@@ -106,6 +106,11 @@ func _physics_process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0, delta * 16)
 
 	move_and_slide() 
+	
+	if player in $HitCollision.get_overlapping_bodies():
+		if player.iframes <= 0:
+			player.health -= 20
+			player.on_hit(self)
 	
 	if mid_knockback: mid_knockback = false
 		
