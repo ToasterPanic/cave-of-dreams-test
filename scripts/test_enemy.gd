@@ -10,8 +10,14 @@ var face_left = false
 var combatable = false
 var health = 100
 
+var iframes = 0
+
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
+
+func hit_me():
+	iframes = 0.5
+	health -= 10
 
 func _ready() -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
@@ -19,6 +25,12 @@ func _ready() -> void:
 	face_rotation = $DreamerBody.rotation.y
 
 func _physics_process(delta: float) -> void:
+	if iframes > 0:
+		iframes -= delta
+		$DreamerBody/Body.modulate.a = 0.5
+	else:
+		$DreamerBody/Body.modulate.a = 1
+	
 	$HealthLabel.text = str(health)
 	
 	if not is_on_floor():
@@ -34,7 +46,6 @@ func _physics_process(delta: float) -> void:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
 	else:
 		$DreamerBody.rotation.y = face_rotation
-	
 	
 	if combatable:
 		$DreamerBody/Body/ArmPivot.rotation.z = player_position.angle_to_point(get_viewport().get_mouse_position())
@@ -77,8 +88,9 @@ func _physics_process(delta: float) -> void:
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
 	else:
 		
-		velocity.x = move_toward(velocity.x, 0, SPEED)
-		velocity.z = move_toward(velocity.z, 0, SPEED)
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0, SPEED)
+			velocity.z = move_toward(velocity.z, 0, SPEED)
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		

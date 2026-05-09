@@ -572,7 +572,6 @@ animation = &"RESET"
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_p57ef"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_kvpfn"]
-graph_offset = Vector2(-228.28757, 27.085762)
 nodes/output/position = Vector2(1140, 140)
 nodes/jump/node = SubResource("AnimationNodeOneShot_u5sy4")
 nodes/jump/position = Vector2(860, 140)
@@ -619,7 +618,7 @@ pixel_size = 0.03
 texture_filter = 0
 texture = ExtResource("2_54k0m")
 
-[node name="ArmPivot" type="Node3D" parent="Body" unique_id=935537735]
+[node name="ArmPivot" type="Sprite3D" parent="Body" unique_id=1160612764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1500001, 0)
 
 [node name="FrontArm" type="Sprite3D" parent="Body/ArmPivot" unique_id=1602877548]

@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-const SPEED = 2.5
+const SPEED = 3.5
 const JUMP_VELOCITY = 4.5
 
 var walk_animation_time = 0
@@ -9,13 +9,29 @@ var face_left = false
 
 var combatable = true
 
+var iframes = 0
+var health = 100
+
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
+
+func hit_me():
+	iframes = 0.5
+	health -= 10
 
 func _ready() -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
 	$DreamerBody.rotation.x = 0
 	face_rotation = $DreamerBody.rotation.y
+	
+	LimboConsole.register_command(hit_me)
+	
+func _process(delta: float) -> void:
+	if iframes > 0:
+		iframes -= delta
+		$DreamerBody/Body.modulate.a = 0.5
+	else:
+		$DreamerBody/Body.modulate.a = 1
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -71,8 +87,23 @@ func _physics_process(delta: float) -> void:
 		var hits = $HitCollision.get_overlapping_bodies()
 		
 		for body in hits:
+			if body == self: continue
+			
 			if "health" in body:
 				body.health -= 10
+				
+				body.position.y += 0.2
+				body.velocity.y = 0.4
+				body.velocity += global_position.direction_to(body.global_position) * 5
+				
+				if body.velocity.length() > 5:
+					body.velocity = body.velocity.normalized() * 5
+					
+				if "mid_knockback" in body:
+					body.mid_knockback = true
+					
+				if "on_knockback" in body:
+					body.on_knockback()
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
