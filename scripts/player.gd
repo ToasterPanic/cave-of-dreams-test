@@ -13,12 +13,30 @@ var iframes = 0
 var knockback_time = 0
 var health = 100
 
+var combo_hits = 0
+var combo_timer = 0
+var swing_timer = 0
+
+var queue_swing = false
+
+var current_weapon = "test_sword"
+
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
 
 func hit_me():
 	iframes = 0.5
 	health -= 10
+	
+func get_my_weapon_info(value: String):
+	return get_weapon_info(current_weapon, value)
+	
+func get_weapon_info(weapon: String, value: String):
+	print(weapon, value)
+	if value in Global.weapons[weapon]: 
+		print("YAYA", Global.weapons[weapon][value])
+		return Global.weapons[weapon][value]
+	else: return null
 	
 func on_hit(hitter: Node3D = null) -> void:
 	iframes = 0.8
@@ -56,10 +74,11 @@ func _physics_process(delta: float) -> void:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
 	else:
 		$DreamerBody.rotation.y = face_rotation
+		
+	var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 	
 	if combatable:
-		var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
-		$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
+		#$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
 		$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
 		if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
@@ -69,12 +88,11 @@ func _physics_process(delta: float) -> void:
 		
 		if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
 			face_left = true
-			$DreamerBody/Body/ArmPivot.scale.y = -1
-			$DreamerBody/Body/ArmPivot.scale.x = -1
+			
 			var mouse_pos = get_viewport().get_mouse_position()
 			mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
 			
-			$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
+			#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
 		else:
 			face_left = false
 			$DreamerBody/Body/ArmPivot.scale.y = 1
@@ -95,29 +113,75 @@ func _physics_process(delta: float) -> void:
 			face_left = false
 		if input_dir.x < 0:
 			face_left = true
-		
-	if Input.is_action_just_pressed("attack"):
-		$DreamerBody/Body/ArmPivot/Slash.play("default")
-		var hits = $HitCollision.get_overlapping_bodies()
-		
-		for body in hits:
-			if body == self: continue
 			
-			if "health" in body:
-				body.health -= 10
-				
-				body.position.y += 0.2
-				body.velocity.y = 0.4
-				body.velocity += global_position.direction_to(body.global_position) * 5
-				
-				if body.velocity.length() > 5:
-					body.velocity = body.velocity.normalized() * 5
+	if swing_timer > 0: swing_timer -= delta
+	if combo_timer > 0:
+		combo_timer -= delta
+		if combo_timer <= 0:
+			combo_hits = 0
+		
+	if Input.is_action_just_pressed("attack") or queue_swing:
+		if swing_timer > 0:
+			if swing_timer < 0.1:
+				queue_swing = true
+		else:
+			queue_swing = false
+			
+			swing_timer = get_my_weapon_info("swing_time")
+			combo_timer = get_my_weapon_info("combo_timeout")
+			if swing_timer == null: swing_timer = 0.0
+			if combo_timer == null: combo_timer = 0.0
+			
+			combo_hits += 1
+			
+			var slash = load("res://scenes/effects/slash.tscn").instantiate()
+			game.add_child(slash)
+			slash.global_position = global_position
+			slash.rotation.x = face_rotation
+			slash.rotation.z = -mouse_point_angle + deg_to_rad(180)
+			slash.play_effect()
+			
+			var hits = $HitCollision.get_overlapping_bodies()
+			
+			var knockback = 0
+			var damage = 0
+			
+			if get_my_weapon_info("combo_weapon"):
+				if combo_hits < get_my_weapon_info("hits_to_finish"):
+					damage = get_my_weapon_info("damage_mid_combo")
+					knockback = get_my_weapon_info("knockback_mid_combo")
+				else:
+					damage = get_my_weapon_info("damage")
+					knockback = get_my_weapon_info("knockback")
 					
-				if "mid_knockback" in body:
-					body.mid_knockback = true
+					combo_hits = 0
 					
-				if "on_knockback" in body:
-					body.on_knockback()
+					swing_timer = get_my_weapon_info("swing_time_combo_finish")
+					if swing_timer == null: swing_timer = 0.0
+			else:
+				damage = get_my_weapon_info("damage")
+				knockback = get_my_weapon_info("knockback")
+				
+				combo_hits = 0
+			
+			for body in hits:
+				if body == self: continue
+				
+				if "health" in body:
+					body.health -= damage
+					
+					body.position.y += 0.2
+					body.velocity.y = 0.4
+					body.velocity += global_position.direction_to(body.global_position) * knockback
+					
+					if body.velocity.length() > knockback:
+						body.velocity = body.velocity.normalized() * knockback
+						
+					if "mid_knockback" in body:
+						body.mid_knockback = true
+						
+					if "on_knockback" in body:
+						body.on_knockback()
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction and (knockback_time <= 0):
