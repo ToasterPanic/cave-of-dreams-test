@@ -47,7 +47,9 @@ _subresources={
 },
 "nodes": {
 "PATH:mesh": {
-"generate/physics": true
+"generate/physics": true,
+"physics/layer": 255,
+"physics/mask": 255
 }
 }
 }

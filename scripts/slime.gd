@@ -40,6 +40,10 @@ func _ready() -> void:
 	$Body/Animator.play("idle")
 
 func _physics_process(delta: float) -> void:
+	if health <= 0:
+		queue_free()
+		return
+		
 	state_timer -= delta
 	
 	if state_timer < 0:
@@ -62,7 +66,7 @@ func _physics_process(delta: float) -> void:
 		$Body/Animator.play("idle")
 	elif (state == STATE_HIT) and is_on_floor():
 		state = STATE_IDLE
-		state_timer = 0
+		state_timer = 0.5
 		
 		$Body/Animator.play("idle")
 	

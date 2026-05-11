@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 const SPEED = 3.5
-const JUMP_VELOCITY = 4.5
+const JUMP_VELOCITY = 3.5
 
 var walk_animation_time = 0
 var face_rotation = null
@@ -57,12 +57,17 @@ func _physics_process(delta: float) -> void:
 	else:
 		$DreamerBody.rotation.y = face_rotation
 	
-	
 	if combatable:
-		$DreamerBody/Body/ArmPivot.rotation.z = player_position.angle_to_point(get_viewport().get_mouse_position())
-		$HitCollision.rotation.y = -$DreamerBody/Body/ArmPivot.rotation.z + face_rotation
+		var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
+		$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
+		$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
-		if ($DreamerBody/Body/ArmPivot.rotation_degrees.z < -90) or ($DreamerBody/Body/ArmPivot.rotation_degrees.z > 90):
+		if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
+			$HitCollision/Shape.shape.size.x = 1.5
+		else:
+			$HitCollision/Shape.shape.size.x = 1.2
+		
+		if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
 			face_left = true
 			$DreamerBody/Body/ArmPivot.scale.y = -1
 			$DreamerBody/Body/ArmPivot.scale.x = -1
