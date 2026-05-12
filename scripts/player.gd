@@ -137,8 +137,7 @@ func _physics_process(delta: float) -> void:
 			var slash = load("res://scenes/effects/slash.tscn").instantiate()
 			game.add_child(slash)
 			slash.global_position = global_position
-			slash.rotation.x = face_rotation
-			slash.rotation.z = -mouse_point_angle + deg_to_rad(180)
+			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
 			slash.play_effect()
 			
 			var hits = $HitCollision.get_overlapping_bodies()
@@ -182,6 +181,11 @@ func _physics_process(delta: float) -> void:
 						
 					if "on_knockback" in body:
 						body.on_knockback()
+						
+					var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
+					game.add_child(damage_text)
+					damage_text.global_position = body.global_position
+					damage_text.get_node("Label").text = str(floor(damage))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction and (knockback_time <= 0):

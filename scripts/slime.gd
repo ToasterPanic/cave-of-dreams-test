@@ -6,8 +6,7 @@ const JUMP_VELOCITY = 4.5
 var face_rotation = null
 var face_left = false
 
-var combatable = false
-var health = 40
+var health = 35
 var mid_knockback = false
 
 @onready var player = get_parent().get_node("Player")
@@ -17,6 +16,7 @@ enum {
 	STATE_JUMP,
 	STATE_LEAP,
 	STATE_HIT,
+	STATE_DEATH
 }
 
 var state = STATE_IDLE
@@ -40,9 +40,10 @@ func _ready() -> void:
 	$Body/Animator.play("idle")
 
 func _physics_process(delta: float) -> void:
-	if health <= 0:
-		queue_free()
-		return
+	if (health <= 0) and (state != STATE_DEATH):
+		state = STATE_DEATH
+		state_timer = 0.75
+		$Body/Animator.play("jump")
 		
 	state_timer -= delta
 	
@@ -59,6 +60,9 @@ func _physics_process(delta: float) -> void:
 			velocity = global_position.direction_to(player.global_position) * 3
 			velocity.y = 3
 			
+		elif state == STATE_DEATH:
+			queue_free()
+			
 	elif (state == STATE_LEAP) and is_on_floor():
 		state = STATE_IDLE
 		state_timer = randf_range(0.8, 1.5)
@@ -69,6 +73,8 @@ func _physics_process(delta: float) -> void:
 		state_timer = 0.5
 		
 		$Body/Animator.play("idle")
+	elif (state == STATE_DEATH):
+		pass
 	
 	if iframes > 0:
 		iframes -= delta
@@ -76,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		$Body.modulate.a = 1
 	
-	$HealthLabel.text = str(health)
+	#wa$HealthLabel.text = str(health)
 	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -89,22 +95,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		$Body.rotation.y = face_rotation
 	
-	
-	var input_dir := Vector2.ZERO
-	if not combatable:
-		if input_dir.x > 0:
-			face_left = false
-		if input_dir.x < 0:
-			face_left = true
-	
-	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if is_on_floor() and not mid_knockback:
-		if direction:
-			velocity.x = direction.x * SPEED
-			velocity.z = direction.z * SPEED
-		else:
-			velocity.x = move_toward(velocity.x, 0, delta * 16)
-			velocity.z = move_toward(velocity.z, 0, delta * 16)
+		velocity.x = move_toward(velocity.x, 0, delta * 16)
+		velocity.z = move_toward(velocity.z, 0, delta * 16)
 
 	move_and_slide() 
 	

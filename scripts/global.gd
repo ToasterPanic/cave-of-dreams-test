@@ -11,7 +11,7 @@ const weapons = {
 		"damage_mid_combo": 10,
 		
 		"knockback": 3.5,
-		"knockback_mid_combo": 0.25,
+		"knockback_mid_combo": 0.75,
 		"stun_time": 0.4,
 	}
 }

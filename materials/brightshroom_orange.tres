@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dkx2w75felif2"]
+
+[ext_resource type="Texture2D" uid="uid://gotb5lmbe8ve" path="res://textures/brightshroom_orange.png" id="1_k7ca7"]
+
+[resource]
+albedo_texture = ExtResource("1_k7ca7")
+emission_enabled = true
+emission_energy_multiplier = 0.66
+emission_texture = ExtResource("1_k7ca7")
+texture_filter = 0
+disable_receive_shadows = true

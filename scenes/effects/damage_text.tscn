@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://b2w6hcvr8mimm"]
+
+[ext_resource type="Script" uid="uid://dwcbey8lgg1p2" path="res://scripts/effects/damage_text.gd" id="1_2aaxa"]
+[ext_resource type="FontFile" uid="uid://dkc6bfd6b4ibs" path="res://fonts/Handwritingg3.ttf" id="1_24n7w"]
+
+[node name="DamageText" type="RigidBody3D" unique_id=670799148]
+mass = 0.001
+script = ExtResource("1_2aaxa")
+
+[node name="Label" type="Label3D" parent="." unique_id=1717375385]
+pixel_size = 0.001
+billboard = 1
+no_depth_test = true
+fixed_size = true
+render_priority = 100
+outline_render_priority = 99
+modulate = Color(1, 0, 0, 1)
+text = "96"
+font = ExtResource("1_24n7w")
+font_size = 48

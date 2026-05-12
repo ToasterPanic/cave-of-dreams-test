@@ -3,15 +3,14 @@
 [ext_resource type="Script" uid="uid://dhfun46prq3uk" path="res://scripts/game.gd" id="1_gee14"]
 [ext_resource type="Script" uid="uid://crf3d7dpjvlsl" path="res://scripts/player_camera.gd" id="1_lnu2h"]
 [ext_resource type="Script" uid="uid://66iq60cxqomg" path="res://scripts/player.gd" id="1_yqjtg"]
+[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="2_gee14"]
 [ext_resource type="Texture2D" uid="uid://b6krbvbco0jt6" path="res://textures/shadow.png" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://cnii80nh1mxr2" path="res://scenes/assets/dreamer_body.tscn" id="4_p57ef"]
 [ext_resource type="PackedScene" uid="uid://b0kty7juk7rfo" path="res://models/stalagmite.gltf" id="5_iywne"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/slime.tscn" id="6_u5sy4"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lbhrr"]
-albedo_color = Color(0.61, 0.28791997, 0.17079999, 1)
-
-[sub_resource type="Environment" id="Environment_uwrxv"]
+[ext_resource type="PackedScene" uid="uid://co5p7h3exggvh" path="res://scenes/enemies/slime.tscn" id="6_u5sy4"]
+[ext_resource type="PackedScene" uid="uid://b6otq05jy7m6d" path="res://scenes/prefabs/brightshroom.tscn" id="9_vtaks"]
+[ext_resource type="PackedScene" uid="uid://boelsm35tk0k6" path="res://scenes/prefabs/brightshroom_orange.tscn" id="10_kvpfn"]
+[ext_resource type="PackedScene" uid="uid://b2w6hcvr8mimm" path="res://scenes/effects/damage_text.tscn" id="11_kvpfn"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
 
@@ -22,6 +21,12 @@ size = Vector3(1.2, 1, 1.3)
 radius = 0.15
 height = 1.0
 
+[sub_resource type="Environment" id="Environment_uwrxv"]
+background_mode = 1
+background_color = Color(0.21272367, 0.00026760699, 0.30778188, 1)
+tonemap_mode = 2
+volumetric_fog_enabled = true
+
 [node name="Game" type="Node3D" unique_id=1358608749]
 script = ExtResource("1_gee14")
 
@@ -31,11 +36,10 @@ use_collision = true
 collision_layer = 255
 collision_mask = 255
 size = Vector3(16, 1, 16)
-material = SubResource("StandardMaterial3D_lbhrr")
+material = ExtResource("2_gee14")
 
 [node name="PlayerCamera" type="Camera3D" parent="." unique_id=1101523944]
 transform = Transform3D(0.7071067, -0.40557978, 0.5792279, 0, 0.819152, 0.5735764, -0.7071067, -0.40557978, 0.5792279, 4, 6.5, 4)
-environment = SubResource("Environment_uwrxv")
 attributes = SubResource("CameraAttributesPractical_yqjtg")
 fov = 65.0
 script = ExtResource("1_lnu2h")
@@ -72,9 +76,18 @@ target_position = Vector3(0, -16, 0)
 [node name="Slime" parent="." unique_id=393738189 instance=ExtResource("6_u5sy4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, -3.81)
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1000747668]
-transform = Transform3D(5.337265e-08, 0.90171933, -0.4323222, -0.3453802, 0.40571806, 0.8462301, 0.93846303, 0.14931537, 0.31143594, 0, 0, 0)
-shadow_enabled = true
-
 [node name="Stalagmite" parent="." unique_id=39322424 instance=ExtResource("5_iywne")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48141205, 3)
+
+[node name="blockbench_export" parent="." unique_id=1509742770 instance=ExtResource("9_vtaks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4827318, 0.4921612, -1.048477)
+
+[node name="blockbench_export2" parent="." unique_id=992880863 instance=ExtResource("10_kvpfn")]
+transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 2.7356708, 0.49367946, 3.0695834)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1956400862]
+environment = SubResource("Environment_uwrxv")
+
+[node name="DamageText" parent="." unique_id=670799148 instance=ExtResource("11_kvpfn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.23, 0)
+gravity_scale = 2.5

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dkiydumtthgk7"]
+[gd_scene format=3 uid="uid://co5p7h3exggvh"]
 
 [ext_resource type="Script" uid="uid://c7gns73bldktx" path="res://scripts/slime.gd" id="1_4h4y0"]
 [ext_resource type="Texture2D" uid="uid://b6krbvbco0jt6" path="res://textures/shadow.png" id="2_b58ev"]
@@ -152,15 +152,9 @@ shape = SubResource("CapsuleShape3D_0tnpc")
 [node name="Floorcast" type="RayCast3D" parent="." unique_id=216872080]
 target_position = Vector3(0, -16, 0)
 
-[node name="HealthLabel" type="Label3D" parent="." unique_id=933867608]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8399999, 0)
-pixel_size = 0.01
-billboard = 1
-text = "hello!"
-
 [node name="Body" type="Sprite3D" parent="." unique_id=1136011871]
-transform = Transform3D(0.7, 0, 0, 0, 1.3, 0, 0, 0, 1, 0, 0.05, 0)
 pixel_size = 0.03
+shaded = true
 texture_filter = 0
 texture = ExtResource("3_ankfk")
 

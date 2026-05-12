@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://boelsm35tk0k6"]
+
+[ext_resource type="PackedScene" uid="uid://cj2yeoom4w7d1" path="res://models/brightshroom.gltf" id="1_jlgeb"]
+[ext_resource type="Material" uid="uid://dkx2w75felif2" path="res://materials/brightshroom_orange.tres" id="2_8mb4p"]
+
+[node name="blockbench_export" unique_id=1509742770 instance=ExtResource("1_jlgeb")]
+
+[node name="mesh" parent="." index="0" unique_id=360524914]
+surface_material_override/0 = ExtResource("2_8mb4p")
+
+[node name="mesh2" parent="." index="1" unique_id=978628742]
+surface_material_override/0 = ExtResource("2_8mb4p")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." index="2" unique_id=474035198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(1, 0.51865834, 0.3416382, 1)
+light_energy = 1.265
+shadow_enabled = true
