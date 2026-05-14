@@ -3,7 +3,7 @@ extends CharacterBody3D
 const SPEED = 2.5
 const JUMP_VELOCITY = 4.5
 
-var face_rotation = null
+var face_rotation = 0
 var face_left = false
 
 var health = 35
@@ -33,13 +33,12 @@ func on_knockback() -> void:
 	$Body/Animator.play("leap")
 
 func _ready() -> void:
-	$Body.look_at(game.get_node("PlayerCamera").global_position)
-	$Body.rotation.x = 0
-	face_rotation = $Body.rotation.y
 	
 	$Body/Animator.play("idle")
 
 func _physics_process(delta: float) -> void:
+	face_rotation = player.get_node("DreamerBody").global_rotation.y
+	
 	if (health <= 0) and (state != STATE_DEATH):
 		state = STATE_DEATH
 		state_timer = 0.75

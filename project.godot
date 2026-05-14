@@ -89,6 +89,12 @@ limbo_console_search_history={
 ]
 }
 
+[layer_names]
+
+3d_physics/layer_1="player"
+3d_physics/layer_2="enemies"
+3d_physics/layer_9="camera"
+
 [navigation]
 
 3d/default_cell_size=0.05

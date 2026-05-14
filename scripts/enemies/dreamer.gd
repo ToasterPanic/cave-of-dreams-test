@@ -4,7 +4,7 @@ const SPEED = 2.5
 const JUMP_VELOCITY = 3.5
 
 var walk_animation_time = 0
-var face_rotation = null
+var face_rotation = 0
 var face_left = false
 
 var combatable = true
@@ -51,11 +51,12 @@ func on_knockback(hitter: Node3D = null) -> void:
 	state_timer = 0.5
 
 func _ready() -> void:
-	$DreamerBody.rotation.x = 0
-	face_rotation = player.face_rotation
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	
 func _process(delta: float) -> void:
+	$DreamerBody.rotation.x = 0
+	face_rotation = player.face_rotation
+	
 	if iframes > 0:
 		iframes -= delta
 		$DreamerBody/Body.modulate.a = 0.5

@@ -4,7 +4,7 @@ const SPEED = 3.5
 const JUMP_VELOCITY = 3.5
 
 var walk_animation_time = 0
-var face_rotation = null
+var face_rotation = 0
 var face_left = false
 
 var combatable = true
@@ -45,13 +45,10 @@ func on_hit(hitter: Node3D = null) -> void:
 		velocity.y = 0
 
 func _ready() -> void:
-	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
-	$DreamerBody.rotation.x = 0
-	face_rotation = $DreamerBody.rotation.y
-	
 	LimboConsole.register_command(hit_me)
 	
 func _process(delta: float) -> void:
+	
 	if iframes > 0:
 		iframes -= delta
 		$DreamerBody/Body.modulate.a = 0.5
@@ -62,6 +59,11 @@ func _process(delta: float) -> void:
 		knockback_time -= delta
 
 func _physics_process(delta: float) -> void:
+	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
+	$DreamerBody.rotation.x = 0
+	face_rotation = $DreamerBody.rotation.y
+	if not face_rotation: face_rotation = 0
+	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 		
