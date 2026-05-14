@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 Global="*uid://4hvgybxt05qj"
 LimboConsole="*uid://dyxornv8vwibg"
 
+[display]
+
+window/size/sharp_corners=true
+
 [editor]
 
 movie_writer/movie_file="/home/lukas/Videos/movie/movie.avi"

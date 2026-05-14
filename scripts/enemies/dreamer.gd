@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-	var direction = Vector2.ZERO
+	var direction = Vector3.ZERO
 	
 	state_timer -= delta
 	
@@ -154,11 +154,16 @@ func _physics_process(delta: float) -> void:
 		
 		if state_timer <= 0:
 			state = STATE_APPROACH_ENEMY
+			
+	var camera_right = game.get_node("PlayerCamera").global_transform.basis.x
 	
-	if direction.x > 0:
-		face_left = false
-	if direction.x < 0:
-		face_left = true
+	if typeof(camera_right) == TYPE_VECTOR3:
+		var dot_direction = direction.dot(camera_right)
+		
+		if dot_direction > 0:
+			face_left = false
+		if dot_direction < 0:
+			face_left = true
 	
 	if direction and (knockback_time <= 0):
 		velocity.x = direction.x * SPEED
