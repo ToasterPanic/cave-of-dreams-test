@@ -20,9 +20,17 @@ config/icon="res://icon.svg"
 Global="*uid://4hvgybxt05qj"
 LimboConsole="*uid://dyxornv8vwibg"
 
+[editor]
+
+movie_writer/movie_file="/home/lukas/Videos/movie/movie.avi"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_super-wakatime/plugin.cfg", "res://addons/limbo_console/plugin.cfg")
+
+[global_group]
+
+navigation_mesh_source_group=""
 
 [input]
 
@@ -80,6 +88,11 @@ limbo_console_search_history={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":true,"meta_pressed":false,"pressed":false,"keycode":82,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
+
+[navigation]
+
+3d/default_cell_size=0.05
+3d/default_cell_height=0.05
 
 [physics]
 

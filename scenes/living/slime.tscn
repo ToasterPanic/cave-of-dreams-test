@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://co5p7h3exggvh"]
 
-[ext_resource type="Script" uid="uid://c7gns73bldktx" path="res://scripts/slime.gd" id="1_4h4y0"]
+[ext_resource type="Script" uid="uid://c7gns73bldktx" path="res://scripts/enemies/slime.gd" id="1_4h4y0"]
 [ext_resource type="Texture2D" uid="uid://b6krbvbco0jt6" path="res://textures/shadow.png" id="2_b58ev"]
 [ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="3_ankfk"]
 

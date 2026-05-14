@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bekoyi2mq1aiw"]
+
+[ext_resource type="Texture2D" uid="uid://cubqnw40nk224" path="res://textures/tile/stone_wall.png" id="1_r8c0v"]
+
+[resource]
+albedo_texture = ExtResource("1_r8c0v")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+texture_filter = 0

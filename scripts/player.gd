@@ -32,9 +32,7 @@ func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon, value)
 	
 func get_weapon_info(weapon: String, value: String):
-	print(weapon, value)
 	if value in Global.weapons[weapon]: 
-		print("YAYA", Global.weapons[weapon][value])
 		return Global.weapons[weapon][value]
 	else: return null
 	
@@ -72,13 +70,14 @@ func _physics_process(delta: float) -> void:
 	
 	if face_left:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
 	else:
 		$DreamerBody.rotation.y = face_rotation
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
 		
 	var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 	
 	if combatable:
-		#$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
 		$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
 		if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
@@ -97,11 +96,15 @@ func _physics_process(delta: float) -> void:
 			face_left = false
 			$DreamerBody/Body/ArmPivot.scale.y = 1
 			$DreamerBody/Body/ArmPivot.scale.x = 1
+			
+		$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	else:
 		$DreamerBody/Body/ArmPivot.global_rotation.y = face_rotation
 		$DreamerBody/Body/ArmPivot.scale.y = 1
 		$DreamerBody/Body/ArmPivot.scale.x = 1
 		$DreamerBody/Body/ArmPivot.rotation.z = 0
+			
+		$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
 	
 	if Input.is_action_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -139,6 +142,8 @@ func _physics_process(delta: float) -> void:
 			slash.global_position = global_position
 			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
 			slash.play_effect()
+			
+			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			
 			var hits = $HitCollision.get_overlapping_bodies()
 			
