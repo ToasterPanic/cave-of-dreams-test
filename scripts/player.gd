@@ -174,9 +174,14 @@ func _physics_process(delta: float) -> void:
 				if "health" in body:
 					body.health -= damage
 					
+					var knockback_pos = global_position
+					knockback_pos.y = 0
+					var knockback_body_pos = body.global_position
+					knockback_body_pos.y = 0
+					
 					body.position.y += 0.2
 					body.velocity.y = 0.4
-					body.velocity += global_position.direction_to(body.global_position) * knockback
+					body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
 					
 					if body.velocity.length() > knockback:
 						body.velocity = body.velocity.normalized() * knockback

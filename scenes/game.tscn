@@ -194,10 +194,9 @@ script = ExtResource("12_trtic")
 [node name="HitCollision" type="Area3D" parent="Dreamer" unique_id=1754593615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1500001, 0)
 collision_layer = 0
-collision_mask = 2
 
 [node name="Shape" type="CollisionShape3D" parent="Dreamer/HitCollision" unique_id=1642136717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
 shape = SubResource("BoxShape3D_trtic")
 
 [node name="DreamerBody" parent="Dreamer" unique_id=595793987 instance=ExtResource("4_p57ef")]

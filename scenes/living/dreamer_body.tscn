@@ -189,6 +189,21 @@ tracks/14/keys = {
 "values": [Vector3(0, 0, 0)]
 }
 
+[sub_resource type="Animation" id="Animation_lg4u0"]
+resource_name = "charge_weapon"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/ArmPivot:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, -1.134464)]
+}
+
 [sub_resource type="Animation" id="Animation_u5sy4"]
 resource_name = "fall"
 length = 0.2
@@ -730,6 +745,7 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vtaks"]
 _data = {
 &"RESET": SubResource("Animation_gee14"),
+&"charge_weapon": SubResource("Animation_lg4u0"),
 &"fall": SubResource("Animation_u5sy4"),
 &"hold_weapon": SubResource("Animation_yptk5"),
 &"jump": SubResource("Animation_p57ef"),
@@ -757,8 +773,15 @@ animation = &"hold_weapon"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ny5xw"]
 animation = &"swing_weapon"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lg4u0"]
+animation = &"charge_weapon"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p57ef"]
 animation = &"jump"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_1speq"]
+filter_enabled = true
+filters = ["Body/ArmPivot:rotation"]
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_gee14"]
 
@@ -791,8 +814,8 @@ filters = ["Body/ArmPivot:rotation"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_p57ef"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_kvpfn"]
-graph_offset = Vector2(242.94073, -68.15653)
-nodes/output/position = Vector2(2140, 100)
+graph_offset = Vector2(601.4115, -104.36627)
+nodes/output/position = Vector2(2500, 60)
 nodes/jump/node = SubResource("AnimationNodeOneShot_u5sy4")
 nodes/jump/position = Vector2(860, 100)
 nodes/reset/node = SubResource("AnimationNodeAnimation_0tnpc")
@@ -829,7 +852,11 @@ nodes/swing_weapon/node = SubResource("AnimationNodeOneShot_06ej8")
 nodes/swing_weapon/position = Vector2(1900, 60)
 "nodes/Animation 6/node" = SubResource("AnimationNodeAnimation_ny5xw")
 "nodes/Animation 6/position" = Vector2(1700, 340)
-node_connections = [&"output", 0, &"swing_weapon", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"jump", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"Add2", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6"]
+nodes/charge_weapon/node = SubResource("AnimationNodeOneShot_1speq")
+nodes/charge_weapon/position = Vector2(2180, 60)
+"nodes/Animation 7/node" = SubResource("AnimationNodeAnimation_lg4u0")
+"nodes/Animation 7/position" = Vector2(2000, 340)
+node_connections = [&"output", 0, &"charge_weapon", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"jump", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"Add2", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6", &"charge_weapon", 0, &"swing_weapon", &"charge_weapon", 1, &"Animation 7"]
 
 [node name="DreamerBody" type="Node3D" unique_id=723408850]
 script = ExtResource("1_54k0m")
@@ -913,3 +940,6 @@ parameters/hold_weapon/blend_amount = 0.0
 parameters/swing_weapon/active = false
 parameters/swing_weapon/internal_active = false
 parameters/swing_weapon/request = 0
+parameters/charge_weapon/active = false
+parameters/charge_weapon/internal_active = false
+parameters/charge_weapon/request = 0

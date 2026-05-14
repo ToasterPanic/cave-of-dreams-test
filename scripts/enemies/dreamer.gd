@@ -9,19 +9,24 @@ var face_left = false
 
 var combatable = true
 
-var iframes = 0
-var knockback_time = 0
-var health = 100
+var iframes := 0.0
+var knockback_time := 0.0
+var health := 100.0
 
 
-var current_weapon = "test_sword"
+var current_weapon := "test_sword"
 
 enum {
 	STATE_IDLE,
 	STATE_APPROACH_ENEMY,
 	STATE_CHARGE_ATTACK,
-	STATE_ATTACK
+	STATE_ATTACK,
+	STATE_HIT,
+	STATE_DEAD,
 }
+
+var state = STATE_APPROACH_ENEMY
+var state_timer := 0.0
 
 @onready var game = get_parent()
 @onready var player = game.get_node("Player")
@@ -41,18 +46,14 @@ func get_weapon_info(weapon: String, value: String):
 		return Global.weapons[weapon][value]
 	else: return null
 	
-func on_hit(hitter: Node3D = null) -> void:
-	iframes = 0.8
-	
-	if hitter:
-		knockback_time = 0.25
-		velocity += hitter.global_position.direction_to(global_position) * 8
-		velocity.y = 0
+func on_knockback(hitter: Node3D = null) -> void:
+	state = STATE_HIT 
+	state_timer = 0.5
 
 func _ready() -> void:
-	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
 	$DreamerBody.rotation.x = 0
-	face_rotation = $DreamerBody.rotation.y
+	face_rotation = player.face_rotation
+	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	
 func _process(delta: float) -> void:
 	if iframes > 0:
@@ -82,7 +83,6 @@ func _physics_process(delta: float) -> void:
 	
 	if combatable:
 		#$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
-		$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
 		if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
 			$HitCollision/Shape.shape.size.x = 1.5
@@ -110,11 +110,49 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-	navigation_agent.set_target_position(player.global_position)
-			
-	var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+	var direction = Vector2.ZERO
+	
+	state_timer -= delta
+	
+	if state == STATE_APPROACH_ENEMY:
+		navigation_agent.set_target_position(player.global_position)
+				
+		var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+		direction = global_position.direction_to(next_path_position)
 		
-	var direction = global_position.direction_to(next_path_position)
+		if (player.global_position - global_position).length() < 1:
+			state = STATE_CHARGE_ATTACK
+			state_timer = 1
+			
+			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	elif state == STATE_CHARGE_ATTACK:
+		$HitCollision.look_at(player.global_position)
+		$HitCollision.rotation.x = 0
+			
+		if state_timer <= 0:
+			state = STATE_ATTACK
+			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+			
+			var slash = load("res://scenes/effects/slash.tscn").instantiate()
+			game.add_child(slash)
+			slash.global_position = global_position
+			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)
+			slash.play_effect()
+			
+			if player in $HitCollision.get_overlapping_bodies():
+				if player.iframes <= 0:
+					player.health -= 20
+					player.on_hit(self)
+					
+			state_timer = 0.5
+	elif state == STATE_ATTACK:
+		if state_timer <= 0:
+			state = STATE_APPROACH_ENEMY
+	elif state == STATE_HIT:
+		$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+		
+		if state_timer <= 0:
+			state = STATE_APPROACH_ENEMY
 	
 	if direction.x > 0:
 		face_left = false
