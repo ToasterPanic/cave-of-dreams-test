@@ -204,6 +204,107 @@ tracks/0/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, -1.134464)]
 }
 
+[sub_resource type="Animation" id="Animation_imh1v"]
+resource_name = "dead"
+length = 0.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/FrontLeg:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.045, -0.09000015, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/FrontLeg:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.10471976)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/BackLeg:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-0.044999994, -0.09000015, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Body/BackLeg:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.10471976)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Body:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -0.35, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Body:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -1.5707964)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Body/ArmPivot/FrontArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.61086524)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Body/ArmPivot/BackArm:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -1.134464)]
+}
+
 [sub_resource type="Animation" id="Animation_u5sy4"]
 resource_name = "fall"
 length = 0.2
@@ -291,6 +392,107 @@ tracks/6/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Vector3(0, 0, 1.134464)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Body/ArmPivot/BackArm:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -1.134464)]
+}
+
+[sub_resource type="Animation" id="Animation_1speq"]
+resource_name = "hit"
+length = 0.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/FrontLeg:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.045, -0.09000015, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/FrontLeg:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.10471976)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/BackLeg:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-0.044999994, -0.09000015, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Body/BackLeg:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.10471976)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Body:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Body:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Body/ArmPivot/FrontArm:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.61086524)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -746,7 +948,9 @@ tracks/0/keys = {
 _data = {
 &"RESET": SubResource("Animation_gee14"),
 &"charge_weapon": SubResource("Animation_lg4u0"),
+&"dead": SubResource("Animation_imh1v"),
 &"fall": SubResource("Animation_u5sy4"),
+&"hit": SubResource("Animation_1speq"),
 &"hold_weapon": SubResource("Animation_yptk5"),
 &"jump": SubResource("Animation_p57ef"),
 &"leap": SubResource("Animation_vtaks"),
@@ -776,6 +980,12 @@ animation = &"swing_weapon"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lg4u0"]
 animation = &"charge_weapon"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1speq"]
+animation = &"hit"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_imh1v"]
+animation = &"dead"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p57ef"]
 animation = &"jump"
 
@@ -783,10 +993,14 @@ animation = &"jump"
 filter_enabled = true
 filters = ["Body/ArmPivot:rotation"]
 
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_0ul0u"]
+
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_gee14"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u5sy4"]
 animation = &"fall"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_imh1v"]
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_54k0m"]
 filter_enabled = true
@@ -814,8 +1028,8 @@ filters = ["Body/ArmPivot:rotation"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_p57ef"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_kvpfn"]
-graph_offset = Vector2(601.4115, -104.36627)
-nodes/output/position = Vector2(2500, 60)
+graph_offset = Vector2(246.604, -45.23578)
+nodes/output/position = Vector2(3580, 40)
 nodes/jump/node = SubResource("AnimationNodeOneShot_u5sy4")
 nodes/jump/position = Vector2(860, 100)
 nodes/reset/node = SubResource("AnimationNodeAnimation_0tnpc")
@@ -837,26 +1051,34 @@ nodes/fall_anim/position = Vector2(260, 400)
 nodes/leap/node = SubResource("AnimationNodeBlend2_kvpfn")
 nodes/leap/position = Vector2(670.4032, 137.15503)
 nodes/Add2/node = SubResource("AnimationNodeAdd2_06ej8")
-nodes/Add2/position = Vector2(1220, 100)
+nodes/Add2/position = Vector2(3360, 40)
 nodes/layering/node = SubResource("AnimationNodeBlend2_ny5xw")
-nodes/layering/position = Vector2(1060, 280)
+nodes/layering/position = Vector2(3360, 320)
 "nodes/Animation 3/node" = SubResource("AnimationNodeAnimation_54k0m")
-"nodes/Animation 3/position" = Vector2(860, 400)
+"nodes/Animation 3/position" = Vector2(3100, 400)
 "nodes/Animation 4/node" = SubResource("AnimationNodeAnimation_yptk5")
-"nodes/Animation 4/position" = Vector2(860, 580)
+"nodes/Animation 4/position" = Vector2(3100, 580)
 nodes/hold_weapon/node = SubResource("AnimationNodeBlend2_54k0m")
-nodes/hold_weapon/position = Vector2(1560, 80)
+nodes/hold_weapon/position = Vector2(1220, 80)
 "nodes/Animation 5/node" = SubResource("AnimationNodeAnimation_06ej8")
-"nodes/Animation 5/position" = Vector2(1380, 360)
+"nodes/Animation 5/position" = Vector2(1040, 360)
 nodes/swing_weapon/node = SubResource("AnimationNodeOneShot_06ej8")
-nodes/swing_weapon/position = Vector2(1900, 60)
+nodes/swing_weapon/position = Vector2(1560, 60)
 "nodes/Animation 6/node" = SubResource("AnimationNodeAnimation_ny5xw")
-"nodes/Animation 6/position" = Vector2(1700, 340)
+"nodes/Animation 6/position" = Vector2(1360, 340)
 nodes/charge_weapon/node = SubResource("AnimationNodeOneShot_1speq")
-nodes/charge_weapon/position = Vector2(2180, 60)
+nodes/charge_weapon/position = Vector2(1840, 60)
 "nodes/Animation 7/node" = SubResource("AnimationNodeAnimation_lg4u0")
-"nodes/Animation 7/position" = Vector2(2000, 340)
-node_connections = [&"output", 0, &"charge_weapon", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"jump", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"Add2", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6", &"charge_weapon", 0, &"swing_weapon", &"charge_weapon", 1, &"Animation 7"]
+"nodes/Animation 7/position" = Vector2(1660, 340)
+nodes/hit/node = SubResource("AnimationNodeBlend2_imh1v")
+nodes/hit/position = Vector2(2140, 60)
+"nodes/Animation 8/node" = SubResource("AnimationNodeAnimation_1speq")
+"nodes/Animation 8/position" = Vector2(2000, 300)
+nodes/dead/node = SubResource("AnimationNodeBlend2_0ul0u")
+nodes/dead/position = Vector2(2440, 60)
+"nodes/Animation 9/node" = SubResource("AnimationNodeAnimation_imh1v")
+"nodes/Animation 9/position" = Vector2(2280, 320)
+node_connections = [&"output", 0, &"Add2", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"dead", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"jump", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6", &"charge_weapon", 0, &"swing_weapon", &"charge_weapon", 1, &"Animation 7", &"hit", 0, &"charge_weapon", &"hit", 1, &"Animation 8", &"dead", 0, &"hit", &"dead", 1, &"Animation 9"]
 
 [node name="DreamerBody" type="Node3D" unique_id=723408850]
 script = ExtResource("1_54k0m")
@@ -943,3 +1165,5 @@ parameters/swing_weapon/request = 0
 parameters/charge_weapon/active = false
 parameters/charge_weapon/internal_active = false
 parameters/charge_weapon/request = 0
+parameters/hit/blend_amount = 0.0
+parameters/dead/blend_amount = 0.0

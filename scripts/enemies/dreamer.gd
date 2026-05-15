@@ -91,14 +91,14 @@ func _physics_process(delta: float) -> void:
 			$HitCollision/Shape.shape.size.x = 1.2
 		
 		if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
-			face_left = true
+			#face_left = true
 			
 			var mouse_pos = get_viewport().get_mouse_position()
 			mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
 			
 			#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
 		else:
-			face_left = false
+			#face_left = false
 			$DreamerBody/Body/ArmPivot.scale.y = 1
 			$DreamerBody/Body/ArmPivot.scale.x = 1
 	else:
@@ -151,9 +151,21 @@ func _physics_process(delta: float) -> void:
 			state = STATE_APPROACH_ENEMY
 	elif state == STATE_HIT:
 		$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
+		$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
+		
+		if (health <= 0) and ((state_timer <= 0) or is_on_floor()):
+			state = STATE_DEAD
 		
 		if state_timer <= 0:
+			$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
+			
 			state = STATE_APPROACH_ENEMY
+	elif state == STATE_DEAD:
+		if is_on_floor():
+			$DreamerBody/Animator.set("parameters/dead/blend_amount", 1.0)
+		else:
+			$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
 			
 	var camera_right = game.get_node("PlayerCamera").global_transform.basis.x
 	

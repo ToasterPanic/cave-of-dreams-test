@@ -57,6 +57,9 @@ func _process(delta: float) -> void:
 		
 	if knockback_time > 0:
 		knockback_time -= delta
+		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
+	else:
+		$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 
 func _physics_process(delta: float) -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
@@ -173,7 +176,7 @@ func _physics_process(delta: float) -> void:
 			for body in hits:
 				if body == self: continue
 				
-				if "health" in body:
+				if ("health" in body) and (body.health > 0):
 					body.health -= damage
 					
 					var knockback_pos = global_position
