@@ -63,7 +63,9 @@ func set_weapon(weapon_name: String = "basic_sword") -> void:
 	$DreamerBody.set_inhand(current_weapon)
 	
 	var range = get_weapon_info(current_weapon, "range")
+	if not range: range = 1
 	var width = get_weapon_info(current_weapon, "width")
+	if not width: width = 1
 	
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
 	
@@ -229,35 +231,38 @@ func _process(delta: float) -> void:
 				
 				combo_hits = 0
 			
-			for body in hits:
-				if body == self: continue
-				
-				if ("health" in body) and (body.health > 0):
-					body.health -= damage
+			if get_my_weapon_info("ranged_weapon"):
+				pass
+			else:
+				for body in hits:
+					if body == self: continue
 					
-					var knockback_pos = global_position
-					knockback_pos.y = 0
-					var knockback_body_pos = $HitCollision/Shape.global_position
-					knockback_body_pos.y = 0
-					
-					body.position.y += 0.2
-					body.velocity.y = 0.4
-					body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
-					
-					if body.velocity.length() > knockback:
-						body.velocity = body.velocity.normalized() * knockback
+					if ("health" in body) and (body.health > 0):
+						body.health -= damage
 						
-					if "mid_knockback" in body:
-						body.mid_knockback = true
+						var knockback_pos = global_position
+						knockback_pos.y = 0
+						var knockback_body_pos = $HitCollision/Shape.global_position
+						knockback_body_pos.y = 0
 						
-					if "on_knockback" in body:
-						body.on_knockback()
+						body.position.y += 0.2
+						body.velocity.y = 0.4
+						body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
 						
-					var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
-					game.add_child(damage_text)
-					damage_text.global_position = body.global_position
-					damage_text.get_node("Label").text = str(floor(damage))
-	
+						if body.velocity.length() > knockback:
+							body.velocity = body.velocity.normalized() * knockback
+							
+						if "mid_knockback" in body:
+							body.mid_knockback = true
+							
+						if "on_knockback" in body:
+							body.on_knockback()
+							
+						var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
+						game.add_child(damage_text)
+						damage_text.global_position = body.global_position
+						damage_text.get_node("Label").text = str(floor(damage))
+		
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if dodging and (knockback_time <= 0):
 		velocity.x = dodge_direction.x * 6

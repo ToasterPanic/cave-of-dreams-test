@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://ckfc4q1dbtli8"]
+
+[ext_resource type="Texture2D" uid="uid://5mkyjoxmci5a" path="res://textures/weapons/inhands/basic_handcannon.png" id="1_fig3b"]
+
+[node name="Handcannon" type="Node3D" unique_id=523683834]
+transform = Transform3D(1, -7.642742e-15, -8.7422784e-08, 0, 1, -8.742278e-08, 8.7422784e-08, 8.742278e-08, 1, 0, 0, 0)
+
+[node name="Handcannon" type="Sprite3D" parent="." unique_id=1764590626]
+transform = Transform3D(4.3711374e-08, -1, 8.7422755e-08, -1, -4.371136e-08, 1.748456e-07, -1.7484558e-07, -8.742276e-08, -1, 0, 0, 0)
+offset = Vector2(-6, 5)
+pixel_size = 0.03
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("1_fig3b")

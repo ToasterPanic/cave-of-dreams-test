@@ -76,13 +76,25 @@ const weapons = {
 		"attack_swooshy": "pierce",
 		"attack_swooshy_scale": Vector3(1.5, 1, 1),
 	},
+	"basic_handcannon": {
+		"ranged_weapon": true,
+		"damage": 100,
+		"max_pierces": 3,
+		"knockback": 2.5,
+		"recharge_time": 15,
+		"bullet": preload("res://scenes/projectiles/bullet.tscn"),
+		
+		"attack_swooshy": "pierce",
+		"attack_swooshy_scale": Vector3(1.5, 1, 1),
+	}
 }
 
 const inhands = {
 	"basic_sword": preload("res://scenes/inhands/basic_sword.tscn"),
 	"basic_hammer": preload("res://scenes/inhands/basic_hammer.tscn"),
 	"basic_knife": preload("res://scenes/inhands/basic_knife.tscn"),
-	"basic_spear": preload("res://scenes/inhands/basic_spear.tscn")
+	"basic_spear": preload("res://scenes/inhands/basic_spear.tscn"),
+	"basic_handcannon": preload("res://scenes/inhands/basic_handcannon.tscn")
 }
 
 const effects = {
