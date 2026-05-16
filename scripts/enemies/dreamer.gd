@@ -14,7 +14,7 @@ var knockback_time := 0.0
 var health := 100.0
 
 
-var current_weapon := "test_sword"
+var current_weapon := "basic_sword"
 
 enum {
 	STATE_IDLE,
@@ -52,6 +52,7 @@ func on_knockback(hitter: Node3D = null) -> void:
 
 func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
+	$DreamerBody.set_inhand(current_weapon)
 	
 func _process(delta: float) -> void:
 	$DreamerBody.rotation.x = 0

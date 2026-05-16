@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cjja5um2l5s1n"]
+
+[ext_resource type="Texture2D" uid="uid://xufvik31gru8" path="res://textures/weapons/inhands/basic_sword.png" id="1_k8uy1"]
+
+[node name="Sword" type="Sprite3D" unique_id=1724644759]
+offset = Vector2(0, 9.5)
+pixel_size = 0.03
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("1_k8uy1")

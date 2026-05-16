@@ -19,7 +19,7 @@ var swing_timer = 0
 
 var queue_swing = false
 
-var current_weapon = "test_sword"
+var current_weapon = "basic_sword"
 
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
@@ -46,6 +46,7 @@ func on_hit(hitter: Node3D = null) -> void:
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
+	$DreamerBody.set_inhand(current_weapon)
 	
 func _process(delta: float) -> void:
 	

@@ -41,7 +41,7 @@ size = Vector3(0.65, 1, 0.65)
 
 [sub_resource type="Environment" id="Environment_uwrxv"]
 background_mode = 1
-background_color = Color(0.21272367, 0.00026760699, 0.30778188, 1)
+background_color = Color(1, 1, 1, 1)
 tonemap_mode = 2
 volumetric_fog_enabled = true
 adjustment_enabled = true
