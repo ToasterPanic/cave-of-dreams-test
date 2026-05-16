@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cq8a8t5g3nko3"]
+
+[ext_resource type="Texture2D" uid="uid://b5g7bhk0kj16" path="res://textures/weapons/inhands/basic_spear.png" id="1_titaa"]
+
+[node name="Sword" type="Sprite3D" unique_id=1724644759]
+offset = Vector2(0, 9.5)
+pixel_size = 0.03
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("1_titaa")

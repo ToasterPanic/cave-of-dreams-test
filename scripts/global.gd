@@ -13,6 +13,11 @@ const weapons = {
 		"knockback": 3.5,
 		"knockback_mid_combo": 0.75,
 		"stun_time": 0.4,
+		
+		"range": 1.2,
+		"width": 1.3,
+		
+		"attack_swooshy": "slash",
 	},
 	"basic_knife": {
 		"combo_weapon": true,
@@ -26,6 +31,12 @@ const weapons = {
 		"knockback": 2.5,
 		"knockback_mid_combo": 0.3,
 		"stun_time": 0.4,
+		
+		"range": 1,
+		"width": 1,
+		
+		"attack_swooshy": "slash",
+		"attack_swooshy_scale": Vector3(0.8, 0.6, 1),
 	},
 	"basic_hammer": {
 		"combo_weapon": true,
@@ -39,11 +50,44 @@ const weapons = {
 		"knockback": 5.5,
 		"knockback_mid_combo": 1.5,
 		"stun_time": 0.6,
-	}
+		
+		"range": 1.2,
+		"width": 1.3,
+		
+		"attack_swooshy": "pierce",
+	},
+	
+	"basic_spear": {
+		"combo_weapon": true,
+		"hits_to_finish": 3,
+		"swing_time": 0.16,
+		"combo_timeout": 0.35,
+		"swing_time_combo_finish": 0.55,
+		"damage": 10,
+		"damage_mid_combo": 7,
+		
+		"knockback": 3.5,
+		"knockback_mid_combo": 0.75,
+		"stun_time": 0.4,
+		
+		"range": 1.75,
+		"width": 0.7,
+		
+		"attack_swooshy": "pierce",
+		"attack_swooshy_scale": Vector3(1.5, 1, 1),
+	},
 }
 
 const inhands = {
 	"basic_sword": preload("res://scenes/inhands/basic_sword.tscn"),
 	"basic_hammer": preload("res://scenes/inhands/basic_hammer.tscn"),
-	"basic_knife": preload("res://scenes/inhands/basic_knife.tscn")
+	"basic_knife": preload("res://scenes/inhands/basic_knife.tscn"),
+	"basic_spear": preload("res://scenes/inhands/basic_spear.tscn")
+}
+
+const effects = {
+	"attack_swooshy": {
+		"slash": preload("res://scenes/effects/attack_swooshy/slash.tscn"),
+		"pierce": preload("res://scenes/effects/attack_swooshy/pierce.tscn")
+	}
 }

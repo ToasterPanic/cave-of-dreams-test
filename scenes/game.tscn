@@ -25,6 +25,7 @@ cell_size = 0.05
 cell_height = 0.05
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
+auto_exposure_scale = 0.3
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_kvuet"]
 radius = 0.001
@@ -41,7 +42,7 @@ size = Vector3(0.65, 1, 0.65)
 
 [sub_resource type="Environment" id="Environment_uwrxv"]
 background_mode = 1
-background_color = Color(1, 1, 1, 1)
+background_color = Color(0.15027824, 1.627421e-05, 0.15027693, 1)
 tonemap_mode = 2
 volumetric_fog_enabled = true
 adjustment_enabled = true
@@ -332,7 +333,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="Shape" type="CollisionShape3D" parent="Player/HitCollision" unique_id=653786925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 0)
 shape = SubResource("BoxShape3D_0tnpc")
 
 [node name="DreamerBody" parent="Player" unique_id=723408850 instance=ExtResource("4_p57ef")]

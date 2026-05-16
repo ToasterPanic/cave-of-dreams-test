@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 			state = STATE_ATTACK
 			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			
-			var slash = load("res://scenes/effects/slash.tscn").instantiate()
+			var slash = Global.effects.attack_swooshy.slash.instantiate()
 			game.add_child(slash)
 			slash.global_position = global_position
 			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)
@@ -155,10 +155,10 @@ func _physics_process(delta: float) -> void:
 		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
 		$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
 		
-		if (health <= 0) and ((state_timer <= 0) or is_on_floor()):
-			state = STATE_DEAD
-		
-		if state_timer <= 0:
+		if health <= 0:
+			if (state_timer <= 0) or is_on_floor():
+				state = STATE_DEAD
+		elif state_timer <= 0:
 			$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 			
 			state = STATE_APPROACH_ENEMY

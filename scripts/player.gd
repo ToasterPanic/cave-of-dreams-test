@@ -43,10 +43,22 @@ func on_hit(hitter: Node3D = null) -> void:
 		knockback_time = 0.25
 		velocity += hitter.global_position.direction_to(global_position) * 8
 		velocity.y = 0
+	
+func set_weapon(weapon_name: String = "basic_sword") -> void:
+	current_weapon = weapon_name
+	$DreamerBody.set_inhand(current_weapon)
+	
+	var range = get_weapon_info(current_weapon, "range")
+	var width = get_weapon_info(current_weapon, "width")
+	
+	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
+	
+	$HitCollision/Shape.position.x = range * -0.5
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
-	$DreamerBody.set_inhand(current_weapon)
+	LimboConsole.register_command(set_weapon)
+	set_weapon(current_weapon)
 	
 func _process(delta: float) -> void:
 	
@@ -84,24 +96,25 @@ func _physics_process(delta: float) -> void:
 	var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 	
 	if combatable:
-		$HitCollision.rotation.y = -mouse_point_angle + face_rotation
+		if ((swing_timer <= 0) or (combo_hits < 0)):
+			$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
-		if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
-			$HitCollision/Shape.shape.size.x = 1.5
-		else:
-			$HitCollision/Shape.shape.size.x = 1.2
-		
-		if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
-			face_left = true
+			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
+				$HitCollision/Shape.shape.size.x = 1.5
+			else:
+				$HitCollision/Shape.shape.size.x = 1.2
 			
-			var mouse_pos = get_viewport().get_mouse_position()
-			mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
-			
-			#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
-		else:
-			face_left = false
-			$DreamerBody/Body/ArmPivot.scale.y = 1
-			$DreamerBody/Body/ArmPivot.scale.x = 1
+			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
+				face_left = true
+				
+				var mouse_pos = get_viewport().get_mouse_position()
+				mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
+				
+				#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
+			else:
+				face_left = false
+				$DreamerBody/Body/ArmPivot.scale.y = 1
+				$DreamerBody/Body/ArmPivot.scale.x = 1
 			
 		$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	else:
@@ -141,13 +154,19 @@ func _physics_process(delta: float) -> void:
 			if swing_timer == null: swing_timer = 0.0
 			if combo_timer == null: combo_timer = 0.0
 			
-			combo_hits += 1
+			var swooshy_id = get_my_weapon_info("attack_swooshy")
+			if not swooshy_id: swooshy_id = "slash"
 			
-			var slash = load("res://scenes/effects/slash.tscn").instantiate()
-			game.add_child(slash)
-			slash.global_position = global_position
-			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
-			slash.play_effect()
+			
+			var attack_swooshy = Global.effects.attack_swooshy[swooshy_id].instantiate()
+			game.add_child(attack_swooshy)
+			
+			var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")
+			if attack_swooshy_scale: attack_swooshy.scale = attack_swooshy_scale
+				
+			attack_swooshy.global_position = global_position
+			attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
+			attack_swooshy.play_effect()
 			
 			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			
@@ -156,7 +175,21 @@ func _physics_process(delta: float) -> void:
 			var knockback = 0
 			var damage = 0
 			
+			velocity = global_position.direction_to($HitCollision/Shape.global_position) * 4
+			velocity.y = 0
+			
 			if get_my_weapon_info("combo_weapon"):
+				var earned_combo_hit = false
+				
+				for body in hits:
+					if body == self: continue
+					
+					if ("health" in body) and (body.health > 0):
+						earned_combo_hit = true
+						
+				if earned_combo_hit: combo_hits += 1
+				else: combo_hits = 0
+						
 				if combo_hits < get_my_weapon_info("hits_to_finish"):
 					damage = get_my_weapon_info("damage_mid_combo")
 					knockback = get_my_weapon_info("knockback_mid_combo")
@@ -204,7 +237,7 @@ func _physics_process(delta: float) -> void:
 					damage_text.get_node("Label").text = str(floor(damage))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if direction and (knockback_time <= 0):
+	if direction and (knockback_time <= 0) and (swing_timer <= 0):
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		
