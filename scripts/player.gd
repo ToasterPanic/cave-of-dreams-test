@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 	else:
 		$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 
-func _physics_process(delta: float) -> void:
+#func _physics_process(delta: float) -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
 	$DreamerBody.rotation.x = 0
 	face_rotation = $DreamerBody.rotation.y
@@ -215,7 +215,7 @@ func _physics_process(delta: float) -> void:
 					
 					var knockback_pos = global_position
 					knockback_pos.y = 0
-					var knockback_body_pos = body.global_position
+					var knockback_body_pos = $HitCollision/Shape.global_position
 					knockback_body_pos.y = 0
 					
 					body.position.y += 0.2
@@ -276,4 +276,6 @@ func _physics_process(delta: float) -> void:
 	
 		
 	$Shadow.global_position.y = $Floorcast.get_collision_point().y + 0.01
+	
+	$Label3D.text = str(velocity.length())
 	

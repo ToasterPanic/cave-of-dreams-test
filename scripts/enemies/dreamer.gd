@@ -34,6 +34,10 @@ var state_timer := 0.0
 
 @onready var navigation_agent: NavigationAgent3D = $Navigator
 
+func _on_navigator_velocity_computed(safe_velocity: Vector3) -> void:
+	velocity = safe_velocity
+	move_and_slide()
+
 func hit_me():
 	iframes = 0.5
 	health -= 10
@@ -68,8 +72,10 @@ func _process(delta: float) -> void:
 		knockback_time -= delta
 
 func _physics_process(delta: float) -> void:
+	var intended_velocity = velocity
+	
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		intended_velocity += get_gravity() * delta
 		
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	var player_position = Vector2.ZERO #camera.unproject_position(global_transform.origin)
@@ -109,7 +115,7 @@ func _physics_process(delta: float) -> void:
 		$DreamerBody/Body/ArmPivot.rotation.z = 0
 	
 	if false:
-		velocity.y = JUMP_VELOCITY
+		intended_velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 	var direction = Vector3.ZERO
@@ -179,16 +185,25 @@ func _physics_process(delta: float) -> void:
 			face_left = true
 	
 	if direction and (knockback_time <= 0):
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
+		intended_velocity.x = direction.x * SPEED
+		intended_velocity.z = direction.z * SPEED
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
+		
+		navigation_agent.avoidance_enabled = true
+		navigation_agent.set_velocity(intended_velocity)
 	else:
 		
-		velocity.x = move_toward(velocity.x, 0, delta * 4)
-		velocity.z = move_toward(velocity.z, 0, delta * 4)
+		intended_velocity.x = move_toward(intended_velocity.x, 0, delta * 4)
+		intended_velocity.z = move_toward(intended_velocity.z, 0, delta * 4)
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
+		navigation_agent.avoidance_enabled = false
+		
+		velocity = intended_velocity
+		move_and_slide() 
+	
 		
 	if direction and is_on_floor():
 		walk_animation_time += delta * 25
@@ -212,9 +227,6 @@ func _physics_process(delta: float) -> void:
 		else:
 			$DreamerBody/Animator.set("parameters/fall/blend_amount", 0)
 			$DreamerBody/Animator.set("parameters/leap/blend_amount", 1)
-
-	move_and_slide() 
 	
-		
 	$Shadow.global_position.y = $Floorcast.get_collision_point().y + 0.01
 	

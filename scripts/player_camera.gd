@@ -9,8 +9,9 @@ func _ready() -> void:
 	pass
 
 func _process(delta: float) -> void:
-	var goal_position = player.get_node("Collision").global_position + offset
-	global_position += (goal_position - global_position) / (500 * delta)
+	var goal_position = player.get_node("Collision").global_position + offset  
+	
+	global_position = lerp(global_position, goal_position, min(delta * 4, 1.0))
 	
 	for n in camera_zones.get_children():
 		if player in n.get_overlapping_bodies():
