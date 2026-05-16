@@ -19,7 +19,21 @@ var swing_timer = 0
 
 var queue_swing = false
 
+var dodging = false
+var dodge_timer = 0.0
+var dodge_direction = null
+
 var current_weapon = "basic_sword"
+
+enum {
+	STATE_NORMAL,
+	STATE_DODGING,
+	STATE_ATTACK,
+	STATE_HIT,
+	STATE_DEATH
+}
+
+var state = STATE_NORMAL
 
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
@@ -141,8 +155,16 @@ func _process(delta: float) -> void:
 		combo_timer -= delta
 		if combo_timer <= 0:
 			combo_hits = 0
+			
+	if Input.is_action_just_pressed("dodge") and (not dodging) and (input_dir.length() > 0):
+		queue_swing = false
+		dodging = true
+		dodge_timer = 0.5
+		dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
 		
-	if Input.is_action_just_pressed("attack") or queue_swing:
+		$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		
+	if (Input.is_action_just_pressed("attack") or queue_swing) and (not dodging):
 		if swing_timer > 0:
 			if swing_timer < 0.1:
 				queue_swing = true
@@ -237,7 +259,16 @@ func _process(delta: float) -> void:
 					damage_text.get_node("Label").text = str(floor(damage))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if direction and (knockback_time <= 0) and (swing_timer <= 0):
+	if dodging and (knockback_time <= 0):
+		velocity.x = dodge_direction.x * 6
+		velocity.z = dodge_direction.z * 6
+		
+		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
+		dodge_timer -= delta
+		if dodge_timer <= 0: dodging = false
+		
+	elif direction and (knockback_time <= 0) and (swing_timer <= 0):
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		
