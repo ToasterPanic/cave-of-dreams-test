@@ -108,8 +108,29 @@ func _process(delta: float) -> void:
 	else:
 		$DreamerBody.rotation.y = face_rotation
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
+
+	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if not combatable:
+		if input_dir.x > 0:
+			face_left = false
+		if input_dir.x < 0:
+			face_left = true
+			
+	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
-	var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
+	var mouse_point_angle
+	if input_icon.using_gamepad:
+		var direction_no_y = direction
+		direction_no_y.y = 0
+		
+		var old_rotation = $HitCollision.rotation
+		
+		$HitCollision.look_at(global_position + direction_no_y)
+		mouse_point_angle = -$HitCollision.rotation.y - deg_to_rad(45)
+		
+		$HitCollision.rotation = old_rotation
+	else:
+		mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 	
 	if combatable:
 		if ((swing_timer <= 0) or (combo_hits < 0)):
@@ -144,13 +165,6 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if not combatable:
-		if input_dir.x > 0:
-			face_left = false
-		if input_dir.x < 0:
-			face_left = true
 			
 	if swing_timer > 0: swing_timer -= delta
 	if combo_timer > 0:
@@ -262,8 +276,7 @@ func _process(delta: float) -> void:
 						game.add_child(damage_text)
 						damage_text.global_position = body.global_position
 						damage_text.get_node("Label").text = str(floor(damage))
-		
-	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	
 	if dodging and (knockback_time <= 0):
 		velocity.x = dodge_direction.x * 6
 		velocity.z = dodge_direction.z * 6
