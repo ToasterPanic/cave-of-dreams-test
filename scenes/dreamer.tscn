@@ -8,7 +8,7 @@
 size = Vector3(0.65, 1, 0.65)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yqjtg"]
-radius = 0.15
+radius = 0.25
 height = 1.0
 
 [node name="Dreamer" type="CharacterBody3D" unique_id=272925354]

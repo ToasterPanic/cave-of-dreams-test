@@ -4,7 +4,7 @@ const weapons = {
 	"basic_sword": {
 		"combo_weapon": true,
 		"hits_to_finish": 3,
-		"swing_time": 0.16,
+		"swing_time": 0.2,
 		"combo_timeout": 0.35,
 		"swing_time_combo_finish": 0.42,
 		"damage": 15,
@@ -20,20 +20,20 @@ const weapons = {
 		"attack_swooshy": "slash",
 	},
 	"basic_knife": {
-		"combo_weapon": true,
-		"hits_to_finish": 10,
-		"swing_time": 0.06,
+		"combo_weapon": false,
+		"hits_to_finish": 15,
+		"swing_time": 0.13,
 		"combo_timeout": 0.25,
 		"swing_time_combo_finish": 0.66,
-		"damage": 20,
+		"damage": 5,
 		"damage_mid_combo": 5,
 		
 		"knockback": 2.5,
 		"knockback_mid_combo": 0.3,
 		"stun_time": 0.4,
 		
-		"range": 1,
-		"width": 1,
+		"range": 0.6,
+		"width": 0.6,
 		
 		"attack_swooshy": "slash",
 		"attack_swooshy_scale": Vector3(0.8, 0.6, 1),
@@ -41,9 +41,9 @@ const weapons = {
 	"basic_hammer": {
 		"combo_weapon": true,
 		"hits_to_finish": 2,
-		"swing_time": 0.6,
+		"swing_time": 0.45,
 		"combo_timeout": 1,
-		"swing_time_combo_finish": 1,
+		"swing_time_combo_finish": 0.9,
 		"damage": 35,
 		"damage_mid_combo": 25,
 		
@@ -59,12 +59,12 @@ const weapons = {
 	
 	"basic_spear": {
 		"combo_weapon": true,
-		"hits_to_finish": 3,
-		"swing_time": 0.16,
+		"hits_to_finish": 4,
+		"swing_time": 0.2,
 		"combo_timeout": 0.35,
 		"swing_time_combo_finish": 0.55,
-		"damage": 10,
-		"damage_mid_combo": 7,
+		"damage": 15,
+		"damage_mid_combo": 9,
 		
 		"knockback": 3.5,
 		"knockback_mid_combo": 0.75,
@@ -82,7 +82,7 @@ const weapons = {
 		"max_pierces": 3,
 		"knockback": 2.5,
 		"recharge_time": 15,
-		"bullet": preload("res://scenes/projectiles/bullet.tscn"),
+		"projectile": preload("res://scenes/projectiles/bullet.tscn"),
 		
 		"attack_swooshy": "pierce",
 		"attack_swooshy_scale": Vector3(1.5, 1, 1),

@@ -13,6 +13,13 @@ var iframes = 0
 var knockback_time = 0
 var health = 100
 
+var slots = [
+	{
+		"id": "basic_sword",
+		"cooldown_time": 0,
+	}
+]
+
 var combo_hits = 0
 var combo_timer = 0
 var swing_timer = 0
@@ -70,10 +77,22 @@ func set_weapon(weapon_name: String = "basic_sword") -> void:
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
 	
 	$HitCollision/Shape.position.x = range * -0.5
+	
+func dps(weapon_name: String = "basic_sword") -> void:
+	var damage = get_weapon_info(weapon_name, "damage")
+	var time = get_weapon_info(weapon_name, "swing_time")
+	
+	if get_weapon_info(weapon_name, "combo_weapon"):
+		var combo_damage = get_weapon_info(weapon_name, "damage_mid_combo") * get_weapon_info(weapon_name, "hits_to_finish")
+		time *= float(get_weapon_info(weapon_name, "hits_to_finish"))
+		time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
+	
+	LimboConsole.print_line(str(damage / time))
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
 	LimboConsole.register_command(set_weapon)
+	LimboConsole.register_command(dps)
 	set_weapon(current_weapon)
 	
 func _process(delta: float) -> void:
@@ -246,7 +265,13 @@ func _process(delta: float) -> void:
 				combo_hits = 0
 			
 			if get_my_weapon_info("ranged_weapon"):
-				pass
+				var projectile = get_my_weapon_info("projectile").instantiate()
+				
+				game.add_child(projectile)
+				projectile.global_position = global_position
+				projectile.rotation = $HitCollision.rotation
+				
+				projectile.pow()
 			else:
 				for body in hits:
 					if body == self: continue

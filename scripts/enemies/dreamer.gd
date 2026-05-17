@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		
 		if (player.global_position - global_position).length() < 1:
 			state = STATE_CHARGE_ATTACK
-			state_timer = 1
+			state_timer = 0.5
 			
 			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	elif state == STATE_CHARGE_ATTACK:
@@ -164,6 +164,7 @@ func _physics_process(delta: float) -> void:
 		if health <= 0:
 			if (state_timer <= 0) or is_on_floor():
 				state = STATE_DEAD
+				collision_layer = 0
 		elif state_timer <= 0:
 			$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 			
