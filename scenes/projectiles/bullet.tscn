@@ -20,7 +20,7 @@ smooth_faces = false
 material = SubResource("StandardMaterial3D_yvfy2")
 
 [node name="Hit" type="RayCast3D" parent="." unique_id=10285465]
-transform = Transform3D(-4.371139e-08, 1, -2.9802322e-08, 0, 2.9802322e-08, 1, 1, 4.371139e-08, -1.3027009e-15, 0, 0, 0)
+transform = Transform3D(-4.371139e-08, 1, -2.9802322e-08, 0, 2.9802322e-08, 1, 1, 4.371139e-08, -1.3027009e-15, 0, -0.3, 0)
 exclude_parent = false
 target_position = Vector3(0, -500, 0)
 collision_mask = 19
