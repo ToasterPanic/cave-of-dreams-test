@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		
 		if (player.global_position - global_position).length() < 1:
 			state = STATE_CHARGE_ATTACK
-			state_timer = 0.5
+			state_timer = 0.7
 			
 			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	elif state == STATE_CHARGE_ATTACK:

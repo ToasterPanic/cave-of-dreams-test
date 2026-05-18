@@ -8,11 +8,12 @@ func pow() -> void:
 		$Hit.force_raycast_update()
 		var hit = $Hit.get_collider()
 		
-		if not hit: 
+		if hit and hit.name == "Player":
+			pass
+		elif not hit: 
 			print("hit nothing")
 			break
-		
-		if "health" in hit:
+		elif "health" in hit:
 			hit.health -= 100
 			if "on_knockback" in hit: hit.on_knockback()
 			print(hit.name, hit.health)

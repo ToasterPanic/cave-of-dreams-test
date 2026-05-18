@@ -16,8 +16,12 @@ var health = 100
 var slots = [
 	{
 		"id": "basic_sword",
-		"cooldown_time": 0,
-	}
+		"cooldown": 0,
+	},
+	{
+		"id": "basic_handcannon",
+		"cooldown": 0,
+	},
 ]
 
 var combo_hits = 0
@@ -30,6 +34,7 @@ var dodging = false
 var dodge_timer = 0.0
 var dodge_direction = null
 
+var current_slot = 0
 var current_weapon = "basic_sword"
 
 enum {
@@ -50,7 +55,7 @@ func hit_me():
 	health -= 10
 	
 func get_my_weapon_info(value: String):
-	return get_weapon_info(current_weapon, value)
+	return get_weapon_info(current_weapon.id, value)
 	
 func get_weapon_info(weapon: String, value: String):
 	if value in Global.weapons[weapon]: 
@@ -64,14 +69,21 @@ func on_hit(hitter: Node3D = null) -> void:
 		knockback_time = 0.25
 		velocity += hitter.global_position.direction_to(global_position) * 8
 		velocity.y = 0
+		
+func give_weapon(weapon_name: String = "basic_sword") -> void:
+	pass
 	
-func set_weapon(weapon_name: String = "basic_sword") -> void:
-	current_weapon = weapon_name
-	$DreamerBody.set_inhand(current_weapon)
+func set_weapon_from_slot(slot: int) -> void:
+	current_slot = slot
+	set_weapon(slots[slot])
 	
-	var range = get_weapon_info(current_weapon, "range")
+func set_weapon(weapon_data: Dictionary) -> void:
+	current_weapon = weapon_data
+	$DreamerBody.set_inhand(weapon_data.id)
+	
+	var range = get_weapon_info(weapon_data.id, "range")
 	if not range: range = 1
-	var width = get_weapon_info(current_weapon, "width")
+	var width = get_weapon_info(weapon_data.id, "width")
 	if not width: width = 1
 	
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
@@ -93,7 +105,7 @@ func _ready() -> void:
 	LimboConsole.register_command(hit_me)
 	LimboConsole.register_command(set_weapon)
 	LimboConsole.register_command(dps)
-	set_weapon(current_weapon)
+	set_weapon_from_slot(0)
 	
 func _process(delta: float) -> void:
 	
@@ -108,8 +120,16 @@ func _process(delta: float) -> void:
 		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
 	else:
 		$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
+		
+	var i = 0
+	while i < slots.size():
+		if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
+		
+		if Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
+			set_weapon_from_slot(i)
+			
+		i += 1
 
-#func _physics_process(delta: float) -> void:
 	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
 	$DreamerBody.rotation.x = 0
 	face_rotation = $DreamerBody.rotation.y
@@ -199,7 +219,7 @@ func _process(delta: float) -> void:
 		
 		$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		
-	if (Input.is_action_just_pressed("attack") or queue_swing) and (not dodging):
+	if (Input.is_action_just_pressed("attack") or queue_swing) and (not dodging) and (current_weapon.cooldown <= 0):
 		if swing_timer > 0:
 			if swing_timer < 0.1:
 				queue_swing = true
@@ -302,6 +322,8 @@ func _process(delta: float) -> void:
 						damage_text.global_position = body.global_position
 						damage_text.get_node("Label").text = str(floor(damage))
 	
+			if get_my_weapon_info("recharge_time"):
+				current_weapon.cooldown = get_my_weapon_info("recharge_time")
 	if dodging and (knockback_time <= 0):
 		velocity.x = dodge_direction.x * 6
 		velocity.z = dodge_direction.z * 6
