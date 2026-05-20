@@ -23,6 +23,10 @@ Global="*uid://4hvgybxt05qj"
 LimboConsole="*uid://dyxornv8vwibg"
 input_icon="*uid://bljuok1y1nutj"
 
+[debug_draw_3d]
+
+settings/addon_root_folder="res://addons/debug_draw_3d"
+
 [display]
 
 window/size/sharp_corners=true
@@ -162,6 +166,7 @@ hotbar_item_4={
 
 3d/default_cell_size=0.05
 3d/default_cell_height=0.05
+3d/default_edge_connection_margin=0.5
 
 [physics]
 

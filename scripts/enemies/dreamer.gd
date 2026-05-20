@@ -9,6 +9,8 @@ var face_left = false
 
 var combatable = true
 
+@export var awake = true
+
 var iframes := 0.0
 var knockback_time := 0.0
 var health := 100.0
@@ -118,62 +120,63 @@ func _physics_process(delta: float) -> void:
 		intended_velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-	var direction = Vector3.ZERO
+	var direction = Vector3.ZERO 
 	
-	state_timer -= delta
-	
-	if state == STATE_APPROACH_ENEMY:
-		navigation_agent.set_target_position(player.global_position)
-				
-		var next_path_position: Vector3 = navigation_agent.get_next_path_position()
-		direction = global_position.direction_to(next_path_position)
+	if awake:
+		state_timer -= delta
 		
-		if (player.global_position - global_position).length() < 1:
-			state = STATE_CHARGE_ATTACK
-			state_timer = 0.7
-			
-			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-	elif state == STATE_CHARGE_ATTACK:
-		$HitCollision.look_at(player.global_position)
-		$HitCollision.rotation.x = 0
-			
-		if state_timer <= 0:
-			state = STATE_ATTACK
-			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			
-			var slash = Global.effects.attack_swooshy.slash.instantiate()
-			game.add_child(slash)
-			slash.global_position = global_position
-			slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)
-			slash.play_effect()
-			
-			if player in $HitCollision.get_overlapping_bodies():
-				if player.iframes <= 0:
-					player.health -= 20
-					player.on_hit(self)
+		if state == STATE_APPROACH_ENEMY:
+			navigation_agent.set_target_position(player.global_position)
 					
-			state_timer = 0.5
-	elif state == STATE_ATTACK:
-		if state_timer <= 0:
-			state = STATE_APPROACH_ENEMY
-	elif state == STATE_HIT:
-		$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
-		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
-		$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
-		
-		if health <= 0:
-			if (state_timer <= 0) or is_on_floor():
-				state = STATE_DEAD
-				collision_layer = 0
-		elif state_timer <= 0:
-			$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
+			var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+			direction = global_position.direction_to(next_path_position)
 			
-			state = STATE_APPROACH_ENEMY
-	elif state == STATE_DEAD:
-		if is_on_floor():
-			$DreamerBody/Animator.set("parameters/dead/blend_amount", 1.0)
-		else:
+			if (player.global_position - global_position).length() < 1:
+				state = STATE_CHARGE_ATTACK
+				state_timer = 1
+				
+				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		elif state == STATE_CHARGE_ATTACK:
+			$HitCollision.look_at(player.global_position)
+			$HitCollision.rotation.x = 0
+				
+			if state_timer <= 0:
+				state = STATE_ATTACK
+				$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				
+				var slash = Global.effects.attack_swooshy.slash.instantiate()
+				game.add_child(slash)
+				slash.global_position = global_position
+				slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)
+				slash.play_effect()
+				
+				if player in $HitCollision.get_overlapping_bodies():
+					if player.iframes <= 0:
+						player.health -= 20
+						player.on_hit(self)
+						
+				state_timer = 0.5
+		elif state == STATE_ATTACK:
+			if state_timer <= 0:
+				state = STATE_APPROACH_ENEMY
+		elif state == STATE_HIT:
+			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+			$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
 			$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
+			
+			if health <= 0:
+				if (state_timer <= 0) or is_on_floor():
+					state = STATE_DEAD
+					collision_layer = 0
+			elif state_timer <= 0:
+				$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
+				
+				state = STATE_APPROACH_ENEMY
+		elif state == STATE_DEAD:
+			if is_on_floor():
+				$DreamerBody/Animator.set("parameters/dead/blend_amount", 1.0)
+			else:
+				$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
 			
 	var camera_right = game.get_node("PlayerCamera").global_transform.basis.x
 	

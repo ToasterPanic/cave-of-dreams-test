@@ -103,3 +103,7 @@ const effects = {
 		"pierce": preload("res://scenes/effects/attack_swooshy/pierce.tscn")
 	}
 }
+
+const enemies = {
+	"dreamer": preload("res://scenes/dreamer.tscn")
+}

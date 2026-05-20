@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bes8qlakdmyr6"]
+
+[node name="AggroZone" type="Area3D" unique_id=744621063]
+collision_layer = 0
+monitorable = false

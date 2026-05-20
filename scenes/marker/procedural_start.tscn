@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bpkg5vy54815e"]
+
+[ext_resource type="Script" uid="uid://hv37j0qrsiw6" path="res://scripts/marker/procedural_start.gd" id="1_do42j"]
+
+[node name="ProceduralStart" type="Node3D" unique_id=1915860137]
+script = ExtResource("1_do42j")

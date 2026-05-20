@@ -9,6 +9,8 @@ var face_left = false
 var health = 35
 var mid_knockback = false
 
+@export var awake = true
+
 @onready var player = get_parent().get_node("Player")
 
 enum {
@@ -46,34 +48,35 @@ func _physics_process(delta: float) -> void:
 		
 	state_timer -= delta
 	
-	if state_timer < 0:
-		if state == STATE_IDLE:
-			state = STATE_JUMP
-			state_timer = 0.6
-			$Body/Animator.play("jump")
+	if awake:
+		if state_timer < 0:
+			if state == STATE_IDLE:
+				state = STATE_JUMP
+				state_timer = 0.6
+				$Body/Animator.play("jump")
+				
+			elif state == STATE_JUMP:
+				state = STATE_LEAP
+				state_timer = 99999
+				$Body/Animator.play("leap")
+				velocity = global_position.direction_to(player.global_position) * 3
+				velocity.y = 3
+				
+			elif state == STATE_DEATH:
+				queue_free()
+				
+		elif (state == STATE_LEAP) and is_on_floor():
+			state = STATE_IDLE
+			state_timer = randf_range(0.8, 1.5)
 			
-		elif state == STATE_JUMP:
-			state = STATE_LEAP
-			state_timer = 99999
-			$Body/Animator.play("leap")
-			velocity = global_position.direction_to(player.global_position) * 3
-			velocity.y = 3
+			$Body/Animator.play("idle")
+		elif (state == STATE_HIT) and is_on_floor():
+			state = STATE_IDLE
+			state_timer = 0.5
 			
-		elif state == STATE_DEATH:
-			queue_free()
-			
-	elif (state == STATE_LEAP) and is_on_floor():
-		state = STATE_IDLE
-		state_timer = randf_range(0.8, 1.5)
-		
-		$Body/Animator.play("idle")
-	elif (state == STATE_HIT) and is_on_floor():
-		state = STATE_IDLE
-		state_timer = 0.5
-		
-		$Body/Animator.play("idle")
-	elif (state == STATE_DEATH):
-		pass
+			$Body/Animator.play("idle")
+		elif (state == STATE_DEATH):
+			pass
 	
 	if iframes > 0:
 		iframes -= delta

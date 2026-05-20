@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d2v1prhy01lcv"]
+
+[ext_resource type="Script" uid="uid://dxmh71eq5nrrd" path="res://scripts/marker/procgen_spawn.gd" id="1_0euo2"]
+
+[node name="Spawn" type="Node3D" unique_id=2054091961]
+script = ExtResource("1_0euo2")
