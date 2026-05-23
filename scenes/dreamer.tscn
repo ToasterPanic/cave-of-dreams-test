@@ -45,6 +45,5 @@ path_postprocessing = 2
 avoidance_enabled = true
 neighbor_distance = 1.5
 max_speed = 2.5
-debug_enabled = true
 
 [connection signal="velocity_computed" from="Navigator" to="." method="_on_navigator_velocity_computed"]

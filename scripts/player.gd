@@ -42,10 +42,15 @@ enum {
 	STATE_DODGING,
 	STATE_ATTACK,
 	STATE_HIT,
-	STATE_DEATH
+	STATE_DEATH,
+	STATE_MOVE_TO_POINT
 }
 
 var state = STATE_NORMAL
+var point_to_move_to = null
+
+var last_basis
+var direction_comfort_timer = 0
 
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
@@ -149,13 +154,28 @@ func _process(delta: float) -> void:
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	
+	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	
+	if !last_basis:
+		last_basis = camera.transform.basis
+	
+	if camera.transform.basis != last_basis:
+		direction_comfort_timer += delta
+		
+		direction = (last_basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+		
+		if direction_comfort_timer > 0.4:
+			last_basis = camera.transform.basis
+	else: direction_comfort_timer = 0
+		
 	if not combatable:
 		if input_dir.x > 0:
 			face_left = false
 		if input_dir.x < 0:
 			face_left = true
 			
-	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	
 		
 	var mouse_point_angle
 	if input_icon.using_gamepad:

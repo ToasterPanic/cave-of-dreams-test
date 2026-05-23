@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://djvj11avwyffr"]
+
+[sub_resource type="Environment" id="Environment_uwrxv"]
+background_mode = 1
+background_color = Color(0.38, 0.152, 0.37240002, 1)
+tonemap_mode = 2
+volumetric_fog_enabled = true
+adjustment_enabled = true
+adjustment_brightness = 1.25
+adjustment_contrast = 1.1
+
+[node name="WorldEnvironment" type="WorldEnvironment" unique_id=972144381]
+environment = SubResource("Environment_uwrxv")

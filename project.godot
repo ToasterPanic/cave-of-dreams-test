@@ -161,6 +161,7 @@ hotbar_item_4={
 3d_physics/layer_2="enemies"
 3d_physics/layer_5="world geometry"
 3d_physics/layer_9="camera"
+3d_physics/layer_10="room collision check for procgen"
 
 [navigation]
 
