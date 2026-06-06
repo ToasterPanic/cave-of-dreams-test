@@ -46,7 +46,7 @@ enum {
 	STATE_MOVE_TO_POINT
 }
 
-var state = STATE_NORMAL
+var state := STATE_NORMAL
 var point_to_move_to = null
 
 var last_basis
@@ -113,7 +113,6 @@ func _ready() -> void:
 	set_weapon_from_slot(0)
 	
 func _process(delta: float) -> void:
-	
 	if iframes > 0:
 		iframes -= delta
 		$DreamerBody/Body.modulate.a = 0.5
