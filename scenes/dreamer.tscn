@@ -41,9 +41,9 @@ shape = SubResource("CapsuleShape3D_yqjtg")
 target_position = Vector3(0, -16, 0)
 
 [node name="Navigator" type="NavigationAgent3D" parent="." unique_id=919187616]
-path_postprocessing = 2
 avoidance_enabled = true
 neighbor_distance = 1.5
 max_speed = 2.5
+debug_enabled = true
 
 [connection signal="velocity_computed" from="Navigator" to="." method="_on_navigator_velocity_computed"]

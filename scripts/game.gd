@@ -4,17 +4,30 @@ var update_timer = 0.1
 @onready var player = $Player
 
 var procgen_map = []
+var gen_attempts = 0
+var possible_procgens_base = [
+	2,
+	3
+]
+var possible_procgens_current_run = []
+var rooms = 0
 
-func _procgen_add_next() -> void:
-	var procgen_item = load("res://scenes/procgens/test1/item_" + str(randi_range(2, 3)) + ".tscn").instantiate()
+enum {
+	GENERATE_SUCCESS,
+	GENERATE_GO_BACK,
+	GENERATE_FAIL
+}
+
+func _procgen_add_next(room_resource: Resource) -> int:
+	print("Attempt " + str(gen_attempts))
+	
+	var procgen_item = room_resource.instantiate()
 	var entry = {
 		"item": procgen_item,
 		"enemies": []
 	}
-	procgen_item.rotation.y = 0.7
 		
 	add_child(procgen_item)
-	
 	
 	if procgen_map.size() != 0:
 		var last_end = procgen_map[procgen_map.size() - 1].item.get_node("ProceduralEnd")
@@ -24,43 +37,108 @@ func _procgen_add_next() -> void:
 		var start_offset = procgen_item.get_node("ProceduralStart").global_position - procgen_item.global_position
 				
 		procgen_item.global_position = last_end.global_position - start_offset
+	
+		await get_tree().physics_frame
+		
+		if procgen_item.get_node("RoomCollision").has_overlapping_areas():
+			print("Overlapping, trying again...")
+			procgen_item.queue_free()
+			return GENERATE_FAIL
 		
 	procgen_map.push_back(entry)
+			
+	gen_attempts = 0
+	possible_procgens_current_run = []
 	
-	entry.has_aggro_zone = procgen_item.has_node("AggroZone")
-	if entry.has_aggro_zone:
-		procgen_item.get_node("AggroZone").body_entered.connect(func (body): if body == player: for n in entry.enemies: n.awake = true )
-		
-	if procgen_item.has_node("Spawns"):
-		for n in procgen_item.get_node("Spawns").get_children():
-			var enemy = Global.enemies[n.spawn_enemy].instantiate()
-			
-			enemy.awake = false
-			
-			add_child(enemy)
-			
-			enemy.global_position = n.global_position
-			
-			entry.enemies.push_back(enemy)
-			
-			
-	if procgen_item.has_node("CameraZones"):
-		for n in procgen_item.get_node("CameraZones").get_children():
-			var pos = n.global_position
-			var rot = n.global_rotation
-			procgen_item.get_node("CameraZones").remove_child(n)
-			$CameraZones.add_child(n)
-			
-			n.global_position = pos
-			n.global_rotation = rot
+	print("Complete!")
+	return GENERATE_SUCCESS
 			
 func _ready() -> void:
-	_procgen_add_next()
-	_procgen_add_next()
-	#_procgen_add_next()
-	#_procgen_add_next()
-	#_procgen_add_next()
-	#_procgen_add_next()
+	var rooms = 0
+	var set_go_further = false
+	while procgen_map.size() < 24:
+		if possible_procgens_current_run.is_empty():
+			possible_procgens_current_run = possible_procgens_base.duplicate()
+			
+			if procgen_map.size() != 0:
+				print("NO ROOMS")
+				var end = false
+				while !end:
+					var end_index = procgen_map.size() - 1
+					if end_index == -1: end = true; break
+					
+					var end_room = procgen_map[end_index]
+					
+					print(end_index)
+					print(end_room)
+					
+					end_room.item.queue_free()
+					procgen_map.remove_at(end_index)
+					
+					if !(("go_further" in end_room) and end_room.go_further): end = true
+					
+				set_go_further = true
+		
+		var picked_index = randi_range(0, possible_procgens_current_run.size() - 1)
+		var picked_room = possible_procgens_current_run[picked_index]
+		
+		possible_procgens_current_run.remove_at(picked_index)
+		
+		var room_resource = load("res://scenes/procgens/test1/item_" + str(picked_room) + ".tscn")
+		
+		var result = await _procgen_add_next(room_resource)
+		
+		if result != GENERATE_SUCCESS:
+			gen_attempts += 1
+		else:
+			gen_attempts = 0
+			possible_procgens_current_run = possible_procgens_base.duplicate()
+			
+		if set_go_further:
+			var end_index = procgen_map.size() - 1
+			var end_room = procgen_map[end_index]
+			
+			end_room.go_further = true
+			
+			set_go_further = false
+	
+		#await get_tree().create_timer(0.5).timeout
+		
+	$Navmesh.bake_navigation_mesh(true)
+		
+	for entry in procgen_map:
+		var procgen_item = entry.item
+		
+		entry.has_aggro_zone = procgen_item.has_node("AggroZone")
+		if entry.has_aggro_zone:
+			procgen_item.get_node("AggroZone").body_entered.connect(func (body): if body == player: for n in entry.enemies: n.awake = true )
+			
+		if procgen_item.has_node("Spawns"):
+			for n in procgen_item.get_node("Spawns").get_children():
+				var enemy = Global.enemies[n.spawn_enemy].instantiate()
+				
+				enemy.awake = false
+				
+				add_child(enemy)
+				
+				enemy.global_position = n.global_position
+				
+				entry.enemies.push_back(enemy)
+				
+				
+		if procgen_item.has_node("CameraZones"):
+			for n in procgen_item.get_node("CameraZones").get_children():
+				var pos = n.global_position
+				var rot = n.global_rotation
+				procgen_item.get_node("CameraZones").remove_child(n)
+				$CameraZones.add_child(n)
+				
+				n.global_position = pos
+				n.global_rotation = rot
+	
+	if $Navmesh.is_baking(): await $Navmesh.bake_finished
+	
+	print("Finished!")
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

@@ -7,7 +7,7 @@ var walk_animation_time = 0
 var face_rotation = 0
 var face_left = false
 
-var combatable = true
+var hostile = true
 
 var iframes = 0
 var knockback_time = 0
@@ -26,7 +26,7 @@ var slots = [
 
 var combo_hits = 0
 var combo_timer = 0
-var swing_timer = 0
+var combo_finish = false
 
 var queue_swing = false
 
@@ -47,6 +47,7 @@ enum {
 }
 
 var state := STATE_NORMAL
+var state_timer := 0.0
 var point_to_move_to = null
 
 var last_basis
@@ -71,9 +72,10 @@ func on_hit(hitter: Node3D = null) -> void:
 	iframes = 0.8
 	
 	if hitter:
-		knockback_time = 0.25
-		velocity += hitter.global_position.direction_to(global_position) * 8
-		velocity.y = 0
+		state = STATE_HIT
+		state_timer = 0.25
+		velocity += hitter.global_position.direction_to(global_position) * 6
+		velocity.y = 2
 		
 func give_weapon(weapon_name: String = "basic_sword") -> void:
 	pass
@@ -105,6 +107,112 @@ func dps(weapon_name: String = "basic_sword") -> void:
 		time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
 	
 	LimboConsole.print_line(str(damage / time))
+	
+## Initiates an attack.
+func _attack() -> void:
+	if state != STATE_ATTACK:
+		state = STATE_ATTACK
+		combo_hits = 0
+		combo_finish = false
+			
+	if get_my_weapon_info("swing_time") != null: state_timer = get_my_weapon_info("swing_time")
+	else: state_timer = 0.0
+	if get_my_weapon_info("combo_timeout") != null: combo_timer = get_my_weapon_info("combo_timeout")
+	else: combo_timer = 0.0
+	
+	var swooshy_id = get_my_weapon_info("attack_swooshy")
+	if not swooshy_id: swooshy_id = "slash"
+	
+	var attack_swooshy = Global.effects.attack_swooshy[swooshy_id].instantiate()
+	game.add_child(attack_swooshy)
+	
+	var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")
+	if attack_swooshy_scale: attack_swooshy.scale = attack_swooshy_scale
+		
+	attack_swooshy.global_position = global_position
+	attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
+	attack_swooshy.play_effect()
+	$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	
+	var hits = $HitCollision.get_overlapping_bodies()
+			
+	var knockback = 0
+	var damage = 0
+	
+	velocity = global_position.direction_to($HitCollision/Shape.global_position) * 4
+	velocity.y = 0
+	
+	if get_my_weapon_info("combo_weapon"):
+		var earned_combo_hit = false
+		
+		for body in hits:
+			if body == self: continue
+			
+			if ("health" in body) and (body.health > 0):
+				earned_combo_hit = true
+				
+		if earned_combo_hit: combo_hits += 1
+		else: combo_hits = 0
+				
+		if combo_hits < get_my_weapon_info("hits_to_finish"):
+			damage = get_my_weapon_info("damage_mid_combo")
+			knockback = get_my_weapon_info("knockback_mid_combo")
+		else:
+			damage = get_my_weapon_info("damage")
+			knockback = get_my_weapon_info("knockback")
+			
+			combo_hits = 0
+			
+			state_timer = get_my_weapon_info("swing_time_combo_finish")
+			if state_timer == null: state_timer = 0.0
+			
+			combo_finish = true
+	else:
+		damage = get_my_weapon_info("damage")
+		knockback = get_my_weapon_info("knockback")
+		
+		combo_hits = 0
+	
+	if get_my_weapon_info("ranged_weapon"):
+		var projectile = get_my_weapon_info("projectile").instantiate()
+		
+		game.add_child(projectile)
+		projectile.global_position = global_position
+		projectile.rotation = $HitCollision.rotation
+		
+		projectile.pow()
+	else:
+		for body in hits:
+			if body == self: continue
+			
+			if ("health" in body) and (body.health > 0):
+				body.health -= damage
+				
+				var knockback_pos = global_position
+				knockback_pos.y = 0
+				var knockback_body_pos = $HitCollision/Shape.global_position
+				knockback_body_pos.y = 0
+				
+				body.position.y += 0.2
+				body.velocity.y = 0.4
+				body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
+				
+				if body.velocity.length() > knockback:
+					body.velocity = body.velocity.normalized() * knockback
+					
+				if "mid_knockback" in body:
+					body.mid_knockback = true
+					
+				if "on_knockback" in body:
+					body.on_knockback()
+					
+				var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
+				game.add_child(damage_text)
+				damage_text.global_position = body.global_position
+				damage_text.get_node("Label").text = str(floor(damage))
+
+	if get_my_weapon_info("recharge_time"):
+		current_weapon.cooldown = get_my_weapon_info("recharge_time")
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
@@ -118,47 +226,20 @@ func _process(delta: float) -> void:
 		$DreamerBody/Body.modulate.a = 0.5
 	else:
 		$DreamerBody/Body.modulate.a = 1
-		
-	if knockback_time > 0:
-		knockback_time -= delta
-		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
-	else:
-		$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
-		
-	var i = 0
-	while i < slots.size():
-		if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
-		
-		if Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
-			set_weapon_from_slot(i)
-			
-		i += 1
-
-	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
-	$DreamerBody.rotation.x = 0
-	face_rotation = $DreamerBody.rotation.y
-	if not face_rotation: face_rotation = 0
 	
-	if not is_on_floor():
-		velocity += get_gravity() * delta
+	#
+	# Setup
+	#
 		
-	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
-	var player_position = camera.unproject_position(global_transform.origin)
-	
-	if face_left:
-		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
-		$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
-	else:
-		$DreamerBody.rotation.y = face_rotation
-		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
-
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var camera_basis: Basis = Basis.from_euler(camera.rotation * Vector3(0, 1, 0))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	
 	if !last_basis:
 		last_basis = camera.transform.basis
 	
+	# Comfort when camera angle changes
 	if camera.transform.basis != last_basis:
 		direction_comfort_timer += delta
 		
@@ -167,16 +248,25 @@ func _process(delta: float) -> void:
 		if direction_comfort_timer > 0.4:
 			last_basis = camera.transform.basis
 	else: direction_comfort_timer = 0
-		
-	if not combatable:
-		if input_dir.x > 0:
-			face_left = false
-		if input_dir.x < 0:
-			face_left = true
-			
 	
+	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
+	var unprojected_position = camera.unproject_position(global_transform.origin)
+	
+	#
+	# Face rotation stuff
+	#
+	
+	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
+	$DreamerBody.rotation.x = 0
+	face_rotation = $DreamerBody.rotation.y
+	if not face_rotation: face_rotation = 0
+	
+	#
+	# Aiming stuff
+	#
 		
 	var mouse_point_angle
+	
 	if input_icon.using_gamepad:
 		var direction_no_y = direction
 		direction_no_y.y = 0
@@ -188,10 +278,78 @@ func _process(delta: float) -> void:
 		
 		$HitCollision.rotation = old_rotation
 	else:
-		mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
+		mouse_point_angle = unprojected_position.angle_to_point(get_viewport().get_mouse_position())
 	
-	if combatable:
-		if ((swing_timer <= 0) or (combo_hits < 0)):
+	#
+	# Now begins the states
+	#
+		
+	state_timer -= delta
+		
+	if state == STATE_DEATH:
+		return
+		
+	if state == STATE_HIT:
+		$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
+		
+		if state_timer < 0.0:
+			state = STATE_NORMAL
+			$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
+	elif state == STATE_ATTACK:
+		combo_timer -= delta
+		
+		if !combo_finish and Input.is_action_just_pressed("attack"):
+			_attack()
+		
+		if state_timer < 0.0:
+			state = STATE_NORMAL
+	elif state == STATE_DODGING:
+		velocity.x = dodge_direction.x * 6
+		velocity.z = dodge_direction.z * 6
+		
+		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
+		if state_timer < 0.0:
+			state = STATE_NORMAL
+	
+	# Normal stuff
+	if state == STATE_NORMAL:
+		# Set weapons
+		var i = 0
+		while i < slots.size():
+			if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
+			
+			if Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
+				set_weapon_from_slot(i)
+				
+			i += 1
+			
+		if direction:
+			velocity.x = direction.x * SPEED
+			velocity.z = direction.z * SPEED
+			
+			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
+			
+			# Rotate walking animation
+			if is_on_floor():
+				walk_animation_time += delta * 25
+				
+				$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
+				$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
+			else:
+				walk_animation_time = 0
+				
+				$DreamerBody.position.y /= 1 + (delta * 12)
+				$DreamerBody.rotation.z /= 1 + (delta * 2.5)
+		else:
+			# Ease into stopping rather than just suddenly doing it. Feels better.
+			velocity.x = move_toward(velocity.x, 0, delta * 16)
+			velocity.z = move_toward(velocity.z, 0, delta * 16)
+			
+			$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
+		# Aiming
+		if hostile:
 			$HitCollision.rotation.y = -mouse_point_angle + face_rotation
 		
 			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
@@ -204,193 +362,49 @@ func _process(delta: float) -> void:
 				
 				var mouse_pos = get_viewport().get_mouse_position()
 				mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
-				
-				#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
 			else:
 				face_left = false
 				$DreamerBody/Body/ArmPivot.scale.y = 1
 				$DreamerBody/Body/ArmPivot.scale.x = 1
+				
+			if Input.is_action_just_pressed("attack"):
+				_attack()
+				
+			if Input.is_action_just_pressed("dodge"):
+				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
+				
+				$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				state = STATE_DODGING
+				state_timer = 0.5
 			
-		$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
-	else:
-		$DreamerBody/Body/ArmPivot.global_rotation.y = face_rotation
-		$DreamerBody/Body/ArmPivot.scale.y = 1
-		$DreamerBody/Body/ArmPivot.scale.x = 1
-		$DreamerBody/Body/ArmPivot.rotation.z = 0
-			
-		$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
-	
-	if Input.is_action_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			
-	if swing_timer > 0: swing_timer -= delta
-	if combo_timer > 0:
-		combo_timer -= delta
-		if combo_timer <= 0:
-			combo_hits = 0
-			
-	if Input.is_action_just_pressed("dodge") and (not dodging) and (input_dir.length() > 0):
-		queue_swing = false
-		dodging = true
-		dodge_timer = 0.5
-		dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
-		
-		$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-		
-	if (Input.is_action_just_pressed("attack") or queue_swing) and (not dodging) and (current_weapon.cooldown <= 0):
-		if swing_timer > 0:
-			if swing_timer < 0.1:
-				queue_swing = true
+			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 		else:
-			queue_swing = false
-			
-			swing_timer = get_my_weapon_info("swing_time")
-			combo_timer = get_my_weapon_info("combo_timeout")
-			if swing_timer == null: swing_timer = 0.0
-			if combo_timer == null: combo_timer = 0.0
-			
-			var swooshy_id = get_my_weapon_info("attack_swooshy")
-			if not swooshy_id: swooshy_id = "slash"
-			
-			
-			var attack_swooshy = Global.effects.attack_swooshy[swooshy_id].instantiate()
-			game.add_child(attack_swooshy)
-			
-			var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")
-			if attack_swooshy_scale: attack_swooshy.scale = attack_swooshy_scale
+			if input_dir.x > 0:
+				face_left = false
+			if input_dir.x < 0:
+				face_left = true
 				
-			attack_swooshy.global_position = global_position
-			attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
-			attack_swooshy.play_effect()
-			
-			$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			
-			var hits = $HitCollision.get_overlapping_bodies()
-			
-			var knockback = 0
-			var damage = 0
-			
-			velocity = global_position.direction_to($HitCollision/Shape.global_position) * 4
-			velocity.y = 0
-			
-			if get_my_weapon_info("combo_weapon"):
-				var earned_combo_hit = false
-				
-				for body in hits:
-					if body == self: continue
-					
-					if ("health" in body) and (body.health > 0):
-						earned_combo_hit = true
-						
-				if earned_combo_hit: combo_hits += 1
-				else: combo_hits = 0
-						
-				if combo_hits < get_my_weapon_info("hits_to_finish"):
-					damage = get_my_weapon_info("damage_mid_combo")
-					knockback = get_my_weapon_info("knockback_mid_combo")
-				else:
-					damage = get_my_weapon_info("damage")
-					knockback = get_my_weapon_info("knockback")
-					
-					combo_hits = 0
-					
-					swing_timer = get_my_weapon_info("swing_time_combo_finish")
-					if swing_timer == null: swing_timer = 0.0
-			else:
-				damage = get_my_weapon_info("damage")
-				knockback = get_my_weapon_info("knockback")
-				
-				combo_hits = 0
-			
-			if get_my_weapon_info("ranged_weapon"):
-				var projectile = get_my_weapon_info("projectile").instantiate()
-				
-				game.add_child(projectile)
-				projectile.global_position = global_position
-				projectile.rotation = $HitCollision.rotation
-				
-				projectile.pow()
-			else:
-				for body in hits:
-					if body == self: continue
-					
-					if ("health" in body) and (body.health > 0):
-						body.health -= damage
-						
-						var knockback_pos = global_position
-						knockback_pos.y = 0
-						var knockback_body_pos = $HitCollision/Shape.global_position
-						knockback_body_pos.y = 0
-						
-						body.position.y += 0.2
-						body.velocity.y = 0.4
-						body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
-						
-						if body.velocity.length() > knockback:
-							body.velocity = body.velocity.normalized() * knockback
-							
-						if "mid_knockback" in body:
-							body.mid_knockback = true
-							
-						if "on_knockback" in body:
-							body.on_knockback()
-							
-						var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
-						game.add_child(damage_text)
-						damage_text.global_position = body.global_position
-						damage_text.get_node("Label").text = str(floor(damage))
-	
-			if get_my_weapon_info("recharge_time"):
-				current_weapon.cooldown = get_my_weapon_info("recharge_time")
-	if dodging and (knockback_time <= 0):
-		velocity.x = dodge_direction.x * 6
-		velocity.z = dodge_direction.z * 6
+			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
+	else:
+		# Ease into stopping rather than just suddenly doing it. Feels better.
+		velocity.x = move_toward(velocity.x, 0, delta * 16)
+		velocity.z = move_toward(velocity.z, 0, delta * 16)
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
-		
-		dodge_timer -= delta
-		if dodge_timer <= 0: dodging = false
-		
-	elif direction and (knockback_time <= 0) and (swing_timer <= 0):
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
-		
-		$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
-	else:
-		
-		velocity.x = move_toward(velocity.x, 0, delta * 24)
-		velocity.z = move_toward(velocity.z, 0, delta * 24)
-		
-		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
-		
-	if direction and is_on_floor():
-		walk_animation_time += delta * 25
-		
-		$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
-		$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
-	else:
-		walk_animation_time = 0
-		
-		$DreamerBody.rotation.z /= 1 + (delta * 2.5)
-		
-		$DreamerBody.position.y /= 1 + (delta * 12)
-		
-	if is_on_floor():
-		$DreamerBody/Animator.set("parameters/fall/blend_amount", 0)
-		$DreamerBody/Animator.set("parameters/leap/blend_amount", 0)
-	else:
-		if velocity.y < 0:
-			$DreamerBody/Animator.set("parameters/fall/blend_amount", 1)
-			$DreamerBody/Animator.set("parameters/leap/blend_amount", 0)
-		else:
-			$DreamerBody/Animator.set("parameters/fall/blend_amount", 0)
-			$DreamerBody/Animator.set("parameters/leap/blend_amount", 1)
-
-	move_and_slide() 
 	
-		
-	$Shadow.global_position.y = $Floorcast.get_collision_point().y + 0.01
+	# This has to be handled after everything else because it's dependent on player hostility
+	if face_left:
+		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
+	else:
+		$DreamerBody.rotation.y = face_rotation
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
 	
-	$Label3D.text = str(velocity.length())
-	
+	#
+	# Physics
+	#
+			
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+			
+	move_and_slide()

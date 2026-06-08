@@ -3,6 +3,7 @@ extends Node3D
 
 @export var width = 2.0
 @export var height = 2.0
+@export var allowed_room_types: Array[String] = []
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():

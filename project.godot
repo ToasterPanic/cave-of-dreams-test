@@ -34,6 +34,7 @@ window/size/sharp_corners=true
 [editor]
 
 movie_writer/movie_file="/home/lukas/Videos/movie/movie.avi"
+movie_writer/fps=30
 
 [editor_plugins]
 
@@ -167,7 +168,6 @@ hotbar_item_4={
 
 3d/default_cell_size=0.05
 3d/default_cell_height=0.05
-3d/default_edge_connection_margin=0.5
 
 [physics]
 
