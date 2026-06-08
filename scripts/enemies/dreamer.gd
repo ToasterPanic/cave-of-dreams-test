@@ -14,7 +14,8 @@ var combatable = true
 var iframes := 0.0
 var knockback_time := 0.0
 var health := 100.0
-
+var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
+var time_since_last_ai_process := 0.0
 
 var current_weapon := "basic_sword"
 
@@ -30,9 +31,10 @@ enum {
 var state = STATE_APPROACH_ENEMY
 var state_timer := 0.0
 
+var direction := Vector3.ZERO 
+
 @onready var game = get_parent()
 @onready var player = game.get_node("Player")
-
 
 @onready var navigation_agent: NavigationAgent3D = $Navigator
 
@@ -74,6 +76,10 @@ func _process(delta: float) -> void:
 		knockback_time -= delta
 
 func _physics_process(delta: float) -> void:
+	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
+		if abs(velocity.length_squared()) > 0: velocity = Vector3()
+		return
+		
 	var intended_velocity = velocity
 	
 	if not is_on_floor():
@@ -119,11 +125,15 @@ func _physics_process(delta: float) -> void:
 	if false:
 		intended_velocity.y = JUMP_VELOCITY
 		$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-
-	var direction = Vector3.ZERO 
 	
-	if awake:
-		state_timer -= delta
+	ticks_until_ai_process -= 1
+	
+	if awake and (ticks_until_ai_process <= 0):
+		state_timer -= time_since_last_ai_process + delta
+		time_since_last_ai_process = 0
+		ticks_until_ai_process = Global.ticks_per_ai_process
+		
+		direction = Vector3.ZERO
 		
 		if state == STATE_APPROACH_ENEMY:
 			navigation_agent.set_target_position(player.global_position)
@@ -177,6 +187,9 @@ func _physics_process(delta: float) -> void:
 				$DreamerBody/Animator.set("parameters/dead/blend_amount", 1.0)
 			else:
 				$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
+	else:
+		time_since_last_ai_process += delta
+			
 			
 	var camera_right = game.get_node("PlayerCamera").global_transform.basis.x
 	
@@ -197,7 +210,6 @@ func _physics_process(delta: float) -> void:
 		navigation_agent.avoidance_enabled = true
 		navigation_agent.set_velocity(intended_velocity)
 	else:
-		
 		intended_velocity.x = move_toward(intended_velocity.x, 0, delta * 4)
 		intended_velocity.z = move_toward(intended_velocity.z, 0, delta * 4)
 		

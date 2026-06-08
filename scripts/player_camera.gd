@@ -5,11 +5,42 @@ extends Camera3D
 @onready var player = game.get_node("Player")
 @onready var offset = position - player.position
 var camera_point = null
+var current_zone = null
+
+const freecam_sensitivity = 0.005
 
 func _ready() -> void:
 	pass
+	
+func _input(event) -> void:
+	if not event is InputEventMouseMotion:
+		return
+		
+	if Global.freecam:
+		rotation.y -= event.relative.x * freecam_sensitivity
+		rotation.x -= event.relative.y * freecam_sensitivity
+		
+		if rotation_degrees.x < -89.99: rotation_degrees.x = -89.99
+		if rotation_degrees.x > 89.99: rotation_degrees.x = 89.99
+		
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func _process(delta: float) -> void:
+	if Global.freecam:
+		camera_point = null
+		current_zone = null
+		
+		var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var y_dir := Input.get_axis("dodge", "jump")
+		var direction = (global_transform.basis * Vector3(input_dir.x, y_dir, input_dir.y)).normalized()
+		
+		
+		global_position += direction * 25 * delta
+		
+		return
+		
 	var goal_position = player.get_node("Collision").global_position + offset  
 	
 	global_position = lerp(global_position, goal_position, min(delta * 4, 1.0))
@@ -60,3 +91,5 @@ func _process(delta: float) -> void:
 			n.get_node("Offset/Camera").look_at(n.get_node("Offset").global_position)
 			rotation = n.get_node("Offset/Camera").global_rotation
 			camera_point = n.get_node("Offset/Camera")
+			
+			current_zone = n

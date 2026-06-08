@@ -1,5 +1,9 @@
 extends CharacterBody3D
 
+#
+# TODO: Add optimizations from dreamer NPCs to slimes (tick stuff)
+#
+
 const SPEED = 2.5
 const JUMP_VELOCITY = 4.5
 

@@ -39,6 +39,7 @@ func _procgen_add_next(room_resource: Resource) -> int:
 		procgen_item.global_position = last_end.global_position - start_offset
 	
 		await get_tree().physics_frame
+		await get_tree().physics_frame
 		
 		if procgen_item.get_node("RoomCollision").has_overlapping_areas():
 			print("Overlapping, trying again...")
@@ -102,12 +103,14 @@ func _ready() -> void:
 			
 			set_go_further = false
 	
-		#await get_tree().create_timer(0.5).timeout
+		#await get_tree().create_timer(0.75).timeout
 		
 	$Navmesh.bake_navigation_mesh(true)
 		
 	for entry in procgen_map:
 		var procgen_item = entry.item
+		
+		procgen_item.set_meta("parent_entry", entry)
 		
 		entry.has_aggro_zone = procgen_item.has_node("AggroZone")
 		if entry.has_aggro_zone:
@@ -133,6 +136,8 @@ func _ready() -> void:
 				procgen_item.get_node("CameraZones").remove_child(n)
 				$CameraZones.add_child(n)
 				
+				n.set_meta("parent_room", procgen_item)
+				
 				n.global_position = pos
 				n.global_rotation = rot
 	
@@ -140,6 +145,7 @@ func _ready() -> void:
 	
 	print("Finished!")
 
+var current_room_entry = null
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -149,9 +155,42 @@ func _process(delta: float) -> void:
 		update_timer = 0.1
 		
 		$UI/Hotbar/Bars/Health/Bar.value = player.health
+		$UI/FPS.text = str(Engine.get_frames_per_second()) + " FPS"
 		
 		var item_buttons = $UI/Hotbar/Items.get_children()
 		
+		var current_camera_zone = $PlayerCamera.current_zone
+		
+		current_room_entry = null
+		
+		if current_camera_zone and current_camera_zone.has_meta("parent_room"):
+			var current_room = current_camera_zone.get_meta("parent_room")
+			if current_room and current_room.has_meta("parent_entry"): 
+				current_room_entry = current_room.get_meta("parent_entry")
+				
+				
+		if !Global.visual_optimization:
+			for n in procgen_map:
+				n.item.visible = true
+		elif current_room_entry:
+			var current_room_index = procgen_map.find(current_room_entry)
+			
+			var i = 0
+			
+			for n in procgen_map:
+				if abs(current_room_index - i) > 1:
+					n.item.visible = false
+				else:
+					n.item.visible = true
+				
+				i = i + 1
+		else:
+			for n in procgen_map:
+				if n.item.global_position.distance_squared_to(player.global_position) > (128 ^ 2):
+					n.item.visible = false
+				else:
+					n.item.visible = true
+				
 		var i = 0
 		
 		for n in player.slots:

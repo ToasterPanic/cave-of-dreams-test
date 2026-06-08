@@ -232,6 +232,7 @@ func _process(delta: float) -> void:
 	#
 		
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if Global.freecam: input_dir = Vector2.ZERO
 	var camera_basis: Basis = Basis.from_euler(camera.rotation * Vector3(0, 1, 0))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()

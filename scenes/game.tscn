@@ -37,7 +37,7 @@ script = ExtResource("1_gee14")
 [node name="CameraZones" type="Node3D" parent="." unique_id=1225967945]
 
 [node name="PlayerCamera" type="Camera3D" parent="." unique_id=1101523944]
-transform = Transform3D(0.70710677, -0.40557978, 0.579228, 0, 0.819152, 0.57357645, -0.70710677, -0.40557978, 0.579228, 4, 6.5, 0)
+transform = Transform3D(0.7071067, -0.49999997, 0.49999997, 0, 0.70710677, 0.70710677, -0.7071067, -0.49999997, 0.49999997, 4, 6.5, 0)
 attributes = SubResource("CameraAttributesPractical_yqjtg")
 fov = 65.0
 script = ExtResource("1_lnu2h")
@@ -121,6 +121,11 @@ size_flags_horizontal = 3
 show_percentage = false
 indeterminate = true
 editor_preview_indeterminate = false
+
+[node name="FPS" type="Label" parent="UI" unique_id=21855276]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "120 FPS"
 
 [node name="Navmesh" type="NavigationRegion3D" parent="." unique_id=143990250]
 navigation_mesh = SubResource("NavigationMesh_p57ef")
