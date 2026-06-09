@@ -119,10 +119,6 @@ func _process(delta: float) -> void:
 			min_angles.y = wrapf((min_angles.y), -PI, PI)
 			max_angles.y = wrapf((max_angles.y), -PI, PI)
 			
-			print(min_angles)
-			print(max_angles)
-			print(min_angles - max_angles)
-			
 			if (camera_point.max_x.x != -INF) and (rotation.x < min_angles.x):
 				rotation.x = min_angles.x
 			
@@ -153,4 +149,4 @@ func _process(delta: float) -> void:
 			
 			
 	if (last_camera_point != null) and (last_camera_point != camera_point):
-		player.direction_comfort_timer = 2.5
+		player.direction_comfort_timer = 0.5

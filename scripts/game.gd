@@ -6,8 +6,9 @@ var update_timer = 0.1
 var procgen_map = []
 var gen_attempts = 0
 var possible_procgens_base = [
+	4,
+	3,
 	2,
-	#3
 ]
 var possible_procgens_current_run = []
 var rooms = 0
@@ -19,7 +20,7 @@ enum {
 }
 
 func _procgen_add_next(room_resource: Resource) -> int:
-	print("Attempt " + str(gen_attempts))
+	Global.devprint("[PROCGEN] Attempt " + str(gen_attempts) + ": ")
 	
 	var procgen_item = room_resource.instantiate()
 	var entry = {
@@ -42,7 +43,7 @@ func _procgen_add_next(room_resource: Resource) -> int:
 		await get_tree().physics_frame
 		
 		if procgen_item.get_node("RoomCollision").has_overlapping_areas():
-			print("Overlapping, trying again...")
+			Global.devprint("          Overlapping, trying again...")
 			procgen_item.queue_free()
 			return GENERATE_FAIL
 		
@@ -51,18 +52,25 @@ func _procgen_add_next(room_resource: Resource) -> int:
 	gen_attempts = 0
 	possible_procgens_current_run = []
 	
-	print("Complete!")
+	Global.devprint("          Success!")
 	return GENERATE_SUCCESS
 			
 func _ready() -> void:
 	var rooms = 0
+	var room_goal = 20
 	var set_go_further = false
-	while procgen_map.size() < 3:
+	
+	Global.print("[PROCGEN] Placing rooms... [1/3]")
+	
+	while procgen_map.size() < room_goal:
+		Global.devprint("[PROCGEN] Generating room " + str(procgen_map.size()) + "/" + str(room_goal))
+		
 		if possible_procgens_current_run.is_empty():
 			possible_procgens_current_run = possible_procgens_base.duplicate()
 			
 			if procgen_map.size() != 0:
-				print("NO ROOMS")
+				Global.devprintwarn("[PROCGEN] Out of rooms! Backtracking...")
+				
 				var end = false
 				while !end:
 					var end_index = procgen_map.size() - 1
@@ -70,11 +78,10 @@ func _ready() -> void:
 					
 					var end_room = procgen_map[end_index]
 					
-					print(end_index)
-					print(end_room)
-					
 					end_room.item.queue_free()
 					procgen_map.remove_at(end_index)
+					
+					Global.devprint("[PROCGEN] Backtracked room #" + str(end_index))
 					
 					if !(("go_further" in end_room) and end_room.go_further): end = true
 					
@@ -106,9 +113,13 @@ func _ready() -> void:
 		#await get_tree().create_timer(0.75).timeout
 		
 	$Navmesh.bake_navigation_mesh(true)
+	
+	Global.print("[PROCGEN] Populating... [2/3]")
 		
 	for entry in procgen_map:
 		var procgen_item = entry.item
+		
+		Global.devprint("[PROCGEN] Populating room #" + str(procgen_map.find(entry)) + "...")
 		
 		procgen_item.set_meta("parent_entry", entry)
 		
@@ -140,10 +151,19 @@ func _ready() -> void:
 				
 				n.global_position = pos
 				n.global_rotation = rot
+				
+		
+		Global.devprint("          Success!")
 	
-	if $Navmesh.is_baking(): await $Navmesh.bake_finished
+	if $Navmesh.is_baking(): 
+		Global.print("[PROCGEN] Waiting for navigation mesh... [3/3]")
+		await $Navmesh.bake_finished
+		Global.print("[PROCGEN] Navigation mesh generation finished!")
+	else:
+		Global.print("[PROCGEN] Navigation mesh generation is already done! [3/3]")
 	
-	print("Finished!")
+	Global.print("[PROCGEN] Generation complete!")
+	
 
 var current_room_entry = null
 
@@ -162,6 +182,9 @@ func _process(delta: float) -> void:
 		var current_camera_zone = $PlayerCamera.current_zone
 		
 		current_room_entry = null
+		
+		$WorldEnvironment.environment.volumetric_fog_enabled = !Global.fullbright
+		$PlayerCamera/Fullbright.visible = Global.fullbright
 		
 		if current_camera_zone and current_camera_zone.has_meta("parent_room"):
 			var current_room = current_camera_zone.get_meta("parent_room")

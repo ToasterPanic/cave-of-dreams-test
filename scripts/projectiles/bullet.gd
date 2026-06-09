@@ -16,9 +16,7 @@ func pow() -> void:
 		elif "health" in hit:
 			hit.health -= 100
 			if "on_knockback" in hit: hit.on_knockback()
-			print(hit.name, hit.health)
 		else:
-			print("no health in hit: ", hit.name)
 			break
 			
 		$Hit.add_exception(hit)

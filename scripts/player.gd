@@ -246,8 +246,6 @@ func _process(delta: float) -> void:
 	if direction_comfort_timer > 0:
 		direction_comfort_timer -= delta
 		
-		print("COMFORT")
-		
 		direction = (last_basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
 		#if direction_comfort_timer > 0.4:
@@ -258,7 +256,7 @@ func _process(delta: float) -> void:
 	var pure_input_dir := (input_dir * 99999999).clamp(Vector2(-1, -1), Vector2(1, 1))
 	if (pure_input_dir.x != last_input.x) or (pure_input_dir.y != last_input.y):
 		last_input = pure_input_dir
-		if (direction_comfort_timer > 0) and (direction_comfort_timer < 2.25):
+		if (direction_comfort_timer > 0) and (direction_comfort_timer < 0.25):
 			direction_comfort_timer = 0
 	
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
