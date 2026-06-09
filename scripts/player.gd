@@ -42,6 +42,7 @@ var current_weapon = "basic_sword"
 
 enum {
 	STATE_NORMAL,
+	STATE_TUNNEL_TRANSITION,
 	STATE_DODGING,
 	STATE_ATTACK,
 	STATE_HIT,
@@ -52,6 +53,10 @@ enum {
 var state := STATE_NORMAL
 var state_timer := 0.0
 var point_to_move_to = null
+
+var transition_movement := Vector3.ZERO
+var transition_time_to_switch_camera := 0.0
+var transition_data: Dictionary
 
 var last_basis
 var direction_comfort_timer = 0
@@ -110,6 +115,16 @@ func dps(weapon_name: String = "basic_sword") -> void:
 		time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
 	
 	LimboConsole.print_line(str(damage / time))
+	
+## Starts the tunnel transition state.
+func _start_tunnel_transition(data: Dictionary) -> void:
+	state = STATE_TUNNEL_TRANSITION
+	iframes = data.transition_time
+	state_timer = data.transition_time
+	
+	transition_movement = global_position.direction_to(data.entry.item.get_node("Center").global_position) * SPEED
+	transition_time_to_switch_camera = data.transition_time / 2
+	transition_data = data
 	
 ## Initiates an attack.
 func _attack() -> void:
@@ -308,6 +323,8 @@ func _process(delta: float) -> void:
 	elif state == STATE_ATTACK:
 		combo_timer -= delta
 		
+		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
 		if !combo_finish and Input.is_action_just_pressed("attack"):
 			_attack()
 		
@@ -321,6 +338,36 @@ func _process(delta: float) -> void:
 		
 		if state_timer < 0.0:
 			state = STATE_NORMAL
+	elif state == STATE_TUNNEL_TRANSITION:
+		velocity.x = transition_movement.x
+		velocity.z = transition_movement.z
+		
+		transition_time_to_switch_camera -= delta
+		
+		if transition_time_to_switch_camera <= 0:
+			transition_time_to_switch_camera = INF
+			
+			var current_room = camera.current_zone.get_meta("parent_room")
+			
+			print(current_room)
+			
+			var transition_room
+			
+			if current_room == transition_data.next_room.item: transition_room = transition_data.last_room
+			else: transition_room = transition_data.next_room
+			
+			print(transition_room.item)
+			
+			var transition_item = transition_room.item
+			var transition_zone = transition_room.camera_zones[0]
+			
+			camera.set_camera_zone(transition_zone)
+		
+		$DreamerBody/Animator.set("parameters/walk/blend_amount", 1)
+		
+		if state_timer < 0.0:
+			state = STATE_NORMAL
+		
 	
 	# Normal stuff
 	if state == STATE_NORMAL:
@@ -339,24 +386,24 @@ func _process(delta: float) -> void:
 			velocity.z = direction.z * SPEED
 			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
-			
-			# Rotate walking animation
-			if is_on_floor():
-				walk_animation_time += delta * 25
-				
-				$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
-				$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
-			else:
-				walk_animation_time = 0
-				
-				$DreamerBody.position.y /= 1 + (delta * 12)
-				$DreamerBody.rotation.z /= 1 + (delta * 2.5)
 		else:
 			# Ease into stopping rather than just suddenly doing it. Feels better.
 			velocity.x = move_toward(velocity.x, 0, delta * 16)
 			velocity.z = move_toward(velocity.z, 0, delta * 16)
 			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+			
+		# Rotate walking animation
+		if is_on_floor() and ($DreamerBody/Animator.get("parameters/walk/blend_amount") > 0):
+			walk_animation_time += delta * 25
+			
+			$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
+			$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
+		else:
+			walk_animation_time = 0
+			
+			$DreamerBody.position.y /= 1 + (delta * 12)
+			$DreamerBody.rotation.z /= 1 + (delta * 2.5)
 		
 		# Aiming
 		if hostile:
@@ -399,8 +446,6 @@ func _process(delta: float) -> void:
 		# Ease into stopping rather than just suddenly doing it. Feels better.
 		velocity.x = move_toward(velocity.x, 0, delta * 16)
 		velocity.z = move_toward(velocity.z, 0, delta * 16)
-		
-		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 	
 	# This has to be handled after everything else because it's dependent on player hostility
 	if face_left:

@@ -19,13 +19,15 @@ enum {
 	GENERATE_FAIL
 }
 
-func _procgen_add_next(room_resource: Resource) -> int:
+func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int:
 	Global.devprint("[PROCGEN] Attempt " + str(gen_attempts) + ": ")
 	
 	var procgen_item = room_resource.instantiate()
 	var entry = {
 		"item": procgen_item,
-		"enemies": []
+		"enemies": [],
+		"go_further": go_further,
+		"last_room": null
 	}
 		
 	add_child(procgen_item)
@@ -46,6 +48,10 @@ func _procgen_add_next(room_resource: Resource) -> int:
 			Global.devprint("          Overlapping, trying again...")
 			procgen_item.queue_free()
 			return GENERATE_FAIL
+			
+	if procgen_map.size() > 0:
+		entry.last_room = procgen_map[procgen_map.size() - 1]
+		entry.last_room.next_room = entry
 		
 	procgen_map.push_back(entry)
 			
@@ -99,8 +105,21 @@ func _ready() -> void:
 		if result != GENERATE_SUCCESS:
 			gen_attempts += 1
 		else:
-			gen_attempts = 0
-			possible_procgens_current_run = possible_procgens_base.duplicate()
+			var result_tunnel = await _procgen_add_next(load("res://scenes/procgens/test1/tunnel.tscn"), true)
+	
+			if result != GENERATE_SUCCESS:
+				gen_attempts += 1
+				var end_index = procgen_map.size() - 1
+				
+				var end_room = procgen_map[end_index]
+				
+				end_room.item.queue_free()
+				procgen_map.remove_at(end_index)
+				
+				Global.devprint("[PROCGEN] Backtracked room #" + str(end_index) + " due to tunnel failure")
+			else:
+				gen_attempts = 0
+				possible_procgens_current_run = possible_procgens_base.duplicate()
 			
 		if set_go_further:
 			var end_index = procgen_map.size() - 1
@@ -109,6 +128,7 @@ func _ready() -> void:
 			end_room.go_further = true
 			
 			set_go_further = false
+	
 	
 		#await get_tree().create_timer(0.75).timeout
 		
@@ -141,7 +161,10 @@ func _ready() -> void:
 				
 				
 		if procgen_item.has_node("CameraZones"):
+			entry.camera_zones = []
 			for n in procgen_item.get_node("CameraZones").get_children():
+				entry.camera_zones.push_back(n)
+				
 				var pos = n.global_position
 				var rot = n.global_rotation
 				procgen_item.get_node("CameraZones").remove_child(n)
@@ -170,6 +193,40 @@ var current_room_entry = null
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	update_timer -= delta
+	
+	if player.state == player.STATE_TUNNEL_TRANSITION:
+		$UI/FadeEffect.size = get_viewport().get_visible_rect().size
+		$UI/FadeEffect.anchor_left = 0.5
+		$UI/FadeEffect.anchor_right = 0.5
+		$UI/FadeEffect.anchor_top = 0.5
+		$UI/FadeEffect.anchor_bottom = 0.5
+		$UI/FadeEffect.offset_left = -$UI/FadeEffect.size.x / 2
+		$UI/FadeEffect.offset_right = $UI/FadeEffect.size.x / 2
+		$UI/FadeEffect.offset_top = -$UI/FadeEffect.size.y / 2
+		$UI/FadeEffect.offset_bottom = $UI/FadeEffect.size.y / 2
+		
+		var height = $UI/FadeEffect.material.get_shader_parameter("height")
+		var alpha = $UI/FadeEffect.material.get_shader_parameter("alpha")
+		
+		if player.transition_time_to_switch_camera != INF:
+			$UI/FadeEffect.rotation_degrees = 0
+			
+			var time_total = player.transition_data.transition_time / 2.0
+			var time_until = player.state_timer - time_total
+			
+			height = ((time_until / time_total) * -2.0) + 1
+			
+			alpha = 1
+		else:
+			var time_total = player.transition_data.transition_time / 2.0
+			var time_until = player.state_timer
+			
+			alpha = (time_until / time_total)
+			
+			print((time_until / time_total))
+		
+		$UI/FadeEffect.material.set_shader_parameter("alpha", alpha)
+		$UI/FadeEffect.material.set_shader_parameter("height", height)
 	
 	if update_timer <= 0:
 		update_timer = 0.1

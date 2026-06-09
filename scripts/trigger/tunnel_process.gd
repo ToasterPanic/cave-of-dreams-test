@@ -1,0 +1,33 @@
+extends Area3D
+
+## How long should the transition last?[br][br]
+## Setting this too low will cause the player to still be in the tunnel after the transition ends, causing unintended behaviour.
+## For a 4m tunnel, the default value will generally be fine.
+@export var transition_time = 1.5
+
+var active = false
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+
+func _on_body_entered(body: Node3D) -> void:
+	#if active: return
+	
+	if body.name == "Player":
+		Global.print("WOW! PLAYER!")
+		
+		active = true
+		
+		var entry = get_parent().get_meta("parent_entry")
+		
+		var next_room = entry.next_room
+		var last_room = entry.last_room
+		
+		body._start_tunnel_transition({
+			"entry": entry,
+			"next_room": next_room,
+			"last_room": last_room,
+			"transition_time": transition_time,
+		})

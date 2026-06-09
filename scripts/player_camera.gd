@@ -26,6 +26,12 @@ func _input(event) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	else:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		
+func set_camera_zone(zone: Area3D) -> void:
+	offset = zone.get_node("Offset/Camera").global_position - zone.get_node("Offset").global_position
+	camera_point = zone.get_node("Offset/Camera")
+	
+	current_zone = zone
 
 func _process(delta: float) -> void:
 	if Global.freecam:
@@ -140,13 +146,8 @@ func _process(delta: float) -> void:
 				
 	var last_camera_point = camera_point
 	
-	for n in camera_zones.get_children():
-		if player in n.get_overlapping_bodies():
-			offset = n.get_node("Offset/Camera").global_position - n.get_node("Offset").global_position
-			camera_point = n.get_node("Offset/Camera")
-			
-			current_zone = n
+	for n in camera_zones.get_children(): if player in n.get_overlapping_bodies(): set_camera_zone(n)
 			
 			
-	if (last_camera_point != null) and (last_camera_point != camera_point):
-		player.direction_comfort_timer = 0.5
+	#if (last_camera_point != null) and (last_camera_point != camera_point):
+		#player.direction_comfort_timer = 0.5
