@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cccs7ovmoolcw"]
 
-[ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="1_gmb85"]
 [ext_resource type="Script" uid="uid://bkfcwdvdolucv" path="res://scripts/marker/camera_zone_marker.gd" id="2_34y7p"]
+[ext_resource type="Texture2D" uid="uid://bidwl7u2p0tw1" path="res://textures/marker/camera_rotating.png" id="3_34y7p"]
 [ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/tile/stone_wall_small_rock.tres" id="3_hxkv3"]
 [ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="4_oqcs1"]
 [ext_resource type="Material" uid="uid://dgedw2xytmovm" path="res://materials/tile/debug_dark.tres" id="5_45e71"]
@@ -37,17 +37,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.75, -5.75)
 shape = SubResource("BoxShape3D_ntn1o")
 
 [node name="Offset" type="Node3D" parent="CameraZones/CameraZone" unique_id=1028960179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.5, 0)
 
 [node name="Camera" type="Sprite3D" parent="CameraZones/CameraZone/Offset" unique_id=1529595699]
-transform = Transform3D(0.7071066, -0.35355332, 0.61237234, 0, 0.8660252, 0.49999988, -0.7071066, -0.35355332, 0.61237234, 3.0857866, 4.5, 7.414213)
+transform = Transform3D(0.9999996, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0, 0)
 pixel_size = 0.05
+double_sided = false
 no_depth_test = true
-texture = ExtResource("1_gmb85")
+texture = ExtResource("3_34y7p")
 script = ExtResource("2_34y7p")
-max_x = Vector2(-6, 6)
-max_y = Vector2(-10, 0)
-max_z = Vector2(-8, 6)
+max_x = Vector2(-89.99, 89.99)
+max_y = Vector2(0, 75)
+max_z = Vector2(-360, 360)
+camera_zone_type = 1
 
 [node name="Map" type="Node3D" parent="." unique_id=1108576076]
 

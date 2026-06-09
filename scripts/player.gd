@@ -13,6 +13,9 @@ var iframes = 0
 var knockback_time = 0
 var health = 100
 
+var last_input = Vector2(0, 0)
+
+
 var slots = [
 	{
 		"id": "basic_sword",
@@ -233,22 +236,30 @@ func _process(delta: float) -> void:
 		
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if Global.freecam: input_dir = Vector2.ZERO
+	
+	
 	var camera_basis: Basis = Basis.from_euler(camera.rotation * Vector3(0, 1, 0))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	
-	if !last_basis:
-		last_basis = camera.transform.basis
-	
 	# Comfort when camera angle changes
-	if camera.transform.basis != last_basis:
-		direction_comfort_timer += delta
+	if direction_comfort_timer > 0:
+		direction_comfort_timer -= delta
+		
+		print("COMFORT")
 		
 		direction = (last_basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 		
-		if direction_comfort_timer > 0.4:
-			last_basis = camera.transform.basis
-	else: direction_comfort_timer = 0
+		#if direction_comfort_timer > 0.4:
+		#	last_basis = camera.transform.basis
+	else: 
+		last_basis = camera.transform.basis
+		
+	var pure_input_dir := (input_dir * 99999999).clamp(Vector2(-1, -1), Vector2(1, 1))
+	if (pure_input_dir.x != last_input.x) or (pure_input_dir.y != last_input.y):
+		last_input = pure_input_dir
+		if (direction_comfort_timer > 0) and (direction_comfort_timer < 2.25):
+			direction_comfort_timer = 0
 	
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	var unprojected_position = camera.unproject_position(global_transform.origin)

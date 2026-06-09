@@ -108,9 +108,11 @@ const ticks_per_ai_process = 3
 var visual_optimization = true
 var freecam = false
 var extra_fruity_mode = false
+var debug_show_markers = false
 
 func set_visual_optimization(value: bool): visual_optimization = value
 func set_freecam(value: bool): freecam = value
+func set_debug_show_markers(value: bool): debug_show_markers = value
 
 const enemies = {
 	"dreamer": preload("res://scenes/dreamer.tscn")
@@ -119,3 +121,4 @@ const enemies = {
 func _ready() -> void:
 	LimboConsole.register_command(set_visual_optimization, "visual_optimization", "Set whether to enable various code-based visual optimizations")
 	LimboConsole.register_command(set_freecam, "freecam", "Enable or disable freecam")
+	LimboConsole.register_command(set_debug_show_markers, "debug_show_markers", "Enable or disable debug_show_markers")

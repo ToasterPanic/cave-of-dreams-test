@@ -40,56 +40,117 @@ func _process(delta: float) -> void:
 		global_position += direction * 25 * delta
 		
 		return
-		
-	var goal_position = player.get_node("Collision").global_position + offset  
-	
-	global_position = lerp(global_position, goal_position, min(delta * 4, 1.0))
 	
 	if camera_point:
-		var origin = camera_point.global_transform.origin
-		var new_basis = Basis.from_euler(rotation * Vector3(0, 1, 0))
-		var new_transform = get_global_transform()
-		new_transform.basis = new_basis
-		
-		var offset_from_camera_point = new_transform.affine_inverse() * origin
-		
-		#print(offset_from_camera_point)
-		
-		if (camera_point.max_x.x != -INF) and (offset_from_camera_point.x < camera_point.max_x.x):
-			var distance = offset_from_camera_point.x - camera_point.max_x.x
+		if camera_point.camera_zone_type == camera_point.CameraZoneType.MOVING:
+			var goal_position = player.get_node("Collision").global_position + offset  
+	
+			global_position = lerp(global_position, goal_position, min(delta * 4, 1.0))
 			
-			global_position += camera_point.global_transform.basis * Vector3(distance, 0, 0)
+			camera_point.look_at(camera_point.get_parent().global_position)
 			
-		if (camera_point.max_x.y != INF) and (offset_from_camera_point.x > camera_point.max_x.y):
-			var distance = offset_from_camera_point.x - camera_point.max_x.y
+			rotation = camera_point.global_rotation
+	
+			var origin = camera_point.global_transform.origin
+			var new_basis = Basis.from_euler(rotation * Vector3(0, 1, 0))
+			var new_transform = get_global_transform()
+			new_transform.basis = new_basis
 			
-			global_position += camera_point.global_transform.basis * Vector3(distance, 0, 0)
-		
-		if (camera_point.max_y.x != -INF) and (offset_from_camera_point.y < camera_point.max_y.x):
-			var distance = offset_from_camera_point.y - camera_point.max_y.x
+			var offset_from_camera_point = new_transform.affine_inverse() * origin
 			
-			global_position += camera_point.global_transform.basis * Vector3(0, distance, 0)
+			#print(offset_from_camera_point)
 			
-		if (camera_point.max_y.y != INF) and (offset_from_camera_point.y > camera_point.max_y.y):
-			var distance = offset_from_camera_point.y - camera_point.max_y.y
+			if (camera_point.max_x.x != -INF) and (offset_from_camera_point.x < camera_point.max_x.x):
+				var distance = offset_from_camera_point.x - camera_point.max_x.x
+				
+				global_position += camera_point.global_transform.basis * Vector3(distance, 0, 0)
+				
+			if (camera_point.max_x.y != INF) and (offset_from_camera_point.x > camera_point.max_x.y):
+				var distance = offset_from_camera_point.x - camera_point.max_x.y
+				
+				global_position += camera_point.global_transform.basis * Vector3(distance, 0, 0)
 			
-			global_position += camera_point.global_transform.basis * Vector3(0, distance, 0) 
-		
-		if (camera_point.max_z.x != -INF) and (offset_from_camera_point.z < camera_point.max_z.x):
-			var distance = offset_from_camera_point.z - camera_point.max_z.x
+			if (camera_point.max_y.x != -INF) and (offset_from_camera_point.y < camera_point.max_y.x):
+				var distance = offset_from_camera_point.y - camera_point.max_y.x
+				
+				global_position += camera_point.global_transform.basis * Vector3(0, distance, 0)
+				
+			if (camera_point.max_y.y != INF) and (offset_from_camera_point.y > camera_point.max_y.y):
+				var distance = offset_from_camera_point.y - camera_point.max_y.y
+				
+				global_position += camera_point.global_transform.basis * Vector3(0, distance, 0) 
 			
-			global_position += camera_point.global_transform.basis * Vector3(0, 0, distance)
+			if (camera_point.max_z.x != -INF) and (offset_from_camera_point.z < camera_point.max_z.x):
+				var distance = offset_from_camera_point.z - camera_point.max_z.x
+				
+				global_position += camera_point.global_transform.basis * Vector3(0, 0, distance)
+				
+			if (camera_point.max_z.y != INF) and (offset_from_camera_point.z > camera_point.max_z.y):
+				var distance = offset_from_camera_point.z - camera_point.max_z.y
+				
+				global_position += camera_point.global_transform.basis * Vector3(0, 0, distance) 
+		elif camera_point.camera_zone_type == camera_point.CameraZoneType.ROTATING:
+			global_position = camera_point.global_position
 			
-		if (camera_point.max_z.y != INF) and (offset_from_camera_point.z > camera_point.max_z.y):
-			var distance = offset_from_camera_point.z - camera_point.max_z.y
+			var look_angle = Basis.looking_at(player.global_position - global_position).orthonormalized().get_euler()
+			global_rotation = Vector3(
+				lerp_angle(global_rotation.x, look_angle.x, min(delta * 4, 1.0)),
+				lerp_angle(global_rotation.y, look_angle.y, min(delta * 4, 1.0)),
+				lerp_angle(global_rotation.z, look_angle.z, min(delta * 4, 1.0))
+			)
+
+			#print(camera_point.global_rotation)
 			
-			global_position += camera_point.global_transform.basis * Vector3(0, 0, distance) 
+			var should_swap = (camera_point.global_rotation.y < 0)
+			
+			var min_angles = (camera_point.global_transform.basis * Basis.from_euler(Vector3(
+				deg_to_rad(camera_point.max_x.x),
+				deg_to_rad(camera_point.max_y.x),
+				deg_to_rad(camera_point.max_z.x)
+			))).get_euler()
+			
+			var max_angles = (camera_point.global_transform.basis * Basis.from_euler(Vector3(
+				deg_to_rad(camera_point.max_x.y),
+				deg_to_rad(camera_point.max_y.y),
+				deg_to_rad(camera_point.max_z.y)
+			))).get_euler()
+			
+			# This keeps values sane so there isn't more than a 2PI's distance between them
+			min_angles.y = wrapf((min_angles.y), -PI, PI)
+			max_angles.y = wrapf((max_angles.y), -PI, PI)
+			
+			print(min_angles)
+			print(max_angles)
+			print(min_angles - max_angles)
+			
+			if (camera_point.max_x.x != -INF) and (rotation.x < min_angles.x):
+				rotation.x = min_angles.x
+			
+			if (camera_point.max_x.y != -INF) and (rotation.x > max_angles.x):
+				rotation.x = min_angles.x
+			
+			if (camera_point.max_y.x != -INF) and (rotation.y < min_angles.y):
+				rotation.y = min_angles.y
+				
+			
+			if (camera_point.max_y.y != -INF) and (rotation.y > max_angles.y):
+				rotation.y = max_angles.y
+			
+			if (camera_point.max_z.x != -INF) and (rotation.z < min_angles.z):
+				rotation.z = min_angles.z
+			
+			if (camera_point.max_z.y != -INF) and (rotation.z > max_angles.z):
+				rotation.z = max_angles.z
+				
+	var last_camera_point = camera_point
 	
 	for n in camera_zones.get_children():
 		if player in n.get_overlapping_bodies():
 			offset = n.get_node("Offset/Camera").global_position - n.get_node("Offset").global_position
-			n.get_node("Offset/Camera").look_at(n.get_node("Offset").global_position)
-			rotation = n.get_node("Offset/Camera").global_rotation
 			camera_point = n.get_node("Offset/Camera")
 			
 			current_zone = n
+			
+			
+	if (last_camera_point != null) and (last_camera_point != camera_point):
+		player.direction_comfort_timer = 2.5

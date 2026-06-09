@@ -7,7 +7,7 @@ var procgen_map = []
 var gen_attempts = 0
 var possible_procgens_base = [
 	2,
-	3
+	#3
 ]
 var possible_procgens_current_run = []
 var rooms = 0
@@ -57,7 +57,7 @@ func _procgen_add_next(room_resource: Resource) -> int:
 func _ready() -> void:
 	var rooms = 0
 	var set_go_further = false
-	while procgen_map.size() < 24:
+	while procgen_map.size() < 3:
 		if possible_procgens_current_run.is_empty():
 			possible_procgens_current_run = possible_procgens_base.duplicate()
 			
