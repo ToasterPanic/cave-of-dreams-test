@@ -29,6 +29,7 @@ LimboConsole="*uid://dyxornv8vwibg"
 input_icon="*uid://bljuok1y1nutj"
 Weapons="*uid://cvx2txe4u7u7g"
 Effects="*uid://rl7o6df7rljy"
+Procgen="*uid://bvob8k7uj2grf"
 
 [debug_draw_3d]
 
@@ -178,7 +179,9 @@ hotbar_item_4={
 
 [physics]
 
+common/physics_ticks_per_second=30
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 

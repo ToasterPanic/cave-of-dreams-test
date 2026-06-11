@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dioufwlo42kfh"]
 
-[ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="1_aax4s"]
 [ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/tile/stone_wall_small_rock.tres" id="1_blq83"]
 [ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="1_hue54"]
+[ext_resource type="Texture2D" uid="uid://bgaxas8bur0n8" path="res://textures/marker/camera_moving.png" id="1_pvnjl"]
 [ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="2_0r4hg"]
 [ext_resource type="PackedScene" uid="uid://d2v1prhy01lcv" path="res://scenes/marker/procgen_spawn.tscn" id="2_pn80y"]
 [ext_resource type="Script" uid="uid://bkfcwdvdolucv" path="res://scripts/marker/camera_zone_marker.gd" id="2_pvnjl"]
@@ -43,7 +43,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 transform = Transform3D(0.99999994, 0, 0, 0, 0.7071067, 0.70710677, 0, -0.7071067, 0.70710677, 0, 4.5, 6)
 pixel_size = 0.05
 double_sided = false
-texture = ExtResource("1_aax4s")
+texture = ExtResource("1_pvnjl")
 script = ExtResource("2_pvnjl")
 max_x = Vector2(-6, 6)
 
@@ -369,7 +369,24 @@ material = ExtResource("5_77bgq")
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
 [node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("2_pn80y")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1, -3.25)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn2" parent="Spawns" unique_id=25026739 instance=ExtResource("2_pn80y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, 1.25)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn3" parent="Spawns" unique_id=10669342 instance=ExtResource("2_pn80y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1, 1.25)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn4" parent="Spawns" unique_id=352348742 instance=ExtResource("2_pn80y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, -3.25)
+spawn_class = "dreamer_ranged_1"
+spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("2_0r4hg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 0)

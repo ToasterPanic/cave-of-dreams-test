@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://bes8qlakdmyr6" path="res://scenes/marker/aggro_zone.tscn" id="6_lq6io"]
 [ext_resource type="PackedScene" uid="uid://bxnxusr283opg" path="res://scenes/marker/room_collision_procgen.tscn" id="7_7vkag"]
 [ext_resource type="PackedScene" uid="uid://boelsm35tk0k6" path="res://scenes/prefabs/brightshroom_orange.tscn" id="7_tym0s"]
+[ext_resource type="PackedScene" uid="uid://d2v1prhy01lcv" path="res://scenes/marker/procgen_spawn.tscn" id="10_tpbqk"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lq6io"]
 size = Vector3(25, 21.5, 25.5)
@@ -77,6 +78,16 @@ collision_mask = 255
 size = Vector3(0.5, 15.25, 2)
 material = ExtResource("3_ptimi")
 
+[node name="CSGBox3D38" type="CSGBox3D" parent="Map/Geometry" unique_id=846453666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, -1.75, 2)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(0.5, 2, 2)
+material = ExtResource("3_ptimi")
+
 [node name="CSGBox3D29" type="CSGBox3D" parent="Map/Geometry" unique_id=473054998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 8.600098, -7.125)
 layers = 1023
@@ -106,56 +117,6 @@ collision_layer = 255
 collision_mask = 255
 size = Vector3(15, 18.200195, 0.5)
 material = ExtResource("3_ptimi")
-
-[node name="CSGBox3D33" type="CSGBox3D" parent="Map/Geometry" unique_id=527432996]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, -0.7998047, 10.875)
-layers = 1023
-operation = 2
-use_collision = true
-collision_layer = 255
-collision_mask = 255
-size = Vector3(6, 37, 0.25)
-material = ExtResource("4_tym0s")
-
-[node name="CSGBox3D34" type="CSGBox3D" parent="Map/Geometry" unique_id=1481438094]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.125, -0.7998047, 0.5)
-layers = 1023
-operation = 2
-use_collision = true
-collision_layer = 255
-collision_mask = 255
-size = Vector3(0.25, 37, 21)
-material = ExtResource("4_tym0s")
-
-[node name="CSGBox3D35" type="CSGBox3D" parent="Map/Geometry" unique_id=106693297]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.875, -0.7998047, -8)
-layers = 1023
-operation = 2
-use_collision = true
-collision_layer = 255
-collision_mask = 255
-size = Vector3(0.25, 37, 4.5)
-material = ExtResource("4_tym0s")
-
-[node name="CSGBox3D36" type="CSGBox3D" parent="Map/Geometry" unique_id=1173711276]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.625, -0.7998047, -10.125)
-layers = 1023
-operation = 2
-use_collision = true
-collision_layer = 255
-collision_mask = 255
-size = Vector3(23.25, 37, 0.25)
-material = ExtResource("4_tym0s")
-
-[node name="CSGBox3D37" type="CSGBox3D" parent="Map/Geometry" unique_id=1573220264]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.625, -18.424805, 0.125)
-layers = 1023
-operation = 2
-use_collision = true
-collision_layer = 255
-collision_mask = 255
-size = Vector3(23.25, 1.75, 20.75)
-material = ExtResource("4_tym0s")
 
 [node name="CSGBox3D30" type="CSGBox3D" parent="Map/Geometry" unique_id=1359235989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 10, 10.75)
@@ -427,6 +388,56 @@ radius = 4.0
 cone = true
 material = ExtResource("3_ptimi")
 
+[node name="CSGBox3D33" type="CSGBox3D" parent="Map/Notravel" unique_id=527432996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, -0.7998047, 10.875)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(6, 37, 0.25)
+material = ExtResource("4_tym0s")
+
+[node name="CSGBox3D34" type="CSGBox3D" parent="Map/Notravel" unique_id=1481438094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.125, -0.7998047, 0.5)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(0.25, 37, 21)
+material = ExtResource("4_tym0s")
+
+[node name="CSGBox3D35" type="CSGBox3D" parent="Map/Notravel" unique_id=106693297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.875, -0.7998047, -8)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(0.25, 37, 4.5)
+material = ExtResource("4_tym0s")
+
+[node name="CSGBox3D36" type="CSGBox3D" parent="Map/Notravel" unique_id=1173711276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.625, -0.7998047, -10.125)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(23.25, 37, 0.25)
+material = ExtResource("4_tym0s")
+
+[node name="CSGBox3D37" type="CSGBox3D" parent="Map/Notravel" unique_id=1573220264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.625, -18.424805, 0.125)
+layers = 1023
+operation = 2
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(23.25, 1.75, 20.75)
+material = ExtResource("4_tym0s")
+
 [node name="CSGCylinder3D5" type="CSGCylinder3D" parent="Map/Notravel" unique_id=25969806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 19, -4.5)
 use_collision = true
@@ -450,6 +461,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.691544, 0.4000001, 6.573074
 
 [node name="blockbench_export4" parent="Map/Props" unique_id=278417995 instance=ExtResource("7_tym0s")]
 transform = Transform3D(-0.25881904, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881904, 1.4844369, -0.5999999, 1.5983295)
+
+[node name="Spawns" type="Node3D" parent="." unique_id=1645300274]
+
+[node name="Spawn1" parent="Spawns" unique_id=2054091961 instance=ExtResource("10_tpbqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 1, 8)
+spawn_class = "dreamer_ranged_1"
+spawn_enemy = ""
+
+[node name="Spawn2" parent="Spawns" unique_id=171842086 instance=ExtResource("10_tpbqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1, 0.25)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn3" parent="Spawns" unique_id=231429578 instance=ExtResource("10_tpbqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.5)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn4" parent="Spawns" unique_id=1401655562 instance=ExtResource("10_tpbqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 3)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("2_6edqd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -4.5)

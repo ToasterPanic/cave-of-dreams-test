@@ -48,6 +48,7 @@ var list = {
 		"combo_timeout": 1,
 		"swing_time_combo_finish": 0.9,
 		"damage": 35,
+		"damage_npc": 20,
 		"damage_mid_combo": 25,
 		"woosh_sound": Sounds.list.woosh.hammer,
 		
@@ -84,6 +85,7 @@ var list = {
 	"basic_handcannon": {
 		"ranged_weapon": true,
 		"damage": 100,
+		"damage_npc": 20,
 		"max_pierces": 3,
 		"knockback": 2.5,
 		"recharge_time": 15,

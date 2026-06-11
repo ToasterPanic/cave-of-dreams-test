@@ -14,7 +14,7 @@ var list = {
 			]
 		},
 		"handcannon": {
-			"volume": 0.75,
+			"volume": 0.4,
 			"list": [
 				load("res://sounds/licensed/woosh/handcannon_shot_01.wav"),
 				load("res://sounds/licensed/woosh/handcannon_shot_02.wav"),
@@ -91,9 +91,16 @@ func play(sound_player: AudioStreamPlayer3D, sound) -> void:
 	if sound_data:
 		if "speed_variation" in sound_data:
 			sound_player.pitch_scale = 1 + randf_range(-sound_data.speed_variation, sound_data.speed_variation)
+		else:
+			sound_player.pitch_scale = 1
 			
+		if "volume" in sound_data:
+			sound_player.volume_linear = sound_data.volume
+		else:
+			sound_player.volume_linear = 1
 	else:
 		sound_player.pitch_scale = 1
+		sound_player.volume_linear = 1
 		
 	sound_player.stream = sound
 	sound_player.play()

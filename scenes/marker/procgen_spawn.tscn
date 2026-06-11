@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://d2v1prhy01lcv"]
 
 [ext_resource type="Script" uid="uid://dxmh71eq5nrrd" path="res://scripts/marker/procgen_spawn.gd" id="1_0euo2"]
+[ext_resource type="Texture2D" uid="uid://onxrstbrvaj1" path="res://textures/marker/procgen_spawn.png" id="2_rk4ns"]
 
 [node name="Spawn" type="Node3D" unique_id=2054091961]
 script = ExtResource("1_0euo2")
+
+[node name="Icon" type="Sprite3D" parent="." unique_id=935416416]
+billboard = 1
+texture = ExtResource("2_rk4ns")

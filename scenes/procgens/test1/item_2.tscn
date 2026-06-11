@@ -47,7 +47,7 @@ no_depth_test = true
 texture = ExtResource("1_gmb85")
 script = ExtResource("2_34y7p")
 max_x = Vector2(-5, 5)
-max_y = Vector2(0, inf)
+max_y = Vector2(-5, 0)
 max_z = Vector2(-6, 5)
 
 [node name="Map" type="Node3D" parent="." unique_id=1108576076]
@@ -354,7 +354,19 @@ material = ExtResource("5_45e71")
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
 [node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("10_2jj6y")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 1.75)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn2" parent="Spawns" unique_id=642058667 instance=ExtResource("10_2jj6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1, -1.75)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn3" parent="Spawns" unique_id=1545620778 instance=ExtResource("10_2jj6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, -5.75)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("11_s54lw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, 0)

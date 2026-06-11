@@ -1,6 +1,6 @@
 extends Node
 
-const ticks_per_ai_process = 3
+const ticks_per_ai_process = 2
 var visual_optimization = true
 var freecam = false
 var fullbright = false
@@ -34,6 +34,23 @@ func printerr(value: String, pause_execution: bool = false):
 	LimboConsole.error(value)
 	if pause_execution: assert(false, value)
 	else: push_error(value)
+	
+## Calculate the time it took to do things. Simply provide an array with several Time.get_ticks_usec() values, and a name for it to print under.
+func profile_calculate(array: Array[int], name: String) -> void:
+	if !developer: return
+	
+	print("[" + name + "] Profile results:")
+	
+	for n in array:
+		var index = array.find(n)
+		
+		if index == 0: continue
+		
+		var difference = n - array[index - 1]
+		
+		print("[" + name + "] #" + str(index) + ": " + str(difference) + "usec")
+		
+	print("[" + name + "] Total time: " + str(array[array.size() - 1] - array[0]) + "usec")
 
 const enemies = {
 	"dreamer": preload("res://scenes/dreamer.tscn")

@@ -1,6 +1,8 @@
 extends Node3D
 
-# Called when the node enters the scene tree for the first time.
+var creator = null
+var damage = 100
+
 func pow() -> void:
 	var going = true
 	
@@ -8,13 +10,13 @@ func pow() -> void:
 		$Hit.force_raycast_update()
 		var hit = $Hit.get_collider()
 		
-		if hit and hit.name == "Player":
+		if hit and (hit == creator):
 			pass
 		elif not hit: 
 			print("hit nothing")
 			break
 		elif "health" in hit:
-			hit.health -= 100
+			hit.health -= damage
 			if "on_knockback" in hit: hit.on_knockback()
 		else:
 			break

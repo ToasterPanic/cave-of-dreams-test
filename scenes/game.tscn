@@ -37,6 +37,8 @@ geometry_source_geometry_mode = 1
 cell_size = 0.05
 cell_height = 0.05
 border_size = 0.25
+agent_height = 1.1
+agent_max_climb = 0.1
 
 [node name="Game" type="Node3D" unique_id=1358608749]
 script = ExtResource("1_gee14")
@@ -102,9 +104,14 @@ no_depth_test = true
 text = "test"
 
 [node name="WeaponWoosh" parent="Player" unique_id=1983626725 instance=ExtResource("7_gee14")]
+unit_size = 35.0
+max_polyphony = 8
+panning_strength = 0.5
 bus = &"Music"
 
 [node name="HitEnemy" parent="Player" unique_id=458675062 instance=ExtResource("7_gee14")]
+unit_size = 35.0
+panning_strength = 0.5
 bus = &"Music"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=201561869]
@@ -167,5 +174,5 @@ navigation_mesh = SubResource("NavigationMesh_p57ef")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=303718324]
 stream = ExtResource("9_0tnpc")
-volume_db = -24.0
+volume_db = -18.0
 autoplay = true

@@ -22,7 +22,7 @@ enum CameraZoneType {
 @export var camera_zone_type := CameraZoneType.MOVING
 
 func _process(delta: float) -> void:
-	if !Engine.is_editor_hint() and !Global.debug_show_markers: return
+	if !Engine.is_editor_hint() and !Global.debug_show_markers: visible = false; return
 	
 	texture = textures[str(camera_zone_type)]
 	

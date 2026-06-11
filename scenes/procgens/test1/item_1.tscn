@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cljg4goja7wom"]
 
-[ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="1_ccl4b"]
+[ext_resource type="Texture2D" uid="uid://bgaxas8bur0n8" path="res://textures/marker/camera_moving.png" id="1_ccl4b"]
 [ext_resource type="Script" uid="uid://bkfcwdvdolucv" path="res://scripts/marker/camera_zone_marker.gd" id="2_eahbx"]
 [ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/tile/stone_wall_small_rock.tres" id="3_gyskj"]
 [ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="4_ee4u7"]

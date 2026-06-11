@@ -8,3 +8,6 @@ extends Node3D
 
 ## The properties to apply to an enemy. Use strings for keys, and any value for attributes.
 @export var properties: Dictionary = {}
+
+# Hide the icon in-game
+func _ready() -> void: $Icon.visible = false

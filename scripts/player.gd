@@ -61,6 +61,8 @@ var transition_data: Dictionary
 var last_basis
 var direction_comfort_timer = 0
 
+var mouse_pos = Vector2.ZERO
+
 @onready var game = get_parent()
 @onready var camera = game.get_node("PlayerCamera")
 
@@ -209,6 +211,7 @@ func _attack() -> void:
 		game.add_child(projectile)
 		projectile.global_position = global_position
 		projectile.rotation = $HitCollision.rotation
+		projectile.creator = self
 		
 		projectile.pow()
 	else:
@@ -243,6 +246,10 @@ func _attack() -> void:
 
 	if get_my_weapon_info("recharge_time"):
 		current_weapon.cooldown = get_my_weapon_info("recharge_time")
+		
+func _input(event):
+	if (event is InputEventMouseButton) or (event is InputEventMouseMotion):
+		mouse_pos = event.position
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
@@ -251,6 +258,8 @@ func _ready() -> void:
 	set_weapon_from_slot(0)
 	
 func _process(delta: float) -> void:
+	var profile_1 = Time.get_ticks_usec()
+	
 	if iframes > 0:
 		iframes -= delta
 		$DreamerBody/Body.modulate.a = 0.5
@@ -263,7 +272,6 @@ func _process(delta: float) -> void:
 		
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if Global.freecam: input_dir = Vector2.ZERO
-	
 	
 	var camera_basis: Basis = Basis.from_euler(camera.rotation * Vector3(0, 1, 0))
 	
@@ -289,6 +297,8 @@ func _process(delta: float) -> void:
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	var unprojected_position = camera.unproject_position(global_transform.origin)
 	
+	var profile_2 = Time.get_ticks_usec()
+	
 	#
 	# Face rotation stuff
 	#
@@ -297,6 +307,8 @@ func _process(delta: float) -> void:
 	$DreamerBody.rotation.x = 0
 	face_rotation = $DreamerBody.rotation.y
 	if not face_rotation: face_rotation = 0
+	
+	var profile_3 = Time.get_ticks_usec()
 	
 	#
 	# Aiming stuff
@@ -315,7 +327,9 @@ func _process(delta: float) -> void:
 		
 		$HitCollision.rotation = old_rotation
 	else:
-		mouse_point_angle = unprojected_position.angle_to_point(get_viewport().get_mouse_position())
+		mouse_point_angle = unprojected_position.angle_to_point(mouse_pos)
+	
+	var profile_4 = Time.get_ticks_usec()
 	
 	#
 	# Now begins the states
@@ -380,6 +394,7 @@ func _process(delta: float) -> void:
 		if state_timer < 0.0:
 			state = STATE_NORMAL
 		
+	var profile_5 = Time.get_ticks_usec()
 	
 	# Normal stuff
 	if state == STATE_NORMAL:
@@ -417,7 +432,6 @@ func _process(delta: float) -> void:
 			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
 				face_left = true
 				
-				var mouse_pos = get_viewport().get_mouse_position()
 				mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
 			else:
 				face_left = false
@@ -467,6 +481,8 @@ func _process(delta: float) -> void:
 	else:
 		$DreamerBody.rotation.y = face_rotation
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
+		
+	var profile_6 = Time.get_ticks_usec()
 	
 	#
 	# Physics
@@ -476,3 +492,15 @@ func _process(delta: float) -> void:
 		velocity += get_gravity() * delta
 			
 	move_and_slide()
+	
+	var profile_7 = Time.get_ticks_usec()
+	
+	"""Global.profile_calculate([
+		profile_1,
+		profile_2,
+		profile_3,
+		profile_4,
+		profile_5,
+		profile_6,
+		profile_7
+	], "PLAYER")"""

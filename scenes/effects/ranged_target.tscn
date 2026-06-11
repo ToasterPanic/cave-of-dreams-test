@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dmfq2acsnhoqf"]
+
+[ext_resource type="Texture2D" uid="uid://btqaj6yslgvax" path="res://textures/example-character-hand.png" id="1_e0n10"]
+
+[node name="RangedTarget" type="Node3D" unique_id=1233497107]
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=987509084]
+modulate = Color(1, 0, 0, 0.23921569)
+pixel_size = 0.025
+billboard = 1
+fixed_size = true
+texture_filter = 0
+texture = ExtResource("1_e0n10")

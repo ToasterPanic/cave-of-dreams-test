@@ -11,7 +11,6 @@ var active = false
 func _process(delta: float) -> void:
 	pass
 
-
 func _on_body_entered(body: Node3D) -> void:
 	#if active: return
 	
@@ -29,3 +28,6 @@ func _on_body_entered(body: Node3D) -> void:
 			"last_room": last_room,
 			"transition_time": transition_time,
 		})
+		
+		get_parent().get_parent().populate_room(last_room)
+		get_parent().get_parent().populate_room(next_room)

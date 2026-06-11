@@ -5,11 +5,7 @@ var update_timer = 0.1
 
 var procgen_map = []
 var gen_attempts = 0
-var possible_procgens_base = [
-	4,
-	3,
-	2,
-]
+var possible_procgens_base = []
 var possible_procgens_current_run = []
 var rooms = 0
 
@@ -18,6 +14,31 @@ enum {
 	GENERATE_GO_BACK,
 	GENERATE_FAIL
 }
+
+func populate_room(room) -> void:
+	if "populated" in room: return
+	
+	var procgen_item = room.item
+		
+	Global.devprint("[PROCGEN] Populating room #" + str(procgen_map.find(room)) + "...")
+	
+	if procgen_item.has_node("Spawns"):
+		for n in procgen_item.get_node("Spawns").get_children():
+			var enemy 
+			if n.spawn_class: enemy = Procgen.create_npc_by_class(Procgen.spawn_classes[n.spawn_class])
+			elif n.spawn_enemy: enemy = Global.enemies[n.spawn_enemy].instantiate()
+			
+			enemy.awake = false
+			
+			add_child(enemy)
+			
+			enemy.global_position = n.global_position
+			
+			room.enemies.push_back(enemy)
+			
+	room.populated = true
+	
+	Global.devprint("          Success!")
 
 func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int:
 	Global.devprint("[PROCGEN] Attempt " + str(gen_attempts) + ": ")
@@ -63,16 +84,66 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 			
 func _ready() -> void:
 	var rooms = 0
-	var room_goal = 20
+	var room_goal = 10
 	var set_go_further = false
+	var selected_map = Procgen.maps.test1
 	
-	Global.print("[PROCGEN] Placing rooms... [1/3]")
+	Global.print("[PROCGEN] Prepassing room types... [1/3]")
 	
-	while procgen_map.size() < room_goal:
-		Global.devprint("[PROCGEN] Generating room " + str(procgen_map.size()) + "/" + str(room_goal))
+	var procgen_prepass = []
+	var room_type_index = -1
+	var rooms_left = 0
+	
+	while procgen_prepass.size() < room_goal:
+		Global.devprint("[PROCGEN] Prepassing room " + str(procgen_map.size()) + "/" + str(room_goal))
+		
+		var room_type
+		
+		if rooms_left <= 0:
+			room_type_index += 1
+			if room_type_index >= selected_map.rooms.size(): room_type_index = 0
+			
+			selected_map.rooms[room_type_index]
+			room_type = selected_map.rooms[room_type_index]
+			
+			Global.devprint("[PROCGEN] Changed to room type #" + str(room_type_index))
+			
+			# Handle rooms left amt
+			if "amount" in room_type: rooms_left = room_type.amount
+			elif ("amount_min" in room_type) and ("amount_max" in room_type): rooms_left = randi_range(room_type.amount_min, room_type.amount_max)
+			else: assert(false, "Room type " + str(room_type_index) + " in " + selected_map.fancy_name + " has no amount!")
+		else: room_type = selected_map.rooms[room_type_index]
+		
+		var is_special_room = false
+		
+		# Get special rooms and replace if applicable
+		if "special_rooms" in selected_map: for n in selected_map.special_rooms:
+			if n.index == procgen_prepass.size():
+				room_type = n
+				Global.devprint("[PROCGEN] Special room at " + str(procgen_prepass.size()))
+				is_special_room = true
+				break
+				
+		procgen_prepass.push_back(room_type)
+		
+		# Don't skip rooms in the normal rotation
+		if !is_special_room: rooms_left -= 1
+	
+	Global.print("[PROCGEN] Placing rooms... [2/3]")
+	
+	print(procgen_prepass)
+	
+	while procgen_map.size() < procgen_prepass.size() * 2:
+		Global.devprint("[PROCGEN] Generating room " + str(procgen_map.size() / 2) + "/" + str(room_goal))
+		
+		var prepass_index = procgen_map.size() / 2
+		var prepass_type = procgen_prepass[prepass_index]
+		
+		print(prepass_type)
 		
 		if possible_procgens_current_run.is_empty():
-			possible_procgens_current_run = possible_procgens_base.duplicate()
+			possible_procgens_current_run = prepass_type.scenes.duplicate()
+			print(possible_procgens_current_run)
 			
 			if procgen_map.size() != 0:
 				Global.devprintwarn("[PROCGEN] Out of rooms! Backtracking...")
@@ -94,11 +165,11 @@ func _ready() -> void:
 				set_go_further = true
 		
 		var picked_index = randi_range(0, possible_procgens_current_run.size() - 1)
-		var picked_room = possible_procgens_current_run[picked_index]
+		var room_resource = possible_procgens_current_run[picked_index]
+		
+		print(room_resource)
 		
 		possible_procgens_current_run.remove_at(picked_index)
-		
-		var room_resource = load("res://scenes/procgens/test1/item_" + str(picked_room) + ".tscn")
 		
 		var result = await _procgen_add_next(room_resource)
 		
@@ -119,7 +190,7 @@ func _ready() -> void:
 				Global.devprint("[PROCGEN] Backtracked room #" + str(end_index) + " due to tunnel failure")
 			else:
 				gen_attempts = 0
-				possible_procgens_current_run = possible_procgens_base.duplicate()
+				possible_procgens_current_run = prepass_type.scenes.duplicate()
 			
 		if set_go_further:
 			var end_index = procgen_map.size() - 1
@@ -134,36 +205,23 @@ func _ready() -> void:
 		
 	$Navmesh.bake_navigation_mesh(true)
 	
-	Global.print("[PROCGEN] Populating... [2/3]")
+	Global.print("[PROCGEN] Preparing rooms... [2/3]")
 		
-	for entry in procgen_map:
-		var procgen_item = entry.item
+	for room in procgen_map:
+		var procgen_item = room.item
 		
-		Global.devprint("[PROCGEN] Populating room #" + str(procgen_map.find(entry)) + "...")
+		Global.devprint("[PROCGEN] Populating room #" + str(procgen_map.find(room)) + "...")
 		
-		procgen_item.set_meta("parent_entry", entry)
+		procgen_item.set_meta("parent_entry", room)
 		
-		entry.has_aggro_zone = procgen_item.has_node("AggroZone")
-		if entry.has_aggro_zone:
-			procgen_item.get_node("AggroZone").body_entered.connect(func (body): if body == player: for n in entry.enemies: n.awake = true )
-			
-		if procgen_item.has_node("Spawns"):
-			for n in procgen_item.get_node("Spawns").get_children():
-				var enemy = Global.enemies[n.spawn_enemy].instantiate()
-				
-				enemy.awake = false
-				
-				add_child(enemy)
-				
-				enemy.global_position = n.global_position
-				
-				entry.enemies.push_back(enemy)
-				
+		room.has_aggro_zone = procgen_item.has_node("AggroZone")
+		if room.has_aggro_zone:
+			procgen_item.get_node("AggroZone").body_entered.connect(func (body): if body == player: for n in room.enemies: n.awake = true )
 				
 		if procgen_item.has_node("CameraZones"):
-			entry.camera_zones = []
+			room.camera_zones = []
 			for n in procgen_item.get_node("CameraZones").get_children():
-				entry.camera_zones.push_back(n)
+				room.camera_zones.push_back(n)
 				
 				var pos = n.global_position
 				var rot = n.global_rotation
@@ -174,9 +232,6 @@ func _ready() -> void:
 				
 				n.global_position = pos
 				n.global_rotation = rot
-				
-		
-		Global.devprint("          Success!")
 	
 	if $Navmesh.is_baking(): 
 		Global.print("[PROCGEN] Waiting for navigation mesh... [3/3]")
