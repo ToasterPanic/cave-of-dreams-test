@@ -1,0 +1,99 @@
+extends Node
+
+#var sound_effect_player = preload()
+
+var list = {
+	"woosh": {
+		"standard": {
+			"list": [
+				load("res://sounds/licensed/woosh/whoosh_swish_small_harsh_01.wav"),
+				load("res://sounds/licensed/woosh/whoosh_swish_small_harsh_02.wav"),
+				load("res://sounds/licensed/woosh/whoosh_swish_small_harsh_03.wav"),
+				load("res://sounds/licensed/woosh/whoosh_swish_small_harsh_04.wav"),
+				load("res://sounds/licensed/woosh/whoosh_swish_small_harsh_05.wav"),
+			]
+		},
+		"handcannon": {
+			"volume": 0.75,
+			"list": [
+				load("res://sounds/licensed/woosh/handcannon_shot_01.wav"),
+				load("res://sounds/licensed/woosh/handcannon_shot_02.wav"),
+				load("res://sounds/licensed/woosh/handcannon_shot_03.wav"),
+				load("res://sounds/licensed/woosh/handcannon_shot_04.wav"),
+			]
+		},
+		"knife": {
+			"list": [
+				load("res://sounds/licensed/woosh/whoosh_weapon_knife_swing_01.wav"),
+				load("res://sounds/licensed/woosh/whoosh_weapon_knife_swing_02.wav"),
+				load("res://sounds/licensed/woosh/whoosh_weapon_knife_swing_03.wav"),
+				load("res://sounds/licensed/woosh/whoosh_weapon_knife_swing_04.wav"),
+			]
+		},
+		"hammer": {
+			"list": [
+				load("res://sounds/licensed/woosh/whoosh_low_deep_01.wav"),
+				load("res://sounds/licensed/woosh/whoosh_low_deep_02.wav"),
+				load("res://sounds/licensed/woosh/whoosh_low_deep_03.wav"),
+				load("res://sounds/licensed/woosh/whoosh_low_deep_04.wav"),
+			]
+		},
+	},
+	"hit": {
+		"heavy": {
+			"volume": 0.8,
+			"list": [
+				load("res://sounds/licensed/hit/punch_heavy_huge_distorted_01.wav"),
+				load("res://sounds/licensed/hit/punch_heavy_huge_distorted_02.wav"),
+				load("res://sounds/licensed/hit/punch_heavy_huge_distorted_03.wav"),
+				load("res://sounds/licensed/hit/punch_heavy_huge_distorted_04.wav"),
+			]
+		},
+		"sword": {
+			"speed_variation": 0.15,
+			"volume": 0.7,
+			"list": [
+				load("res://sounds/licensed/hit/sword_impact_body.wav"),
+			]
+		},
+		"knife": {
+			"speed_variation": 0.15,
+			"volume": 0.7,
+			"list": [
+				load("res://sounds/licensed/hit/knife_impact_body.wav"),
+			]
+		},
+	}
+}
+
+func get_sound_effect(sound_list: Dictionary):
+	if sound_list.list.size() == 0: return
+	
+	var index = randi_range(0, sound_list.list.size() - 1)
+	
+	var sound = sound_list.list[index]
+	
+	return sound
+
+## Play a sound effect on a provided sound player.[br][br]
+## The sound argument must be either a Sounds.list entry, or an AudioStream.
+func play(sound_player: AudioStreamPlayer3D, sound) -> void:
+	var sound_data
+	
+	if typeof(sound) == TYPE_DICTIONARY:
+		sound_data = sound
+		sound = get_sound_effect(sound_data)
+	elif typeof(sound) == TYPE_OBJECT:
+		pass
+	else:
+		assert(false, "Sound effect " + str(sound_player) + " is of wrong type!")
+		
+	if sound_data:
+		if "speed_variation" in sound_data:
+			sound_player.pitch_scale = 1 + randf_range(-sound_data.speed_variation, sound_data.speed_variation)
+			
+	else:
+		sound_player.pitch_scale = 1
+		
+	sound_player.stream = sound
+	sound_player.play()

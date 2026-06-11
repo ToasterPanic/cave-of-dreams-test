@@ -16,8 +16,6 @@ func _on_body_entered(body: Node3D) -> void:
 	#if active: return
 	
 	if body.name == "Player":
-		Global.print("WOW! PLAYER!")
-		
 		active = true
 		
 		var entry = get_parent().get_meta("parent_entry")

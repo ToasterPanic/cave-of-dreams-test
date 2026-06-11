@@ -5,7 +5,7 @@ func _ready() -> void:
 	pass # Replace with function body.
 
 func set_inhand(weapon_name: String) -> void:
-	var inhand = Global.inhands[weapon_name].instantiate()
+	var inhand = Weapons.inhands[weapon_name].instantiate()
 	
 	for n in $Body/ArmPivot/FrontArm/HandPoint.get_children(): n.queue_free()
 	

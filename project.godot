@@ -17,11 +17,18 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 config/icon="res://icon.svg"
 
+[audio]
+
+buses/default_bus_layout="uid://c7434h5hcrny1"
+
 [autoload]
 
 Global="*uid://4hvgybxt05qj"
+Sounds="*uid://b7wgm8twcbqod"
 LimboConsole="*uid://dyxornv8vwibg"
 input_icon="*uid://bljuok1y1nutj"
+Weapons="*uid://cvx2txe4u7u7g"
+Effects="*uid://rl7o6df7rljy"
 
 [debug_draw_3d]
 

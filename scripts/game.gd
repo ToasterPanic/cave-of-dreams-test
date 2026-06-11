@@ -223,8 +223,6 @@ func _process(delta: float) -> void:
 			
 			alpha = (time_until / time_total)
 			
-			print((time_until / time_total))
-		
 		$UI/FadeEffect.material.set_shader_parameter("alpha", alpha)
 		$UI/FadeEffect.material.set_shader_parameter("height", height)
 	

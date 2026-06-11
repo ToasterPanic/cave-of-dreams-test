@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d3e5m5st5j0wj"]
+
+[ext_resource type="Script" uid="uid://dgbclg1to8eg8" path="res://scripts/sound_effect_player.gd" id="1_hcbj7"]
+
+[node name="SoundEffectPlayer" type="AudioStreamPlayer3D" unique_id=1983626725]
+script = ExtResource("1_hcbj7")

@@ -50,8 +50,8 @@ func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon, value)
 	
 func get_weapon_info(weapon: String, value: String):
-	if value in Global.weapons[weapon]: 
-		return Global.weapons[weapon][value]
+	if value in Weapons.list[weapon]: 
+		return Weapons.list[weapon][value]
 	else: return null
 	
 func on_knockback(hitter: Node3D = null) -> void:
@@ -154,7 +154,7 @@ func _physics_process(delta: float) -> void:
 				state = STATE_ATTACK
 				$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 				
-				var slash = Global.effects.attack_swooshy.slash.instantiate()
+				var slash = Effects.list.attack_swooshy.slash.instantiate()
 				game.add_child(slash)
 				slash.global_position = global_position
 				slash.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)

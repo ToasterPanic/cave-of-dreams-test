@@ -72,8 +72,8 @@ func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon.id, value)
 	
 func get_weapon_info(weapon: String, value: String):
-	if value in Global.weapons[weapon]: 
-		return Global.weapons[weapon][value]
+	if value in Weapons.list[weapon]: 
+		return Weapons.list[weapon][value]
 	else: return null
 	
 func on_hit(hitter: Node3D = null) -> void:
@@ -132,6 +132,11 @@ func _attack() -> void:
 		state = STATE_ATTACK
 		combo_hits = 0
 		combo_finish = false
+	
+	var woosh_sound = get_my_weapon_info("woosh_sound")
+	if woosh_sound == null: woosh_sound = Sounds.list.woosh.standard
+	
+	Sounds.play($WeaponWoosh, woosh_sound)
 			
 	if get_my_weapon_info("swing_time") != null: state_timer = get_my_weapon_info("swing_time")
 	else: state_timer = 0.0
@@ -141,7 +146,7 @@ func _attack() -> void:
 	var swooshy_id = get_my_weapon_info("attack_swooshy")
 	if not swooshy_id: swooshy_id = "slash"
 	
-	var attack_swooshy = Global.effects.attack_swooshy[swooshy_id].instantiate()
+	var attack_swooshy = Effects.list.attack_swooshy[swooshy_id].instantiate()
 	game.add_child(attack_swooshy)
 	
 	var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")
@@ -169,7 +174,14 @@ func _attack() -> void:
 			if ("health" in body) and (body.health > 0):
 				earned_combo_hit = true
 				
-		if earned_combo_hit: combo_hits += 1
+		if earned_combo_hit: 
+			combo_hits += 1
+			
+			
+			var hit_sound = get_my_weapon_info("hit_sound")
+			if hit_sound == null: hit_sound = Sounds.list.hit.heavy
+			
+			Sounds.play($HitEnemy, hit_sound)
 		else: combo_hits = 0
 				
 		if combo_hits < get_my_weapon_info("hits_to_finish"):
@@ -392,18 +404,6 @@ func _process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0, delta * 16)
 			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
-			
-		# Rotate walking animation
-		if is_on_floor() and ($DreamerBody/Animator.get("parameters/walk/blend_amount") > 0):
-			walk_animation_time += delta * 25
-			
-			$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
-			$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
-		else:
-			walk_animation_time = 0
-			
-			$DreamerBody.position.y /= 1 + (delta * 12)
-			$DreamerBody.rotation.z /= 1 + (delta * 2.5)
 		
 		# Aiming
 		if hostile:
@@ -446,6 +446,19 @@ func _process(delta: float) -> void:
 		# Ease into stopping rather than just suddenly doing it. Feels better.
 		velocity.x = move_toward(velocity.x, 0, delta * 16)
 		velocity.z = move_toward(velocity.z, 0, delta * 16)
+		
+		
+	# Rotate walking animation
+	if is_on_floor() and ($DreamerBody/Animator.get("parameters/walk/blend_amount") > 0):
+		walk_animation_time += delta * 25
+		
+		$DreamerBody.position.y = sin(walk_animation_time + 1) / 16
+		$DreamerBody.rotation.z = sin(walk_animation_time / 2) / 16
+	else:
+		walk_animation_time = 0
+		
+		$DreamerBody.position.y /= 1 + (delta * 12)
+		$DreamerBody.rotation.z /= 1 + (delta * 2.5)
 	
 	# This has to be handled after everything else because it's dependent on player hostility
 	if face_left:

@@ -39,9 +39,6 @@ func _physics_process(delta: float) -> void:
 	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	var player_position = camera.unproject_position(global_transform.origin)
 	
-	print(viewport_half)
-	print(player_position)
-	
 	if face_left:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
 	else:

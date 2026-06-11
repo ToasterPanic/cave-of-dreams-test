@@ -63,8 +63,8 @@ func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon.id, value)
 	
 func get_weapon_info(weapon: String, value: String):
-	if value in Global.weapons[weapon]: 
-		return Global.weapons[weapon][value]
+	if value in Weapons.list[weapon]: 
+		return Weapons.list[weapon][value]
 	else: return null
 	
 func on_hit(hitter: Node3D = null) -> void:
@@ -255,7 +255,7 @@ func _process(delta: float) -> void:
 			if not swooshy_id: swooshy_id = "slash"
 			
 			
-			var attack_swooshy = Global.effects.attack_swooshy[swooshy_id].instantiate()
+			var attack_swooshy = Effects.list.attack_swooshy[swooshy_id].instantiate()
 			game.add_child(attack_swooshy)
 			
 			var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")

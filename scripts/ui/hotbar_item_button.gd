@@ -12,7 +12,7 @@ func _process(delta: float) -> void:
 	
 	if weapon.cooldown > 0:
 		$Cooldown.visible = true
-		$Cooldown.max_value = Global.weapons[weapon.id].recharge_time
+		$Cooldown.max_value = Weapons.list[weapon.id].recharge_time
 		$Cooldown.value = weapon.cooldown
 	else:
 		$Cooldown.visible = false
