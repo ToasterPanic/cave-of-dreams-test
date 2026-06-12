@@ -84,6 +84,7 @@ billboard = 1
 no_depth_test = true
 fixed_size = true
 texture_filter = 0
+render_priority = 2
 sprite_frames = SubResource("SpriteFrames_2k15d")
 frame = 10
 frame_progress = 1.0

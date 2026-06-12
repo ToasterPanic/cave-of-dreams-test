@@ -33,7 +33,7 @@ var state_timer := 4.0
 
 var direction := Vector3.ZERO 
 
-@onready var game = get_parent()
+@onready var game = get_parent().get_parent()
 @onready var player = game.get_node("Player")
 
 @onready var navigation_agent: NavigationAgent3D = $Navigator

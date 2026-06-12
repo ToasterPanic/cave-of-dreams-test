@@ -422,22 +422,51 @@ func _process(delta: float) -> void:
 		if hostile:
 			#$HitCollision.global_rotation.y = -mouse_point_angle
 			
+			var closest_enemy
+			var closest_distance = 9999999
 			
-			var from = camera.project_ray_origin(mouse_pos)
-			var to = camera.project_ray_normal(mouse_pos) * 256
+			var use_standard_aiming = true
 			
-			$CursorFinder.global_position = from
-			$CursorFinder.target_position = to
-			$CursorFinder.force_raycast_update()
-			
-			var hit_position = $CursorFinder.get_collision_point()
-			
-			if hit_position: 
-				$HitCollision.look_at(hit_position)
-				#$HitCollision.rotation.y += face_rotation
+			if get_my_weapon_info("ranged_weapon"):
+				for n in game.get_node("Entities").get_children():
+					if !("health" in n): continue
+					if n.health <= 0: continue
+					
+					if global_position.distance_squared_to(n.global_position) > (576): #16 ^ 2
+						continue
+						
+					var screen_pos = camera.unproject_position(n.global_position)
+					var distance = screen_pos.distance_squared_to(mouse_pos)
+					
+					if distance > (65536): #256 ^ 2
+						continue
+						
+					if distance > closest_distance:
+						continue
+						
+					closest_enemy = n
+					closest_distance = distance
 				
-				print(hit_position)
-				DebugDraw3D.draw_sphere(hit_position)
+				if closest_enemy:
+					$HitCollision.look_at(closest_enemy.global_position)
+					$AimTarget.visible = true
+					$AimTarget.global_position = closest_enemy.global_position
+					use_standard_aiming = false
+				else:
+					$AimTarget.visible = false
+					
+			if use_standard_aiming:
+				var from = camera.project_ray_origin(mouse_pos)
+				var to = camera.project_ray_normal(mouse_pos) * 256
+				
+				$CursorFinder.global_position = from
+				$CursorFinder.target_position = to
+				$CursorFinder.force_raycast_update()
+				
+				var hit_position = $CursorFinder.get_collision_point()
+				
+				if hit_position: 
+					$HitCollision.look_at(hit_position)
 		
 			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
 				$HitCollision/Shape.shape.size.x = 1.5
@@ -475,6 +504,8 @@ func _process(delta: float) -> void:
 		# Ease into stopping rather than just suddenly doing it. Feels better.
 		velocity.x = move_toward(velocity.x, 0, delta * 16)
 		velocity.z = move_toward(velocity.z, 0, delta * 16)
+		
+		$AimTarget.visible = false
 		
 		
 	# Rotate walking animation

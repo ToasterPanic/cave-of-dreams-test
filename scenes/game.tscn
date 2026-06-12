@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="4_trtic"]
 [ext_resource type="PackedScene" uid="uid://d3e5m5st5j0wj" path="res://scenes/effects/sound_effect_player.tscn" id="7_gee14"]
 [ext_resource type="Shader" uid="uid://b75jjijwrf35c" path="res://shaders/fade.gdshader" id="7_u5sy4"]
+[ext_resource type="Texture2D" uid="uid://ioqn0a54twav" path="res://textures/effects/player_target.png" id="8_vtaks"]
 [ext_resource type="AudioStream" uid="uid://c2dc05vja1kem" path="res://sounds/licensed/music/music_8bit_jammer.wav" id="9_0tnpc"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
@@ -120,6 +121,16 @@ bus = &"Music"
 unit_size = 35.0
 panning_strength = 0.5
 bus = &"Music"
+
+[node name="AimTarget" type="Sprite3D" parent="Player" unique_id=956405549]
+visible = false
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+fixed_size = true
+texture_filter = 0
+render_priority = 2
+texture = ExtResource("8_vtaks")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=201561869]
 

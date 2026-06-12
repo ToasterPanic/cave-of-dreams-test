@@ -31,7 +31,7 @@ func populate_room(room) -> void:
 			
 			enemy.awake = false
 			
-			add_child(enemy)
+			$Entities.add_child(enemy)
 			
 			enemy.global_position = n.global_position
 			
@@ -98,7 +98,7 @@ func _spawn_at_cursor(spawn) -> void:
 			spawn = spawn.instantiate()
 			
 		spawn.global_position = hit_position + Vector3(0, 0.1, 0)
-		add_child(spawn)
+		$Entities.add_child(spawn)
 			
 func _cmd_spawn(spawn: String) -> void:
 	if !(spawn in Global.enemies):
@@ -199,14 +199,20 @@ func _ready() -> void:
 		var picked_index = randi_range(0, possible_procgens_current_run.size() - 1)
 		var room_resource = possible_procgens_current_run[picked_index]
 		
-		print(room_resource)
-		
 		possible_procgens_current_run.remove_at(picked_index)
 		
 		var result = await _procgen_add_next(room_resource)
 		
 		if result != GENERATE_SUCCESS:
 			gen_attempts += 1
+			
+			if set_go_further:
+				var end_index = procgen_map.size() - 1
+				var end_room = procgen_map[end_index]
+				
+				end_room.go_further = true
+				
+				set_go_further = false
 		else:
 			var result_tunnel = await _procgen_add_next(load("res://scenes/procgens/test1/tunnel.tscn"), true)
 	
@@ -223,14 +229,6 @@ func _ready() -> void:
 			else:
 				gen_attempts = 0
 				possible_procgens_current_run = prepass_type.scenes.duplicate()
-			
-		if set_go_further:
-			var end_index = procgen_map.size() - 1
-			var end_room = procgen_map[end_index]
-			
-			end_room.go_further = true
-			
-			set_go_further = false
 	
 	
 		#await get_tree().create_timer(0.75).timeout
