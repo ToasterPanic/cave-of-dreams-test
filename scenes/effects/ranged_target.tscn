@@ -1,13 +1,89 @@
 [gd_scene format=3 uid="uid://dmfq2acsnhoqf"]
 
-[ext_resource type="Texture2D" uid="uid://btqaj6yslgvax" path="res://textures/example-character-hand.png" id="1_e0n10"]
+[ext_resource type="Texture2D" uid="uid://d3id3no1uqj26" path="res://textures/effects/enemy_target.png" id="1_e0n10"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xj0fg"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stmfw"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_36vfn"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68c41"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21yol"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g6sbt"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cplv1"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owxaf"]
+atlas = ExtResource("1_e0n10")
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2k15d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xj0fg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stmfw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_36vfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_68c41")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_21yol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g6sbt")
+}, {
+"duration": 6.0,
+"texture": SubResource("AtlasTexture_cplv1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_owxaf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cplv1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_owxaf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cplv1")
+}],
+"loop": false,
+"name": &"default",
+"speed": 10.0
+}]
 
 [node name="RangedTarget" type="Node3D" unique_id=1233497107]
 
-[node name="Sprite3D" type="Sprite3D" parent="." unique_id=987509084]
-modulate = Color(1, 0, 0, 0.23921569)
-pixel_size = 0.025
+[node name="Sprite" type="AnimatedSprite3D" parent="." unique_id=523912835]
+modulate = Color(1, 1, 1, 0.22352941)
+pixel_size = 0.005
 billboard = 1
+no_depth_test = true
 fixed_size = true
 texture_filter = 0
-texture = ExtResource("1_e0n10")
+sprite_frames = SubResource("SpriteFrames_2k15d")
+frame = 10
+frame_progress = 1.0

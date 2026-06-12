@@ -70,6 +70,8 @@ omni_attenuation = 0.0
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1201448850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+collision_layer = 5
+collision_mask = 5
 script = ExtResource("1_yqjtg")
 
 [node name="HitCollision" type="Area3D" parent="Player" unique_id=1708789602]
@@ -78,7 +80,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="Shape" type="CollisionShape3D" parent="Player/HitCollision" unique_id=653786925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 shape = SubResource("BoxShape3D_0tnpc")
 
 [node name="DreamerBody" parent="Player" unique_id=723408850 instance=ExtResource("4_p57ef")]
@@ -96,6 +98,11 @@ shape = SubResource("CapsuleShape3D_yqjtg")
 
 [node name="Floorcast" type="RayCast3D" parent="Player" unique_id=991770843]
 target_position = Vector3(0, -16, 0)
+
+[node name="CursorFinder" type="RayCast3D" parent="Player" unique_id=957984015]
+visible = false
+target_position = Vector3(0, -16, 0)
+collision_mask = 251
 
 [node name="Label3D" type="Label3D" parent="Player" unique_id=119675212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

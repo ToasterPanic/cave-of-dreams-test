@@ -2,6 +2,7 @@ extends Node3D
 
 var update_timer = 0.1
 @onready var player = $Player
+@onready var camera = $PlayerCamera
 
 var procgen_map = []
 var gen_attempts = 0
@@ -82,13 +83,49 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	Global.devprint("          Success!")
 	return GENERATE_SUCCESS
 			
+func _spawn_at_cursor(spawn) -> void:
+	var from = camera.project_ray_origin(player.mouse_pos)
+	var to = camera.project_ray_normal(player.mouse_pos) * 256
+	
+	$Player/CursorFinder.global_position = from
+	$Player/CursorFinder.target_position = to
+	$Player/CursorFinder.force_raycast_update()
+	
+	var hit_position = $Player/CursorFinder.get_collision_point()
+	
+	if hit_position: 
+		if !(spawn is Node3D):
+			spawn = spawn.instantiate()
+			
+		spawn.global_position = hit_position + Vector3(0, 0.1, 0)
+		add_child(spawn)
+			
+func _cmd_spawn(spawn: String) -> void:
+	if !(spawn in Global.enemies):
+		LimboConsole.error("Cannot spawn " + spawn + " as it does not exist!")
+		return
+		
+	var spawn_resource = Global.enemies[spawn]
+	_spawn_at_cursor(spawn_resource)
+			
+func _cmd_spawn_class(spawn_class: String) -> void:
+	if !(spawn_class in Procgen.spawn_classes):
+		LimboConsole.error("Cannot spawn class " + spawn_class + " as it does not exist!")
+		return
+		
+	var npc = Procgen.create_npc_by_class(Procgen.spawn_classes[spawn_class])
+	_spawn_at_cursor(npc)
+			
 func _ready() -> void:
+	LimboConsole.register_command(_cmd_spawn_class, "spawn_class", "Spawns an entity by spawnclass.")
+	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
+	
 	var rooms = 0
 	var room_goal = 10
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
-	Global.print("[PROCGEN] Prepassing room types... [1/3]")
+	Global.print("[PROCGEN] Prepassing room types... [1/4]")
 	
 	var procgen_prepass = []
 	var room_type_index = -1
@@ -129,9 +166,7 @@ func _ready() -> void:
 		# Don't skip rooms in the normal rotation
 		if !is_special_room: rooms_left -= 1
 	
-	Global.print("[PROCGEN] Placing rooms... [2/3]")
-	
-	print(procgen_prepass)
+	Global.print("[PROCGEN] Placing rooms... [2/4]")
 	
 	while procgen_map.size() < procgen_prepass.size() * 2:
 		Global.devprint("[PROCGEN] Generating room " + str(procgen_map.size() / 2) + "/" + str(room_goal))
@@ -139,11 +174,8 @@ func _ready() -> void:
 		var prepass_index = procgen_map.size() / 2
 		var prepass_type = procgen_prepass[prepass_index]
 		
-		print(prepass_type)
-		
 		if possible_procgens_current_run.is_empty():
 			possible_procgens_current_run = prepass_type.scenes.duplicate()
-			print(possible_procgens_current_run)
 			
 			if procgen_map.size() != 0:
 				Global.devprintwarn("[PROCGEN] Out of rooms! Backtracking...")
@@ -205,7 +237,7 @@ func _ready() -> void:
 		
 	$Navmesh.bake_navigation_mesh(true)
 	
-	Global.print("[PROCGEN] Preparing rooms... [2/3]")
+	Global.print("[PROCGEN] Preparing rooms... [3/4]")
 		
 	for room in procgen_map:
 		var procgen_item = room.item
@@ -234,11 +266,11 @@ func _ready() -> void:
 				n.global_rotation = rot
 	
 	if $Navmesh.is_baking(): 
-		Global.print("[PROCGEN] Waiting for navigation mesh... [3/3]")
+		Global.print("[PROCGEN] Waiting for navigation mesh... [4/4]")
 		await $Navmesh.bake_finished
 		Global.print("[PROCGEN] Navigation mesh generation finished!")
 	else:
-		Global.print("[PROCGEN] Navigation mesh generation is already done! [3/3]")
+		Global.print("[PROCGEN] Navigation mesh generation is already done! [4/4]")
 	
 	Global.print("[PROCGEN] Generation complete!")
 	

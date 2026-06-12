@@ -13,7 +13,6 @@ func pow() -> void:
 		if hit and (hit == creator):
 			pass
 		elif not hit: 
-			print("hit nothing")
 			break
 		elif "health" in hit:
 			hit.health -= damage
@@ -26,7 +25,7 @@ func pow() -> void:
 	$Hit.force_raycast_update()
 	var final_point = $Hit.get_collision_point()
 	
-	$Line.position.x = -(final_point - global_position).length() / 2.0
+	$Line.position.z = -(final_point - global_position).length() / 2.0
 	$Line.height = (final_point - global_position).length()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

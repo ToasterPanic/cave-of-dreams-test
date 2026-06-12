@@ -182,7 +182,7 @@ func _physics_process(delta: float) -> void:
 			$HitCollision.look_at(player.global_position)
 			$HitCollision.rotation.x = 0
 			
-			if get_my_weapon_info("ranged_weapon") and ((player.global_position - global_position).length() < 5):
+			if get_my_weapon_info("ranged_weapon") and (state_timer <= 0) and ((player.global_position - global_position).length() < 12):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 2
 				
@@ -193,6 +193,7 @@ func _physics_process(delta: float) -> void:
 					add_child(target)
 					
 				target.global_position = player.global_position
+				target.get_node("Sprite").play("default", 1.5 / state_timer)
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			elif get_my_weapon_info("range") and ((player.global_position - global_position).length() < get_my_weapon_info("range")):
@@ -231,7 +232,7 @@ func _physics_process(delta: float) -> void:
 					game.add_child(projectile)
 					projectile.global_position = global_position
 					projectile.rotation = $HitCollision.rotation
-					projectile.rotation.y = projectile.rotation.y - deg_to_rad(90)
+					projectile.rotation.y = projectile.rotation.y
 					projectile.creator = self
 					projectile.damage = damage
 					
@@ -247,9 +248,9 @@ func _physics_process(delta: float) -> void:
 					
 					var attack_swooshy_scale = get_my_weapon_info("attack_swooshy_scale")
 					if attack_swooshy_scale: attack_swooshy.scale = attack_swooshy_scale
-						
+		
 					attack_swooshy.global_position = global_position
-					attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(90)
+					attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + attack_swooshy.global_rotation.y
 					attack_swooshy.play_effect()
 					
 					if player in $HitCollision.get_overlapping_bodies():
@@ -261,6 +262,7 @@ func _physics_process(delta: float) -> void:
 		elif state == STATE_ATTACK:
 			if state_timer <= 0:
 				state = STATE_APPROACH_ENEMY
+				state_timer = 4.0
 		elif state == STATE_HIT:
 			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 			$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)
@@ -279,6 +281,9 @@ func _physics_process(delta: float) -> void:
 				$DreamerBody/Animator.set("parameters/dead/blend_amount", 1.0)
 			else:
 				$DreamerBody/Animator.set("parameters/dead/blend_amount", 0.0)
+				
+		if (state != STATE_CHARGE_ATTACK) and has_node("RangedTarget"):
+			get_node("RangedTarget").visible = false
 	else:
 		time_since_last_ai_process += delta
 			

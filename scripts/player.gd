@@ -105,7 +105,7 @@ func set_weapon(weapon_data: Dictionary) -> void:
 	
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
 	
-	$HitCollision/Shape.position.x = range * -0.5
+	$HitCollision/Shape.position.z = range * -0.5
 	
 func dps(weapon_name: String = "basic_sword") -> void:
 	var damage = get_weapon_info(weapon_name, "damage")
@@ -155,8 +155,9 @@ func _attack() -> void:
 	if attack_swooshy_scale: attack_swooshy.scale = attack_swooshy_scale
 		
 	attack_swooshy.global_position = global_position
-	attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + deg_to_rad(180)
+	attack_swooshy.global_rotation.y = $HitCollision.global_rotation.y + attack_swooshy.global_rotation.y
 	attack_swooshy.play_effect()
+	
 	$DreamerBody/Animator.set("parameters/swing_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	
 	var hits = $HitCollision.get_overlapping_bodies()
@@ -323,11 +324,12 @@ func _process(delta: float) -> void:
 		var old_rotation = $HitCollision.rotation
 		
 		$HitCollision.look_at(global_position + direction_no_y)
-		mouse_point_angle = -$HitCollision.rotation.y - deg_to_rad(45)
+		mouse_point_angle = $HitCollision.rotation.y# - deg_to_rad(45)
 		
 		$HitCollision.rotation = old_rotation
-	else:
-		mouse_point_angle = unprojected_position.angle_to_point(mouse_pos)
+		
+	
+	mouse_point_angle = 0
 	
 	var profile_4 = Time.get_ticks_usec()
 	
@@ -375,14 +377,10 @@ func _process(delta: float) -> void:
 			
 			var current_room = camera.current_zone.get_meta("parent_room")
 			
-			print(current_room)
-			
 			var transition_room
 			
 			if current_room == transition_data.next_room.item: transition_room = transition_data.last_room
 			else: transition_room = transition_data.next_room
-			
-			print(transition_room.item)
 			
 			var transition_item = transition_room.item
 			var transition_zone = transition_room.camera_zones[0]
@@ -422,7 +420,24 @@ func _process(delta: float) -> void:
 		
 		# Aiming
 		if hostile:
-			$HitCollision.rotation.y = -mouse_point_angle + face_rotation
+			#$HitCollision.global_rotation.y = -mouse_point_angle
+			
+			
+			var from = camera.project_ray_origin(mouse_pos)
+			var to = camera.project_ray_normal(mouse_pos) * 256
+			
+			$CursorFinder.global_position = from
+			$CursorFinder.target_position = to
+			$CursorFinder.force_raycast_update()
+			
+			var hit_position = $CursorFinder.get_collision_point()
+			
+			if hit_position: 
+				$HitCollision.look_at(hit_position)
+				#$HitCollision.rotation.y += face_rotation
+				
+				print(hit_position)
+				DebugDraw3D.draw_sphere(hit_position)
 		
 			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
 				$HitCollision/Shape.shape.size.x = 1.5

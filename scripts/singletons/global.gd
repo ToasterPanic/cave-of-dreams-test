@@ -6,7 +6,7 @@ var freecam = false
 var fullbright = false
 var extra_fruity_mode = false
 var debug_show_markers = false
-var developer = true
+var developer = OS.is_debug_build() # If in editor, it should be enabled by default.
 
 func set_visual_optimization(value: bool): visual_optimization = value
 func set_freecam(value: bool): freecam = value
