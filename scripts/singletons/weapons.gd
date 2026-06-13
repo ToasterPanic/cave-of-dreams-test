@@ -88,7 +88,7 @@ var list = {
 		"damage_npc": 20,
 		"max_pierces": 3,
 		"knockback": 2.5,
-		"recharge_time": 15,
+		"recharge_time": 10,
 		"projectile": preload("res://scenes/projectiles/bullet.tscn"),
 		"woosh_sound": Sounds.list.woosh.handcannon,
 		#"hit_sound": Sounds.list.hit.sword,

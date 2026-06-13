@@ -49,14 +49,14 @@ _subresources={
 "PATH:mesh": {
 "generate/physics": true,
 "mesh_instance/cast_shadow": 0,
-"physics/layer": 255,
-"physics/mask": 255
+"physics/layer": 251,
+"physics/mask": 251
 },
 "PATH:mesh2": {
 "generate/physics": true,
 "mesh_instance/cast_shadow": 0,
-"physics/layer": 255,
-"physics/mask": 255
+"physics/layer": 251,
+"physics/mask": 251
 }
 }
 }

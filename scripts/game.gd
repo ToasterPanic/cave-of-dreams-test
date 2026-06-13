@@ -181,6 +181,7 @@ func _ready() -> void:
 				Global.devprintwarn("[PROCGEN] Out of rooms! Backtracking...")
 				
 				var end = false
+				var hallway_done = false
 				while !end:
 					var end_index = procgen_map.size() - 1
 					if end_index == -1: end = true; break
@@ -192,7 +193,9 @@ func _ready() -> void:
 					
 					Global.devprint("[PROCGEN] Backtracked room #" + str(end_index))
 					
-					if !(("go_further" in end_room) and end_room.go_further): end = true
+					hallway_done = !hallway_done
+					
+					if !(("go_further" in end_room) and end_room.go_further) and hallway_done: end = true
 					
 				set_go_further = true
 		
@@ -310,11 +313,13 @@ func _process(delta: float) -> void:
 			
 		$UI/FadeEffect.material.set_shader_parameter("alpha", alpha)
 		$UI/FadeEffect.material.set_shader_parameter("height", height)
+		
+	$UI/Hotbar/Bars/Health/Bar.value = player.health
+	$UI/Hotbar/Bars/Stamina/Bar.value = player.stamina
 	
 	if update_timer <= 0:
 		update_timer = 0.1
 		
-		$UI/Hotbar/Bars/Health/Bar.value = player.health
 		$UI/FPS.text = str(Engine.get_frames_per_second()) + " FPS"
 		
 		var item_buttons = $UI/Hotbar/Items.get_children()

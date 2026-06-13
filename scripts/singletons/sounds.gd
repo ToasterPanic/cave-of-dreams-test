@@ -63,7 +63,14 @@ var list = {
 				load("res://sounds/licensed/hit/knife_impact_body.wav"),
 			]
 		},
-	}
+	},
+	"slam_attack": {
+		"speed_variation": 0.15,
+		"volume": 0.7,
+		"list": [
+			load("res://sounds/licensed/hit/slam_attack.wav"),
+		]
+	},
 }
 
 func get_sound_effect(sound_list: Dictionary):

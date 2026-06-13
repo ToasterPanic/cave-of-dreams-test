@@ -29,7 +29,7 @@ enum {
 }
 
 var state = STATE_APPROACH_ENEMY
-var state_timer := 4.0
+var state_timer := 1.0
 
 var direction := Vector3.ZERO 
 
@@ -66,12 +66,12 @@ func set_weapon(weapon: String):
 	var width = get_weapon_info(weapon, "width")
 	if not width: width = 1
 	
-	range *= 0.7
-	width *= 0.7
+	range *= 0.9
+	width *= 0.9
 	
-	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
+	$HitCollision/Shape.shape.size = Vector3(width, 1.0, range)
 	
-	$HitCollision/Shape.position.x = range * -0.5
+	$HitCollision/Shape.position.z = range * -0.5
 	
 func on_knockback(hitter: Node3D = null) -> void:
 	state = STATE_HIT 
@@ -147,11 +147,6 @@ func _physics_process(delta: float) -> void:
 		if combatable:
 			#$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
 			
-			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
-				$HitCollision/Shape.shape.size.x = 1.5
-			else:
-				$HitCollision/Shape.shape.size.x = 1.2
-			
 			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
 				#face_left = true
 				
@@ -196,11 +191,12 @@ func _physics_process(delta: float) -> void:
 				target.get_node("Sprite").play("default", 1.5 / state_timer)
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			elif get_my_weapon_info("range") and ((player.global_position - global_position).length() < get_my_weapon_info("range")):
+			elif get_my_weapon_info("range") and ((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)):
 				state = STATE_CHARGE_ATTACK
-				state_timer = 1
+				state_timer = 0.6
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
 		elif state == STATE_CHARGE_ATTACK:
 			if get_my_weapon_info("ranged_weapon"):
 				var target = get_node("RangedTarget") if has_node("RangedTarget") else null
@@ -262,7 +258,7 @@ func _physics_process(delta: float) -> void:
 		elif state == STATE_ATTACK:
 			if state_timer <= 0:
 				state = STATE_APPROACH_ENEMY
-				state_timer = 4.0
+				state_timer = 2.0
 		elif state == STATE_HIT:
 			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 			$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)

@@ -17,6 +17,8 @@ func _on_body_entered(body: Node3D) -> void:
 	if body.name == "Player":
 		active = true
 		
+		body.stamina = 100
+		
 		var entry = get_parent().get_meta("parent_entry")
 		
 		var next_room = entry.next_room

@@ -1130,6 +1130,8 @@ animation = &"jump"
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_lg4u0"]
 
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_vo3yb"]
+
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_1speq"]
 filter_enabled = true
 filters = ["Body/ArmPivot:rotation"]
@@ -1171,7 +1173,7 @@ filters = ["Body/ArmPivot:rotation"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_p57ef"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_kvpfn"]
-graph_offset = Vector2(891.1825, -64.59485)
+graph_offset = Vector2(505.1106, -13.542053)
 nodes/output/position = Vector2(4040, 40)
 nodes/jump/node = SubResource("AnimationNodeOneShot_u5sy4")
 nodes/jump/position = Vector2(860, 100)
@@ -1227,7 +1229,9 @@ nodes/dodge/position = Vector2(2300, 40)
 "nodes/Animation 10/position" = Vector2(2080, 260)
 nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_lg4u0")
 nodes/TimeScale/position = Vector2(2260, 380)
-node_connections = [&"output", 0, &"Add2", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"dead", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"jump", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6", &"charge_weapon", 0, &"swing_weapon", &"charge_weapon", 1, &"Animation 7", &"hit", 0, &"dodge", &"hit", 1, &"Animation 8", &"dead", 0, &"hit", &"dead", 1, &"Animation 9", &"dodge", 0, &"charge_weapon", &"dodge", 1, &"TimeScale", &"TimeScale", 0, &"Animation 10"]
+nodes/charge_speed/node = SubResource("AnimationNodeTimeScale_vo3yb")
+nodes/charge_speed/position = Vector2(1882.4199, 450.277)
+node_connections = [&"output", 0, &"Add2", &"jump", 0, &"leap", &"jump", 1, &"Animation", &"walk", 0, &"reset", &"walk", 1, &"walk_speed", &"walk_speed", 0, &"move", &"fall", 0, &"walk", &"fall", 1, &"fall_anim", &"leap", 0, &"fall", &"leap", 1, &"Animation 2", &"Add2", 0, &"dead", &"Add2", 1, &"layering", &"layering", 0, &"Animation 3", &"layering", 1, &"Animation 4", &"hold_weapon", 0, &"jump", &"hold_weapon", 1, &"Animation 5", &"swing_weapon", 0, &"hold_weapon", &"swing_weapon", 1, &"Animation 6", &"charge_weapon", 0, &"swing_weapon", &"charge_weapon", 1, &"charge_speed", &"hit", 0, &"dodge", &"hit", 1, &"Animation 8", &"dead", 0, &"hit", &"dead", 1, &"Animation 9", &"dodge", 0, &"charge_weapon", &"dodge", 1, &"TimeScale", &"TimeScale", 0, &"Animation 10", &"charge_speed", 0, &"Animation 7"]
 
 [node name="DreamerBody" type="Node3D" unique_id=723408850]
 script = ExtResource("1_54k0m")
@@ -1311,3 +1315,4 @@ parameters/dodge/active = false
 parameters/dodge/internal_active = false
 parameters/dodge/request = 0
 parameters/TimeScale/scale = 1.0
+parameters/charge_speed/scale = 1.0

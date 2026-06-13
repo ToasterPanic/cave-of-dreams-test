@@ -12,6 +12,8 @@ var hostile = true
 var iframes = 0
 var knockback_time = 0
 var health = 100
+var stamina = 100
+var stamina_cooldown = false
 
 var last_input = Vector2(0, 0)
 
@@ -45,6 +47,7 @@ enum {
 	STATE_TUNNEL_TRANSITION,
 	STATE_DODGING,
 	STATE_ATTACK,
+	STATE_SLAM_ATTACK,
 	STATE_HIT,
 	STATE_DEATH,
 	STATE_MOVE_TO_POINT
@@ -67,7 +70,7 @@ var mouse_pos = Vector2.ZERO
 @onready var camera = game.get_node("PlayerCamera")
 
 func hit_me():
-	iframes = 0.5
+	iframes = 0.666
 	health -= 10
 	
 func get_my_weapon_info(value: String):
@@ -128,8 +131,16 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 	transition_time_to_switch_camera = data.transition_time / 2
 	transition_data = data
 	
-## Initiates an attack.
+	
+## Initiates an attack. This is a very long and complex thing, 
+## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
+	var stamina_usage = 6.5
+	if get_my_weapon_info("ranged_weapon"): stamina_usage = 0
+	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina")
+	
+	if stamina_usage: stamina -= stamina_usage
+		
 	if state != STATE_ATTACK:
 		state = STATE_ATTACK
 		combo_hits = 0
@@ -353,11 +364,49 @@ func _process(delta: float) -> void:
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
-		if !combo_finish and Input.is_action_just_pressed("attack"):
+		if !combo_finish and Input.is_action_just_pressed("attack") and !stamina_cooldown:
 			_attack()
 		
 		if state_timer < 0.0:
 			state = STATE_NORMAL
+	elif state == STATE_SLAM_ATTACK:
+		# Don't lower the timer if we haven't hit the ground yet!
+		if !is_on_floor(): 
+			state_timer += delta
+			velocity.y = -8
+		else:
+			if state_timer < -1: 
+				state_timer = 0.3
+				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	
+				Sounds.play($WeaponWoosh, Sounds.list.slam_attack)
+				
+				var attack_swooshy = Effects.list.attack_swooshy.slam_attack.instantiate()
+				game.add_child(attack_swooshy)
+					
+				attack_swooshy.global_position = global_position + Vector3(0, -0.35, 0)
+				attack_swooshy.play_effect()
+				
+				for body in $SlamCollision.get_overlapping_bodies():
+					if body == self: continue
+			
+					if ("health" in body) and (body.health > 0):
+						body.health -= 45
+						
+						var knockback = 7
+						
+						body.position.y += 0.2
+						body.velocity = global_position.direction_to(body.global_position) * knockback
+						body.velocity.y = 1.5
+							
+						if "mid_knockback" in body:
+							body.mid_knockback = true
+							
+						if "on_knockback" in body:
+							body.on_knockback()
+		
+			if state_timer < 0.0:
+				state = STATE_NORMAL
 	elif state == STATE_DODGING:
 		velocity.x = dodge_direction.x * 6
 		velocity.z = dodge_direction.z * 6
@@ -396,6 +445,15 @@ func _process(delta: float) -> void:
 	
 	# Normal stuff
 	if state == STATE_NORMAL:
+		if stamina <= 0:
+			stamina_cooldown = true
+			stamina = 0
+			
+		stamina += delta * 24
+		if stamina > 100: stamina = 100
+		
+		if stamina_cooldown and (stamina > 35): stamina_cooldown = false
+		
 		# Set weapons
 		var i = 0
 		while i < slots.size():
@@ -407,8 +465,12 @@ func _process(delta: float) -> void:
 			i += 1
 			
 		if direction:
-			velocity.x = direction.x * SPEED
-			velocity.z = direction.z * SPEED
+			if stamina_cooldown:
+				velocity.x = direction.x * SPEED * 0.35
+				velocity.z = direction.z * SPEED * 0.35
+			else:
+				velocity.x = direction.x * SPEED
+				velocity.z = direction.z * SPEED
 			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
 		else:
@@ -468,10 +530,10 @@ func _process(delta: float) -> void:
 				if hit_position: 
 					$HitCollision.look_at(hit_position)
 		
-			if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
-				$HitCollision/Shape.shape.size.x = 1.5
-			else:
-				$HitCollision/Shape.shape.size.x = 1.2
+			#if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
+			#	$HitCollision/Shape.shape.size.x = 1.5
+			#else:
+			#	$HitCollision/Shape.shape.size.x = 1.2
 			
 			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
 				face_left = true
@@ -482,15 +544,30 @@ func _process(delta: float) -> void:
 				$DreamerBody/Body/ArmPivot.scale.y = 1
 				$DreamerBody/Body/ArmPivot.scale.x = 1
 				
-			if Input.is_action_just_pressed("attack"):
-				_attack()
 				
-			if Input.is_action_just_pressed("dodge"):
+			if Input.is_action_just_pressed("attack") and !stamina_cooldown:
+				if is_on_floor() or get_my_weapon_info("ranged_weapon"): _attack()
+				elif !get_my_weapon_info("ranged_weapon"):
+					var stamina_usage = 65
+					if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina")
+					
+					if stamina_usage: stamina -= stamina_usage
+						
+					state = STATE_SLAM_ATTACK
+					state_timer = -1
+					combo_hits = 0
+					combo_finish = false
+				
+			if Input.is_action_just_pressed("jump") and !stamina_cooldown:
+				velocity.y = JUMP_VELOCITY
+				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+			elif Input.is_action_just_pressed("dodge") and !stamina_cooldown:
 				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
 				
 				$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 				state = STATE_DODGING
 				state_timer = 0.5
+				stamina -= 25
 			
 			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 		else:
@@ -519,6 +596,12 @@ func _process(delta: float) -> void:
 		
 		$DreamerBody.position.y /= 1 + (delta * 12)
 		$DreamerBody.rotation.z /= 1 + (delta * 2.5)
+		
+	if is_on_floor():
+		$DreamerBody/Animator.set("parameters/fall/blend_amount", 0)
+	else:
+		$DreamerBody/Animator.set("parameters/fall/blend_amount", 1)
+		
 	
 	# This has to be handled after everything else because it's dependent on player hostility
 	if face_left:

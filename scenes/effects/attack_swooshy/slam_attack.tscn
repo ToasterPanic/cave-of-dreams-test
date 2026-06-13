@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://cmoq5wbk8lab3"]
+
+[ext_resource type="Texture2D" uid="uid://s5r6smg26hvb" path="res://textures/effects/swooshy/slam_attack.png" id="1_14t84"]
+[ext_resource type="Script" uid="uid://d26yt0riuggb4" path="res://scripts/effects/slash.gd" id="2_gavb2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gavb2"]
+atlas = ExtResource("1_14t84")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4ksv"]
+atlas = ExtResource("1_14t84")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7so5a"]
+atlas = ExtResource("1_14t84")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6683"]
+atlas = ExtResource("1_14t84")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gwl7w"]
+atlas = ExtResource("1_14t84")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nugov"]
+atlas = ExtResource("1_14t84")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c5urp"]
+atlas = ExtResource("1_14t84")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_singh"]
+atlas = ExtResource("1_14t84")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_112er"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gavb2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4ksv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7so5a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6683")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gwl7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nugov")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c5urp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_singh")
+}],
+"loop": false,
+"name": &"default",
+"speed": 30.0
+}]
+
+[node name="Slash" type="AnimatedSprite3D" unique_id=1787289120]
+transform = Transform3D(-7.5497894e-08, -1, -4.3711395e-08, -8.742278e-08, -4.371139e-08, 1, -1, 7.54979e-08, -8.742278e-08, 0, 0, 0)
+pixel_size = 0.035
+texture_filter = 0
+sprite_frames = SubResource("SpriteFrames_112er")
+script = ExtResource("2_gavb2")
