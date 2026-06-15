@@ -41,9 +41,8 @@ func populate_room(room) -> void:
 	
 	Global.devprint("          Success!")
 
+## Adds a room resource as the next room.
 func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int:
-	Global.devprint("[PROCGEN] Attempt " + str(gen_attempts) + ": ")
-	
 	var procgen_item = room_resource.instantiate()
 	var entry = {
 		"item": procgen_item,
@@ -65,11 +64,12 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 		
 		if procgen_item.get_node("RoomCollision").has_overlapping_areas():
-			Global.devprint("          Overlapping, trying again...")
 			procgen_item.queue_free()
-			return GENERATE_FAIL
+			return false
 			
 	if procgen_map.size() > 0:
 		entry.last_room = procgen_map[procgen_map.size() - 1]
@@ -80,8 +80,8 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	gen_attempts = 0
 	possible_procgens_current_run = []
 	
-	Global.devprint("          Success!")
-	return GENERATE_SUCCESS
+	return true
+	
 			
 func _spawn_at_cursor(spawn) -> void:
 	var from = camera.project_ray_origin(player.mouse_pos)
@@ -121,106 +121,38 @@ func _ready() -> void:
 	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
 	
 	var rooms = 0
-	var room_goal = 10
+	var room_goal = 20
+	var max_room_attempts = 5
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
-	Global.print("[PROCGEN] Prepassing room types... [1/4]")
+	Global.print("[PROCGEN] Generating rooms... [1/3]")
 	
-	var procgen_prepass = []
+	procgen_map = []
+	var procgen_rooms = []
 	var room_type_index = -1
 	var rooms_left = 0
 	
-	while procgen_prepass.size() < room_goal:
-		Global.devprint("[PROCGEN] Prepassing room " + str(procgen_map.size()) + "/" + str(room_goal))
-		
-		var room_type
-		
-		if rooms_left <= 0:
-			room_type_index += 1
-			if room_type_index >= selected_map.rooms.size(): room_type_index = 0
+	while procgen_rooms.size() < room_goal:
+		procgen_rooms.push_back({
+			"type": null,
+			"attempts": 0,
 			
-			selected_map.rooms[room_type_index]
-			room_type = selected_map.rooms[room_type_index]
-			
-			Global.devprint("[PROCGEN] Changed to room type #" + str(room_type_index))
-			
-			# Handle rooms left amt
-			if "amount" in room_type: rooms_left = room_type.amount
-			elif ("amount_min" in room_type) and ("amount_max" in room_type): rooms_left = randi_range(room_type.amount_min, room_type.amount_max)
-			else: assert(false, "Room type " + str(room_type_index) + " in " + selected_map.fancy_name + " has no amount!")
-		else: room_type = selected_map.rooms[room_type_index]
-		
-		var is_special_room = false
-		
-		# Get special rooms and replace if applicable
-		if "special_rooms" in selected_map: for n in selected_map.special_rooms:
-			if n.index == procgen_prepass.size():
-				room_type = n
-				Global.devprint("[PROCGEN] Special room at " + str(procgen_prepass.size()))
-				is_special_room = true
-				break
-				
-		procgen_prepass.push_back(room_type)
-		
-		# Don't skip rooms in the normal rotation
-		if !is_special_room: rooms_left -= 1
+			"last_tunnel": null,
+			"next_tunnel": null,
+		})
 	
-	Global.print("[PROCGEN] Placing rooms... [2/4]")
+	var current_room = 0
 	
-	while procgen_map.size() < procgen_prepass.size() * 2:
-		Global.devprint("[PROCGEN] Generating room " + str(procgen_map.size() / 2) + "/" + str(room_goal))
+	while current_room < procgen_rooms.size():
+		var this_room = procgen_rooms[current_room]
 		
-		var prepass_index = procgen_map.size() / 2
-		var prepass_type = procgen_prepass[prepass_index]
+		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(2, 3)) + ".tscn"))
 		
-		if possible_procgens_current_run.is_empty():
-			possible_procgens_current_run = prepass_type.scenes.duplicate()
+		if result:
+			result = await _procgen_add_next(load("res://scenes/procgens/test1/tunnel.tscn"))
 			
-			if procgen_map.size() != 0:
-				Global.devprintwarn("[PROCGEN] Out of rooms! Backtracking...")
-				
-				var end = false
-				var hallway_done = false
-				while !end:
-					var end_index = procgen_map.size() - 1
-					if end_index == -1: end = true; break
-					
-					var end_room = procgen_map[end_index]
-					
-					end_room.item.queue_free()
-					procgen_map.remove_at(end_index)
-					
-					Global.devprint("[PROCGEN] Backtracked room #" + str(end_index))
-					
-					hallway_done = !hallway_done
-					
-					if !(("go_further" in end_room) and end_room.go_further) and hallway_done: end = true
-					
-				set_go_further = true
-		
-		var picked_index = randi_range(0, possible_procgens_current_run.size() - 1)
-		var room_resource = possible_procgens_current_run[picked_index]
-		
-		possible_procgens_current_run.remove_at(picked_index)
-		
-		var result = await _procgen_add_next(room_resource)
-		
-		if result != GENERATE_SUCCESS:
-			gen_attempts += 1
-			
-			if set_go_further:
-				var end_index = procgen_map.size() - 1
-				var end_room = procgen_map[end_index]
-				
-				end_room.go_further = true
-				
-				set_go_further = false
-		else:
-			var result_tunnel = await _procgen_add_next(load("res://scenes/procgens/test1/tunnel.tscn"), true)
-	
-			if result != GENERATE_SUCCESS:
-				gen_attempts += 1
+			if !result:
 				var end_index = procgen_map.size() - 1
 				
 				var end_room = procgen_map[end_index]
@@ -228,22 +160,68 @@ func _ready() -> void:
 				end_room.item.queue_free()
 				procgen_map.remove_at(end_index)
 				
-				Global.devprint("[PROCGEN] Backtracked room #" + str(end_index) + " due to tunnel failure")
-			else:
-				gen_attempts = 0
-				possible_procgens_current_run = prepass_type.scenes.duplicate()
+				
+		if result:
+			current_room += 1
+		else:
+			this_room.attempts += 1
+			
+			if this_room.attempts >= max_room_attempts:
+				Global.devprint("[PROCGEN] Max attempts, backtracking!")
+				
+				var end = false
+				
+				while !end:
+					var end_index = procgen_map.size() - 1
+					
+					if end_index == -1: break
+				
+					var end_room = procgen_map[end_index]
+					
+					end_room.item.queue_free()
+					procgen_map.remove_at(end_index)
+					
+					if (!end_room.go_further):
+						var end_rooms_index = (end_index - 1) / 2.0
+						
+						if end_rooms_index < 0: continue
+						if end_rooms_index != floori(end_rooms_index): break
+						
+						procgen_rooms[end_rooms_index].attempts += 1
+						
+						if procgen_rooms[end_rooms_index].attempts < max_room_attempts: end = true
+		
 	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 	
-		#await get_tree().create_timer(0.75).timeout
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 		
 	$Navmesh.bake_navigation_mesh(true)
 	
-	Global.print("[PROCGEN] Preparing rooms... [3/4]")
-		
+	Global.print("[PROCGEN] Preparing rooms... [2/3]")
+	
 	for room in procgen_map:
 		var procgen_item = room.item
-		
-		Global.devprint("[PROCGEN] Populating room #" + str(procgen_map.find(room)) + "...")
 		
 		procgen_item.set_meta("parent_entry", room)
 		
@@ -267,11 +245,11 @@ func _ready() -> void:
 				n.global_rotation = rot
 	
 	if $Navmesh.is_baking(): 
-		Global.print("[PROCGEN] Waiting for navigation mesh... [4/4]")
+		Global.print("[PROCGEN] Waiting for navigation mesh... [3/3]")
 		await $Navmesh.bake_finished
 		Global.print("[PROCGEN] Navigation mesh generation finished!")
 	else:
-		Global.print("[PROCGEN] Navigation mesh generation is already done! [4/4]")
+		Global.print("[PROCGEN] Navigation mesh generation is already done! [3/3]")
 	
 	Global.print("[PROCGEN] Generation complete!")
 	

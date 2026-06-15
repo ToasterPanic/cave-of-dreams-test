@@ -391,7 +391,7 @@ func _process(delta: float) -> void:
 					if body == self: continue
 			
 					if ("health" in body) and (body.health > 0):
-						body.health -= 45
+						body.health -= 25
 						
 						var knockback = 7
 						
@@ -548,8 +548,7 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("attack") and !stamina_cooldown:
 				if is_on_floor() or get_my_weapon_info("ranged_weapon"): _attack()
 				elif !get_my_weapon_info("ranged_weapon"):
-					var stamina_usage = 65
-					if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina")
+					var stamina_usage = 75
 					
 					if stamina_usage: stamina -= stamina_usage
 						
