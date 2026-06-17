@@ -8,4 +8,5 @@ script = ExtResource("1_0euo2")
 
 [node name="Icon" type="Sprite3D" parent="." unique_id=935416416]
 billboard = 1
+texture_filter = 2
 texture = ExtResource("2_rk4ns")

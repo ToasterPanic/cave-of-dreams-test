@@ -50,8 +50,18 @@ func _process(delta: float) -> void:
 	if camera_point:
 		if camera_point.camera_zone_type == camera_point.CameraZoneType.MOVING:
 			var goal_position = player.get_node("Collision").global_position + offset  
+			
+			# Using delta time makes things really jittery under certain conditions,
+			# so here we use the FPS (which is generally more stable of a value.)
+			# This does lead to it being not perfectly framerate-independent as the
+			# value only updates every second or so, but the worst-case scenario is
+			# that the camera follows the player a little weirdly.
+			var time_per_frame = (1.0 / float(Engine.get_frames_per_second()))
 	
-			global_position = lerp(global_position, goal_position, min(delta * 4, 1.0))
+			if Global.smooth_camera_movement or true: 
+				global_position += (goal_position - global_position) * min(time_per_frame * 4.0, 1.0)
+				#global_position.y = goal_position.y
+			else: global_position = goal_position
 			
 			camera_point.look_at(camera_point.get_parent().global_position)
 			
@@ -63,6 +73,7 @@ func _process(delta: float) -> void:
 			new_transform.basis = new_basis
 			
 			var offset_from_camera_point = new_transform.affine_inverse() * origin
+			var offset_no_fuckery = camera_point.global_position - global_position
 			
 			#print(offset_from_camera_point)
 			

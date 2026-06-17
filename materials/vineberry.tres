@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b4xie4p54wf6u"]
+
+[ext_resource type="Texture2D" uid="uid://c3esul6hnikxj" path="res://textures/prefabs/vineberry.png" id="1_q0v18"]
+
+[resource]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("1_q0v18")
+texture_filter = 0
+disable_receive_shadows = true

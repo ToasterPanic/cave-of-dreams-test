@@ -373,7 +373,7 @@ func _process(delta: float) -> void:
 		# Don't lower the timer if we haven't hit the ground yet!
 		if !is_on_floor(): 
 			state_timer += delta
-			velocity.y = -8
+			velocity.y = -16
 		else:
 			if state_timer < -1: 
 				state_timer = 0.3

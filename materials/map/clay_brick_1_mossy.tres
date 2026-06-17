@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dgrrksgurpspy"]
+
+[ext_resource type="Texture2D" uid="uid://cq4a5mwtj7bko" path="res://textures/map/clay_brick_1_mossy.png" id="1_7ghss"]
+
+[resource]
+albedo_texture = ExtResource("1_7ghss")
+metallic_specular = 0.0
+texture_filter = 2

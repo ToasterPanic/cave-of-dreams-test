@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dim7i43rndxk8"]
+
+[ext_resource type="PackedScene" uid="uid://4kv12te0jr7x" path="res://models/vineberry.gltf" id="1_qq6xj"]
+
+[node name="Vineberry" unique_id=573786912 instance=ExtResource("1_qq6xj")]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." index="1" unique_id=1088301526]
+light_color = Color(0.26707304, 0.71508616, 0.9999997, 1)
+light_energy = 1.265
+shadow_enabled = true
+omni_range = 3.0

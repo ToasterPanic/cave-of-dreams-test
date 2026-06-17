@@ -11,3 +11,4 @@
 script = ExtResource("2_ns6ah")
 game_name = "Cave of Dreams"
 textures_root_folder = "textures/map"
+palette_path = ""

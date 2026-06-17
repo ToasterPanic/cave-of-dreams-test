@@ -2,7 +2,8 @@
 
 [sub_resource type="Environment" id="Environment_uwrxv"]
 background_mode = 1
-background_color = Color(0.38, 0.152, 0.37240002, 1)
+background_color = Color(0.71784747, 0.36658671, 0.7005103, 1)
+background_energy_multiplier = 0.25
 tonemap_mode = 2
 volumetric_fog_enabled = true
 adjustment_enabled = true
