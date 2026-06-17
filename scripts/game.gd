@@ -10,6 +10,9 @@ var possible_procgens_base = []
 var possible_procgens_current_run = []
 var rooms = 0
 
+const max_room_attempts = 3
+const max_failures_before_panic = 20
+
 enum {
 	GENERATE_SUCCESS,
 	GENERATE_GO_BACK,
@@ -54,7 +57,7 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	add_child(procgen_item)
 	
 	if procgen_map.size() != 0:
-		var last_end = procgen_map[procgen_map.size() - 1].item.get_node("ProceduralEnd")
+		var last_end = procgen_map[procgen_map.size() - 1].item.get_node("Tunnels").get_node("Primary").get_node("ProceduralEnd")
 		
 		procgen_item.rotation = last_end.global_rotation
 		
@@ -62,9 +65,6 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 				
 		procgen_item.global_position = last_end.global_position - start_offset
 	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-		await get_tree().physics_frame
 		await get_tree().physics_frame
 		
 		if procgen_item.get_node("RoomCollision").has_overlapping_areas():
@@ -122,7 +122,6 @@ func _ready() -> void:
 	
 	var rooms = 0
 	var room_goal = 20
-	var max_room_attempts = 5
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
@@ -137,6 +136,7 @@ func _ready() -> void:
 		procgen_rooms.push_back({
 			"type": null,
 			"attempts": 0,
+			"failures": 0,
 			
 			"last_tunnel": null,
 			"next_tunnel": null,
@@ -147,20 +147,8 @@ func _ready() -> void:
 	while current_room < procgen_rooms.size():
 		var this_room = procgen_rooms[current_room]
 		
-		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(2, 3)) + ".tscn"))
+		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(2, 4)) + ".tscn"))
 		
-		if result:
-			result = await _procgen_add_next(load("res://scenes/procgens/test1/tunnel.tscn"))
-			
-			if !result:
-				var end_index = procgen_map.size() - 1
-				
-				var end_room = procgen_map[end_index]
-				
-				end_room.item.queue_free()
-				procgen_map.remove_at(end_index)
-				
-				
 		if result:
 			current_room += 1
 		else:
@@ -168,10 +156,11 @@ func _ready() -> void:
 			
 			if this_room.attempts >= max_room_attempts:
 				Global.devprint("[PROCGEN] Max attempts, backtracking!")
+				this_room.failures += 1
 				
-				var end = false
+				var backtrack_amount = this_room.failures
 				
-				while !end:
+				while backtrack_amount > 0:
 					var end_index = procgen_map.size() - 1
 					
 					if end_index == -1: break
@@ -181,40 +170,10 @@ func _ready() -> void:
 					end_room.item.queue_free()
 					procgen_map.remove_at(end_index)
 					
-					if (!end_room.go_further):
-						var end_rooms_index = (end_index - 1) / 2.0
-						
-						if end_rooms_index < 0: continue
-						if end_rooms_index != floori(end_rooms_index): break
-						
-						procgen_rooms[end_rooms_index].attempts += 1
-						
-						if procgen_rooms[end_rooms_index].attempts < max_room_attempts: end = true
+					current_room -= 1
+					
+					backtrack_amount -= 1
 		
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	
-		await get_tree().physics_frame
-		await get_tree().physics_frame
 		
 	$Navmesh.bake_navigation_mesh(true)
 	

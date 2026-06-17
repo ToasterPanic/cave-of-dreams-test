@@ -127,7 +127,7 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 	iframes = data.transition_time
 	state_timer = data.transition_time
 	
-	transition_movement = global_position.direction_to(data.entry.item.get_node("Center").global_position) * SPEED
+	transition_movement = global_position.direction_to(data.tunnel.get_node("Center").global_position) * SPEED
 	transition_time_to_switch_camera = data.transition_time / 2
 	transition_data = data
 	

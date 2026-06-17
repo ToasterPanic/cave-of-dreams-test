@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cbkp7lqjrcu0e"]
 
-[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="1_gw56t"]
+[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/map/stone_floor.tres" id="1_gw56t"]
 [ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="2_23lxt"]
 [ext_resource type="PackedScene" uid="uid://dw1whdwjephca" path="res://scenes/marker/procedural_end.tscn" id="3_wcgil"]
 

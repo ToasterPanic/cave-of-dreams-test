@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dnoda1mdtnx6k"]
+
+[ext_resource type="PackedScene" uid="uid://cjfwuabkjrtbu" path="res://models/lantern.gltf" id="1_1wxk1"]
+
+[node name="Lantern" unique_id=1051156058 instance=ExtResource("1_1wxk1")]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." index="5" unique_id=309080825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35000002, 0)
+light_color = Color(0.991, 1, 0.82, 1)
+light_volumetric_fog_energy = 0.5
+shadow_enabled = true
+omni_range = 3.75

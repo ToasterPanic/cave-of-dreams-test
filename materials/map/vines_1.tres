@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://3cq2ooobwcm1"]
+
+[ext_resource type="Texture2D" uid="uid://b3ytmwaovnmer" path="res://textures/map/vines_1.png" id="1_a17lv"]
+
+[resource]
+transparency = 1
+albedo_texture = ExtResource("1_a17lv")
+metallic_specular = 0.0
+texture_filter = 2

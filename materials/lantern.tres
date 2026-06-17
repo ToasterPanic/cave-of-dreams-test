@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bjufh5vb3s2mi"]
+
+[ext_resource type="Texture2D" uid="uid://byctffjm4qcnt" path="res://textures/prefabs/lantern.png" id="1_qvwmt"]
+[ext_resource type="Texture2D" uid="uid://dah2mapipgxx6" path="res://textures/prefabs/lantern_emission.png" id="2_qvwmt"]
+
+[resource]
+transparency = 1
+albedo_texture = ExtResource("1_qvwmt")
+emission_enabled = true
+emission_texture = ExtResource("2_qvwmt")
+texture_filter = 0
+disable_receive_shadows = true

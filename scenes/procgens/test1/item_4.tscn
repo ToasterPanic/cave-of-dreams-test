@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bc57dotw4gr5o"]
 
 [ext_resource type="Texture2D" uid="uid://bidwl7u2p0tw1" path="res://textures/marker/camera_rotating.png" id="1_6qy73"]
-[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/tile/stone_floor.tres" id="1_vbjo5"]
+[ext_resource type="PackedScene" uid="uid://b3qhchaoy8ow" path="res://scenes/procgens/test1/tunnel.tscn" id="1_tpbqk"]
+[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/map/stone_floor.tres" id="1_vbjo5"]
 [ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="2_6edqd"]
 [ext_resource type="Script" uid="uid://bkfcwdvdolucv" path="res://scripts/marker/camera_zone_marker.gd" id="2_13lwa"]
-[ext_resource type="PackedScene" uid="uid://dw1whdwjephca" path="res://scenes/marker/procedural_end.tscn" id="3_6qy73"]
-[ext_resource type="Material" uid="uid://bekoyi2mq1aiw" path="res://materials/tile/stone_wall.tres" id="3_ptimi"]
-[ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/tile/stone_wall_small_rock.tres" id="4_7vkag"]
-[ext_resource type="Material" uid="uid://dgedw2xytmovm" path="res://materials/tile/debug_dark.tres" id="4_tym0s"]
+[ext_resource type="Material" uid="uid://bekoyi2mq1aiw" path="res://materials/map/stone_wall.tres" id="3_ptimi"]
+[ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/map/stone_wall_small_rock.tres" id="4_7vkag"]
+[ext_resource type="Material" uid="uid://dgedw2xytmovm" path="res://materials/map/debug_dark.tres" id="4_tym0s"]
 [ext_resource type="PackedScene" uid="uid://b0kty7juk7rfo" path="res://models/stalagmite.gltf" id="6_cgs50"]
 [ext_resource type="PackedScene" uid="uid://b6otq05jy7m6d" path="res://scenes/prefabs/brightshroom.tscn" id="6_jr2rv"]
 [ext_resource type="PackedScene" uid="uid://bes8qlakdmyr6" path="res://scenes/marker/aggro_zone.tscn" id="6_lq6io"]
@@ -25,6 +25,11 @@ size = Vector3(18, 12, 18)
 size = Vector3(22.75, 43.5, 21)
 
 [node name="Item4" type="Node3D" unique_id=1898621031]
+
+[node name="Tunnels" type="Node3D" parent="." unique_id=1679624491]
+
+[node name="Primary" parent="Tunnels" unique_id=1013397527 instance=ExtResource("1_tpbqk")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12, 0, 11)
 
 [node name="CameraZones" type="Node3D" parent="." unique_id=708032730]
 
@@ -486,9 +491,6 @@ spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("2_6edqd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -4.5)
-
-[node name="ProceduralEnd" parent="." unique_id=1312865697 instance=ExtResource("3_6qy73")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12, 0.5, 11)
 
 [node name="AggroZone" parent="." unique_id=744621063 instance=ExtResource("6_lq6io")]
 

@@ -19,17 +19,17 @@ func _on_body_entered(body: Node3D) -> void:
 		
 		body.stamina = 100
 		
-		var entry = get_parent().get_meta("parent_entry")
+		var entry = get_parent().get_parent().get_parent().get_meta("parent_entry")
 		
 		var next_room = entry.next_room
-		var last_room = entry.last_room
+		var last_room = entry
 		
 		body._start_tunnel_transition({
-			"entry": entry,
+			"tunnel": get_parent(),
 			"next_room": next_room,
 			"last_room": last_room,
 			"transition_time": transition_time,
 		})
 		
-		get_parent().get_parent().populate_room(last_room)
-		get_parent().get_parent().populate_room(next_room)
+		get_parent().get_parent().get_parent().get_parent().populate_room(last_room)
+		get_parent().get_parent().get_parent().get_parent().populate_room(next_room)

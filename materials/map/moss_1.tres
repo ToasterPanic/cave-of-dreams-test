@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bh2k76bhgadhl"]
+
+[ext_resource type="Texture2D" uid="uid://baqt0cqvvfaef" path="res://textures/map/moss_1.png" id="1_alonj"]
+
+[resource]
+albedo_texture = ExtResource("1_alonj")
+metallic_specular = 0.0
+texture_filter = 2

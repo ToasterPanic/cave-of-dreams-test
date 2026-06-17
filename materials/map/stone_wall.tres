@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bnk0fl71b2v8r"]
+
+[ext_resource type="Texture2D" uid="uid://cubqnw40nk224" path="res://textures/map/stone_wall.png" id="1_ejddj"]
+
+[resource]
+albedo_texture = ExtResource("1_ejddj")
+metallic_specular = 0.0
+texture_filter = 2

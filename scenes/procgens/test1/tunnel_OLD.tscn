@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://dt5iqowabx1le"]
+
+[ext_resource type="Material" uid="uid://covj5ljosv6pt" path="res://materials/map/stone_wall_small_rock.tres" id="1_3hefd"]
+[ext_resource type="Material" uid="uid://bekoyi2mq1aiw" path="res://materials/map/stone_wall.tres" id="2_24dsw"]
+[ext_resource type="Material" uid="uid://bivt02tm06osv" path="res://materials/map/stone_floor.tres" id="2_tkegg"]
+[ext_resource type="Material" uid="uid://dgedw2xytmovm" path="res://materials/map/debug_dark.tres" id="3_tkegg"]
+[ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="4_fkgde"]
+[ext_resource type="PackedScene" uid="uid://dw1whdwjephca" path="res://scenes/marker/procedural_end.tscn" id="5_vi2aa"]
+[ext_resource type="PackedScene" uid="uid://bxnxusr283opg" path="res://scenes/marker/room_collision_procgen.tscn" id="6_24dsw"]
+[ext_resource type="Script" uid="uid://ds2iwwb70ijia" path="res://scripts/trigger/tunnel_process.gd" id="8_fkgde"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tkegg"]
+size = Vector3(4, 4, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vi2aa"]
+size = Vector3(4, 4, 4)
+
+[node name="Tunnel" type="Node3D" unique_id=1898621031]
+
+[node name="Center" type="CSGBox3D" parent="." unique_id=748957699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
+layers = 1023
+collision_layer = 255
+collision_mask = 255
+size = Vector3(1, 2, 2)
+material = ExtResource("3_tkegg")
+
+[node name="Geometry" type="Node3D" parent="." unique_id=1828031604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+
+[node name="CSGBox3D25" type="CSGBox3D" parent="Geometry" unique_id=93057530 groups=["navigation_mesh_source_group"]]
+layers = 1023
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(4, 1, 2)
+material = ExtResource("2_tkegg")
+
+[node name="CSGBox3D27" type="CSGBox3D" parent="Geometry" unique_id=710926832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+layers = 1023
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(4, 1, 2)
+material = ExtResource("1_3hefd")
+
+[node name="CSGBox3D26" type="CSGBox3D" parent="Geometry" unique_id=1233574200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.5)
+layers = 1023
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(4, 4, 1)
+material = ExtResource("2_24dsw")
+
+[node name="CSGBox3D28" type="CSGBox3D" parent="Geometry" unique_id=1178013251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.5)
+layers = 1023
+use_collision = true
+collision_layer = 255
+collision_mask = 255
+size = Vector3(4, 4, 1)
+material = ExtResource("2_24dsw")
+
+[node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("4_fkgde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="ProceduralEnd" parent="." unique_id=1312865697 instance=ExtResource("5_vi2aa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, 0)
+
+[node name="RoomCollision" parent="." unique_id=687611902 instance=ExtResource("6_24dsw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoomCollision" unique_id=61891736]
+shape = SubResource("BoxShape3D_tkegg")
+debug_color = Color(1.4439226e-07, 0.6509632, 0.0114972815, 0.41960785)
+
+[node name="TunnelProcess" parent="." unique_id=1816944736 instance=ExtResource("6_24dsw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("8_fkgde")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TunnelProcess" unique_id=1571270860]
+shape = SubResource("BoxShape3D_vi2aa")
+debug_color = Color(0.6513928, 0.51872575, 1.92523e-07, 0.41960785)
+
+[connection signal="body_entered" from="TunnelProcess" to="TunnelProcess" method="_on_body_entered"]

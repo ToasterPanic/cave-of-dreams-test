@@ -1,7 +1,7 @@
 extends Node
 
 const ticks_per_ai_process = 2
-var visual_optimization = true
+var visual_optimization = false
 var freecam = false
 var fullbright = false
 var extra_fruity_mode = false
