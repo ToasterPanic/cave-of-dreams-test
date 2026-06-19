@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://bn40nyl5hfe3t"]
+
+[ext_resource type="Texture2D" uid="uid://dwk8bnug1sfon" path="res://textures/map_replace/bioglow_water.png" id="1_cv2q6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pj26t"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qu7hi"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8mskp"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_00cfa"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tri6d"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dl4mc"]
+atlas = ExtResource("1_cv2q6")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vct4m"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pj26t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qu7hi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8mskp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_00cfa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tri6d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dl4mc")
+}],
+"loop": true,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="WaterTexture" type="AnimatedSprite3D" unique_id=110360546]
+transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 0, 0, 0)
+pixel_size = 0.064
+texture_filter = 2
+sprite_frames = SubResource("SpriteFrames_vct4m")
+frame_progress = 0.3183755

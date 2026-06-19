@@ -39,7 +39,7 @@ var direction := Vector3.ZERO
 @onready var navigation_agent: NavigationAgent3D = $Navigator
 
 func _on_navigator_velocity_computed(safe_velocity: Vector3) -> void:
-	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
+	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
 		
 	velocity = safe_velocity
@@ -73,16 +73,18 @@ func set_weapon(weapon: String):
 	
 	$HitCollision/Shape.position.z = range * -0.5
 	
-func on_knockback(hitter: Node3D = null) -> void:
+func on_knockback(velocity: Vector3 = Vector3.ZERO) -> void:
 	state = STATE_HIT 
 	state_timer = 0.5
+	
+	velocity = velocity
 
 func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	set_weapon(current_weapon)
 	
 func _process(delta: float) -> void:
-	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
+	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
 		
 	$DreamerBody.rotation.x = 0

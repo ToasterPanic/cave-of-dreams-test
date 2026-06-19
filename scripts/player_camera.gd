@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 				rotation.x = min_angles.x
 			
 			if (camera_point.max_x.y != -INF) and (rotation.x > max_angles.x):
-				rotation.x = min_angles.x
+				rotation.x = max_angles.x
 			
 			if (camera_point.max_y.x != -INF) and (rotation.y < min_angles.y):
 				rotation.y = min_angles.y

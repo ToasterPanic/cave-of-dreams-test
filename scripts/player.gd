@@ -249,7 +249,7 @@ func _attack() -> void:
 					body.mid_knockback = true
 					
 				if "on_knockback" in body:
-					body.on_knockback()
+					body.on_knockback(body.velocity)
 					
 				var damage_text = preload("res://scenes/effects/damage_text.tscn").instantiate()
 				game.add_child(damage_text)

@@ -115,10 +115,14 @@ func _cmd_spawn_class(spawn_class: String) -> void:
 		
 	var npc = Procgen.create_npc_by_class(Procgen.spawn_classes[spawn_class])
 	_spawn_at_cursor(npc)
+	
+func _cmd_goto_camera() -> void:
+	player.global_position = camera.global_position
 			
 func _ready() -> void:
 	LimboConsole.register_command(_cmd_spawn_class, "spawn_class", "Spawns an entity by spawnclass.")
 	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
+	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
 	
 	var rooms = 0
 	var room_goal = 20
