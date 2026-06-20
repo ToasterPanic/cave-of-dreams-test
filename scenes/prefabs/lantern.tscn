@@ -4,7 +4,7 @@
 
 [node name="Lantern" unique_id=1051156058 instance=ExtResource("1_1wxk1")]
 
-[node name="OmniLight3D" type="OmniLight3D" parent="." index="5" unique_id=309080825]
+[node name="OmniLight3D" type="OmniLight3D" parent="." index="5" unique_id=309080825 groups=["shadow_toggled"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35000002, 0)
 light_color = Color(0.991, 1, 0.82, 1)
 light_volumetric_fog_energy = 0.5

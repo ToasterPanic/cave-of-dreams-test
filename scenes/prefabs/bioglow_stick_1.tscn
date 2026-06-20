@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d2ctckslemqev"]
+
+[ext_resource type="Texture2D" uid="uid://bmk52q3f6yyob" path="res://textures/map_decal/bioglow_stick_1.png" id="1_gpk4h"]
+
+[node name="BioglowStick1" type="Sprite3D" unique_id=1548211706]
+pixel_size = 0.05
+texture_filter = 2
+render_priority = -1
+texture = ExtResource("1_gpk4h")

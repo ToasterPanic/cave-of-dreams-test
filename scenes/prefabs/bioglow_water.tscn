@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bn40nyl5hfe3t"]
 
 [ext_resource type="Texture2D" uid="uid://dwk8bnug1sfon" path="res://textures/map_replace/bioglow_water.png" id="1_cv2q6"]
+[ext_resource type="Script" uid="uid://ek2n7k33kwiy" path="res://prefabs/bioglow_water.gd" id="2_pj26t"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pj26t"]
 atlas = ExtResource("1_cv2q6")
@@ -47,14 +48,14 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dl4mc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 12.0
 }]
 
 [node name="WaterTexture" type="AnimatedSprite3D" unique_id=110360546]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 0, 0, 0)
-pixel_size = 0.064
+pixel_size = 0.188
 texture_filter = 2
 sprite_frames = SubResource("SpriteFrames_vct4m")
-frame_progress = 0.3183755
+script = ExtResource("2_pj26t")

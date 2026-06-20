@@ -56,6 +56,10 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 		
 	add_child(procgen_item)
 	
+	var world_env = procgen_item.get_node("WorldEnvironment")
+	
+	if world_env: world_env.queue_free()
+	
 	if procgen_map.size() != 0:
 		var last_end = procgen_map[procgen_map.size() - 1].item.get_node("Tunnels").get_node("Primary").get_node("ProceduralEnd")
 		
@@ -125,7 +129,7 @@ func _ready() -> void:
 	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
 	
 	var rooms = 0
-	var room_goal = 20
+	var room_goal = 1
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
@@ -151,7 +155,7 @@ func _ready() -> void:
 	while current_room < procgen_rooms.size():
 		var this_room = procgen_rooms[current_room]
 		
-		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(2, 4)) + ".tscn"))
+		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(3,3)) + ".tscn"))
 		
 		if result:
 			current_room += 1
@@ -269,7 +273,7 @@ func _process(delta: float) -> void:
 		
 		current_room_entry = null
 		
-		$WorldEnvironment.environment.volumetric_fog_enabled = !Global.fullbright
+		#$WorldEnvironment.environment.volumetric_fog_enabled = !Global.fullbright
 		$PlayerCamera/Fullbright.visible = Global.fullbright
 		
 		if current_camera_zone and current_camera_zone.has_meta("parent_room"):

@@ -38,6 +38,7 @@ settings/addon_root_folder="res://addons/debug_draw_3d"
 [display]
 
 window/size/sharp_corners=true
+display_server/driver.linuxbsd="wayland"
 
 [editor]
 
@@ -51,6 +52,7 @@ enabled=PackedStringArray("res://addons/func_godot/plugin.cfg", "res://addons/go
 [global_group]
 
 navigation_mesh_source_group=""
+shadow_toggled=""
 
 [importer_defaults]
 
@@ -188,9 +190,8 @@ common/physics_interpolation=true
 
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
-lights_and_shadows/directional_shadow/size=2048
-lights_and_shadows/directional_shadow/size.mobile=1024
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
 textures/decals/filter=0
 textures/light_projectors/filter=0
 environment/defaults/default_clear_color=Color(0.29219002, 0.29219005, 0.29219002, 1)

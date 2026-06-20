@@ -483,6 +483,9 @@ transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.3420
 [node name="blockbench_export3" parent="Map/Props" unique_id=274342244 instance=ExtResource("5_t7tcn")]
 transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 11.497274, 0.49367946, 1.9046109)
 
+[node name="Lantern" parent="Map/Props" unique_id=1051156058 instance=ExtResource("21_6n2kc")]
+transform = Transform3D(0.84574646, 0, -0.533585, 0, 1, 0, 0.533585, 0, 0.84574646, -0.040567398, 0.9999094, 1.5744328)
+
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
 [node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("2_pn80y")]
@@ -509,6 +512,7 @@ spawn_enemy = ""
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -3.25)
 
 [node name="AggroZone" parent="." unique_id=744621063 instance=ExtResource("4_0r4hg")]
+monitoring = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AggroZone" unique_id=687211074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -2)
@@ -523,6 +527,3 @@ shape = SubResource("BoxShape3D_uh1gl")
 debug_color = Color(1.4439226e-07, 0.6509632, 0.0114972815, 0.41960785)
 
 [node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("10_aax4s")]
-
-[node name="Lantern" parent="." unique_id=1051156058 instance=ExtResource("21_6n2kc")]
-transform = Transform3D(0.84574646, 0, -0.533585, 0, 1, 0, 0.533585, 0, 0.84574646, -0.040567398, 0.9999094, 1.5744328)

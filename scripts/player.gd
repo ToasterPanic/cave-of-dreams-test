@@ -262,12 +262,26 @@ func _attack() -> void:
 func _input(event):
 	if (event is InputEventMouseButton) or (event is InputEventMouseMotion):
 		mouse_pos = event.position
+		
+var viewport_half: Vector2
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
 	LimboConsole.register_command(set_weapon)
 	LimboConsole.register_command(dps)
 	set_weapon_from_slot(0)
+	
+	viewport_half = (get_viewport().get_visible_rect().size / 2.0)
+	
+func _physics_process(delta: float) -> void:
+	#
+	# Physics
+	#
+			
+	#if not is_on_floor():
+	velocity += get_gravity() * delta
+			
+	move_and_slide()
 	
 func _process(delta: float) -> void:
 	var profile_1 = Time.get_ticks_usec()
@@ -282,32 +296,13 @@ func _process(delta: float) -> void:
 	# Setup
 	#
 		
-	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_dir: Vector2
 	if Global.freecam: input_dir = Vector2.ZERO
+	else: input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	
-	var camera_basis: Basis = Basis.from_euler(camera.rotation * Vector3(0, 1, 0))
+	var camera_basis: Basis = Basis.from_euler(Vector3(0, camera.rotation.y, 0))
 	
 	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	
-	# Comfort when camera angle changes
-	if direction_comfort_timer > 0:
-		direction_comfort_timer -= delta
-		
-		direction = (last_basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-		
-		#if direction_comfort_timer > 0.4:
-		#	last_basis = camera.transform.basis
-	else: 
-		last_basis = camera.transform.basis
-		
-	var pure_input_dir := (input_dir * 99999999).clamp(Vector2(-1, -1), Vector2(1, 1))
-	if (pure_input_dir.x != last_input.x) or (pure_input_dir.y != last_input.y):
-		last_input = pure_input_dir
-		if (direction_comfort_timer > 0) and (direction_comfort_timer < 0.25):
-			direction_comfort_timer = 0
-	
-	var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
-	var unprojected_position = camera.unproject_position(global_transform.origin)
 	
 	var profile_2 = Time.get_ticks_usec()
 	
@@ -583,6 +578,8 @@ func _process(delta: float) -> void:
 		
 		$AimTarget.visible = false
 		
+	var profile_6 = Time.get_ticks_usec()
+		
 		
 	# Rotate walking animation
 	if is_on_floor() and ($DreamerBody/Animator.get("parameters/walk/blend_amount") > 0):
@@ -609,26 +606,15 @@ func _process(delta: float) -> void:
 	else:
 		$DreamerBody.rotation.y = face_rotation
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
-		
-	var profile_6 = Time.get_ticks_usec()
-	
-	#
-	# Physics
-	#
-			
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-			
-	move_and_slide()
 	
 	var profile_7 = Time.get_ticks_usec()
 	
-	"""Global.profile_calculate([
-		profile_1,
-		profile_2,
-		profile_3,
-		profile_4,
-		profile_5,
-		profile_6,
-		profile_7
-	], "PLAYER")"""
+	#Global.profile_calculate([
+		#profile_1,
+		#profile_2,
+		#profile_3,
+		#profile_4,
+		#profile_5,
+		#profile_6,
+		#profile_7
+	#], "PLAYER")
