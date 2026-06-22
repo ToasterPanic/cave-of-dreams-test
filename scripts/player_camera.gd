@@ -7,6 +7,8 @@ extends Camera3D
 var camera_point = null
 var current_zone = null
 
+var camera_shake := 0.0
+
 @onready var player_position: Vector3 = player.global_position
 @onready var last_position: Vector3 = player.global_position
 
@@ -164,6 +166,10 @@ func _physics_process(delta: float) -> void:
 	
 	for n in camera_zones.get_children(): if player in n.get_overlapping_bodies(): set_camera_zone(n)
 			
-			
+	h_offset = randf_range(-camera_shake, camera_shake)
+	v_offset = randf_range(-camera_shake, camera_shake)
+	
+	camera_shake -= 1.5 * delta
+	if camera_shake < 0: camera_shake = 0
 	#if (last_camera_point != null) and (last_camera_point != camera_point):
 		#player.direction_comfort_timer = 0.5

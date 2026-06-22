@@ -13,7 +13,7 @@ radius = 0.25
 height = 1.0
 
 [node name="Dreamer" type="CharacterBody3D" unique_id=272925354]
-collision_layer = 6
+collision_layer = 2
 collision_mask = 6
 script = ExtResource("1_pa2oe")
 

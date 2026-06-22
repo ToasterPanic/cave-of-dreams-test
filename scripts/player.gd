@@ -178,7 +178,10 @@ func _attack() -> void:
 	var knockback = 0
 	var damage = 0
 	
-	velocity = global_position.direction_to($HitCollision/Shape.global_position) * 4
+	var self_knockback = 4
+	if get_my_weapon_info("self_knockback"): self_knockback = get_my_weapon_info("self_knockback")
+	
+	velocity = global_position.direction_to($HitCollision/Shape.global_position) * self_knockback
 	velocity.y = 0
 	
 	if get_my_weapon_info("combo_weapon"):
@@ -220,6 +223,8 @@ func _attack() -> void:
 		combo_hits = 0
 	
 	if get_my_weapon_info("ranged_weapon"):
+		camera.camera_shake = 0.5
+		
 		var projectile = get_my_weapon_info("projectile").instantiate()
 		
 		game.add_child(projectile)
@@ -392,7 +397,7 @@ func _process(delta: float) -> void:
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
-		if !combo_finish and Input.is_action_just_pressed("attack") and !stamina_cooldown:
+		if !combo_finish and Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
 			_attack()
 		
 		if state_timer < 0.0:
@@ -553,7 +558,7 @@ func _process(delta: float) -> void:
 				$DreamerBody/Body/ArmPivot.scale.x = 1
 				
 				
-			if Input.is_action_just_pressed("attack") and !stamina_cooldown:
+			if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
 				if is_on_floor() or get_my_weapon_info("ranged_weapon"): _attack()
 				elif !get_my_weapon_info("ranged_weapon"):
 					var stamina_usage = 50
@@ -564,6 +569,8 @@ func _process(delta: float) -> void:
 					state_timer = -100
 					combo_hits = 0
 					combo_finish = false
+					
+					camera.camera_shake = 0.1
 				
 			if Input.is_action_just_pressed("jump") and !stamina_cooldown:
 				velocity.y = JUMP_VELOCITY
