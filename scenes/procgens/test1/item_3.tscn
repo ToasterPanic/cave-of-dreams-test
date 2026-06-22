@@ -512,7 +512,6 @@ spawn_enemy = ""
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -3.25)
 
 [node name="AggroZone" parent="." unique_id=744621063 instance=ExtResource("4_0r4hg")]
-monitoring = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AggroZone" unique_id=687211074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -2)

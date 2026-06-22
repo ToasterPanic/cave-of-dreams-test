@@ -42,6 +42,8 @@ var dodge_direction = null
 var current_slot = 0
 var current_weapon = "basic_sword"
 
+var direction: Vector3
+
 enum {
 	STATE_NORMAL,
 	STATE_TUNNEL_TRANSITION,
@@ -135,9 +137,9 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 ## Initiates an attack. This is a very long and complex thing, 
 ## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
-	var stamina_usage = 6.5
+	var stamina_usage = 6
 	if get_my_weapon_info("ranged_weapon"): stamina_usage = 0
-	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina")
+	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina") 
 	
 	if stamina_usage: stamina -= stamina_usage
 		
@@ -274,6 +276,37 @@ func _ready() -> void:
 	viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	
 func _physics_process(delta: float) -> void:
+	if state == STATE_SLAM_ATTACK:
+		# Don't lower the timer if we haven't hit the ground yet!
+		if !is_on_floor(): 
+			state_timer += delta
+			velocity.y = -16
+			
+	elif state == STATE_DODGING:
+		velocity.x = dodge_direction.x * 6
+		velocity.z = dodge_direction.z * 6
+		
+	elif state == STATE_TUNNEL_TRANSITION:
+		velocity.x = transition_movement.x
+		velocity.z = transition_movement.z
+		
+	elif state == STATE_NORMAL:
+		if direction:
+			if stamina_cooldown:
+				velocity.x = direction.x * SPEED * 0.35
+				velocity.z = direction.z * SPEED * 0.35
+			else:
+				velocity.x = direction.x * SPEED
+				velocity.z = direction.z * SPEED
+		else:
+			# Ease into stopping rather than just suddenly doing it. Feels better.
+			velocity.x = move_toward(velocity.x, 0, delta * 16)
+			velocity.z = move_toward(velocity.z, 0, delta * 16)
+			
+	else:
+		velocity.x = move_toward(velocity.x, 0, delta * 16)
+		velocity.z = move_toward(velocity.z, 0, delta * 16)
+			
 	#
 	# Physics
 	#
@@ -302,7 +335,7 @@ func _process(delta: float) -> void:
 	
 	var camera_basis: Basis = Basis.from_euler(Vector3(0, camera.rotation.y, 0))
 	
-	var direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	direction = (camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	
 	var profile_2 = Time.get_ticks_usec()
 	
@@ -366,10 +399,7 @@ func _process(delta: float) -> void:
 			state = STATE_NORMAL
 	elif state == STATE_SLAM_ATTACK:
 		# Don't lower the timer if we haven't hit the ground yet!
-		if !is_on_floor(): 
-			state_timer += delta
-			velocity.y = -16
-		else:
+		if is_on_floor():
 			if state_timer < -1: 
 				state_timer = 0.3
 				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
@@ -403,17 +433,11 @@ func _process(delta: float) -> void:
 			if state_timer < 0.0:
 				state = STATE_NORMAL
 	elif state == STATE_DODGING:
-		velocity.x = dodge_direction.x * 6
-		velocity.z = dodge_direction.z * 6
-		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
 		if state_timer < 0.0:
 			state = STATE_NORMAL
 	elif state == STATE_TUNNEL_TRANSITION:
-		velocity.x = transition_movement.x
-		velocity.z = transition_movement.z
-		
 		transition_time_to_switch_camera -= delta
 		
 		if transition_time_to_switch_camera <= 0:
@@ -460,19 +484,8 @@ func _process(delta: float) -> void:
 			i += 1
 			
 		if direction:
-			if stamina_cooldown:
-				velocity.x = direction.x * SPEED * 0.35
-				velocity.z = direction.z * SPEED * 0.35
-			else:
-				velocity.x = direction.x * SPEED
-				velocity.z = direction.z * SPEED
-			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
 		else:
-			# Ease into stopping rather than just suddenly doing it. Feels better.
-			velocity.x = move_toward(velocity.x, 0, delta * 16)
-			velocity.z = move_toward(velocity.z, 0, delta * 16)
-			
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
 		# Aiming
@@ -543,12 +556,12 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("attack") and !stamina_cooldown:
 				if is_on_floor() or get_my_weapon_info("ranged_weapon"): _attack()
 				elif !get_my_weapon_info("ranged_weapon"):
-					var stamina_usage = 75
+					var stamina_usage = 50
 					
 					if stamina_usage: stamina -= stamina_usage
 						
 					state = STATE_SLAM_ATTACK
-					state_timer = -1
+					state_timer = -100
 					combo_hits = 0
 					combo_finish = false
 				
@@ -572,10 +585,6 @@ func _process(delta: float) -> void:
 				
 			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
 	else:
-		# Ease into stopping rather than just suddenly doing it. Feels better.
-		velocity.x = move_toward(velocity.x, 0, delta * 16)
-		velocity.z = move_toward(velocity.z, 0, delta * 16)
-		
 		$AimTarget.visible = false
 		
 	var profile_6 = Time.get_ticks_usec()

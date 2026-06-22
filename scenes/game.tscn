@@ -80,6 +80,7 @@ script = ExtResource("1_gee14")
 [node name="CameraZones" type="Node3D" parent="." unique_id=1225967945]
 
 [node name="PlayerCamera" type="Camera3D" parent="." unique_id=1101523944]
+process_physics_priority = 100
 transform = Transform3D(0.7071067, -0.49999997, 0.49999997, 0, 0.70710677, 0.70710677, -0.7071067, -0.49999997, 0.49999997, 4, 6.5, 0)
 attributes = SubResource("CameraAttributesPractical_yqjtg")
 fov = 65.0

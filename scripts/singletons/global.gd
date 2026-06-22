@@ -56,7 +56,8 @@ func profile_calculate(array: Array[int], name: String) -> void:
 	print("[" + name + "] Total time: " + str(array[array.size() - 1] - array[0]) + "usec")
 
 const enemies = {
-	"dreamer": preload("res://scenes/dreamer.tscn")
+	"dreamer": preload("res://scenes/dreamer.tscn"),
+	"slime": preload("res://scenes/living/slime.tscn")
 }
 
 func _ready() -> void:

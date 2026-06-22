@@ -18,6 +18,8 @@ enum CameraZoneType {
 	STATIC ## Doesn't move or rotate at all. Good for scripted events.
 }
 
+@export var fov := 65.0
+
 ## Controls how the camera moves in this camera zone.
 @export var camera_zone_type := CameraZoneType.MOVING
 

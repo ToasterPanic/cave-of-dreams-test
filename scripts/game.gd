@@ -129,7 +129,7 @@ func _ready() -> void:
 	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
 	
 	var rooms = 0
-	var room_goal = 1
+	var room_goal = 6
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
@@ -155,7 +155,7 @@ func _ready() -> void:
 	while current_room < procgen_rooms.size():
 		var this_room = procgen_rooms[current_room]
 		
-		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(3,3)) + ".tscn"))
+		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(3,4)) + ".tscn"))
 		
 		if result:
 			current_room += 1

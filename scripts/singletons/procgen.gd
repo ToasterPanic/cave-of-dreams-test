@@ -60,6 +60,9 @@ var spawn_classes = {
 			"health": 50,
 		},
 		#"custom_function": func(npc): Global.print("Hello world!")
+	},
+	"slime": {
+		"spawned": Global.enemies.slime,
 	}
 }
 

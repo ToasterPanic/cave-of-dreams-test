@@ -185,6 +185,7 @@ hotbar_item_4={
 common/physics_ticks_per_second=30
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+jolt_physics_3d/physics_ticks_per_second=30
 
 [rendering]
 

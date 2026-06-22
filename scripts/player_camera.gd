@@ -7,6 +7,9 @@ extends Camera3D
 var camera_point = null
 var current_zone = null
 
+@onready var player_position: Vector3 = player.global_position
+@onready var last_position: Vector3 = player.global_position
+
 const freecam_sensitivity = 0.005
 
 func _ready() -> void:
@@ -32,8 +35,15 @@ func set_camera_zone(zone: Area3D) -> void:
 	camera_point = zone.get_node("Offset/Camera")
 	
 	current_zone = zone
+	
+#func _physics_process(delta: float) -> void:
+#	pass
+	#player_position = last_position
+	#last_position = player.global_position
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	player_position = player.global_position
+	
 	if Global.freecam:
 		camera_point = null
 		current_zone = null
@@ -48,18 +58,13 @@ func _process(delta: float) -> void:
 		return
 	
 	if camera_point:
+		fov = camera_point.fov
+		
 		if camera_point.camera_zone_type == camera_point.CameraZoneType.MOVING:
 			var goal_position = player.get_node("Collision").global_position + offset  
-			
-			# Using delta time makes things really jittery under certain conditions,
-			# so here we use the FPS (which is generally more stable of a value.)
-			# This does lead to it being not perfectly framerate-independent as the
-			# value only updates every second or so, but the worst-case scenario is
-			# that the camera follows the player a little weirdly.
-			var time_per_frame = (1.0 / float(Engine.get_frames_per_second()))
 	
 			if Global.smooth_camera_movement or true: 
-				global_position += (goal_position - global_position) * min(time_per_frame * 4.0, 1.0)
+				global_position += (goal_position - global_position) * min(delta * 4.0, 1.0)
 				#global_position.y = goal_position.y
 			else: global_position = goal_position
 			
@@ -109,7 +114,7 @@ func _process(delta: float) -> void:
 		elif camera_point.camera_zone_type == camera_point.CameraZoneType.ROTATING:
 			global_position = camera_point.global_position
 			
-			var look_angle = Basis.looking_at(player.global_position - global_position).orthonormalized().get_euler()
+			var look_angle = Basis.looking_at(player_position - global_position).orthonormalized().get_euler()
 			global_rotation = Vector3(
 				lerp_angle(global_rotation.x, look_angle.x, min(delta * 4, 1.0)),
 				lerp_angle(global_rotation.y, look_angle.y, min(delta * 4, 1.0)),

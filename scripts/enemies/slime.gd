@@ -15,7 +15,7 @@ var mid_knockback = false
 
 @export var awake = true
 
-@onready var player = get_parent().get_node("Player")
+@onready var player = get_parent().get_parent().get_node("Player")
 
 enum {
 	STATE_IDLE,
@@ -30,16 +30,15 @@ var state_timer = 1
 
 var iframes = 0
 
-@onready var game = get_parent()
+@onready var game = get_parent().get_parent()
 @onready var camera = game.get_node("PlayerCamera")
 
-func on_knockback() -> void:
+func on_knockback(velocity: Vector3 = Vector3.ZERO) -> void:
 	state_timer = 99999
 	state = STATE_HIT
 	$Body/Animator.play("leap")
 
 func _ready() -> void:
-	
 	$Body/Animator.play("idle")
 
 func _physics_process(delta: float) -> void:
