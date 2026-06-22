@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dyd5xjgr7hajt"]
+
+[ext_resource type="Script" uid="uid://41uslg1kjvea" path="res://scripts/trigger/pitfall.gd" id="1_7nmka"]
+
+[node name="Pitfall" type="Area3D" unique_id=687611902]
+collision_layer = 0
+script = ExtResource("1_7nmka")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

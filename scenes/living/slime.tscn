@@ -133,7 +133,7 @@ _data = {
 radius = 0.2
 height = 0.4
 
-[node name="Slime" type="CharacterBody3D" unique_id=393738189]
+[node name="Slime" type="CharacterBody3D" unique_id=393738189 groups=["entity"]]
 collision_layer = 2
 collision_mask = 6
 script = ExtResource("1_4h4y0")

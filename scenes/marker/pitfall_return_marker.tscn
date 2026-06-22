@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://beax23vfh46yx"]
+
+[ext_resource type="Texture2D" uid="uid://cky03kxflg4o4" path="res://textures/marker/pitfall_return_position.png" id="1_u7bec"]
+
+[node name="ReturnMarker" type="Sprite3D" unique_id=1741762025]
+billboard = 1
+texture_filter = 0
+texture = ExtResource("1_u7bec")

@@ -155,7 +155,7 @@ func _ready() -> void:
 	while current_room < procgen_rooms.size():
 		var this_room = procgen_rooms[current_room]
 		
-		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(3,4)) + ".tscn"))
+		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(5,5)) + ".tscn"))
 		
 		if result:
 			current_room += 1

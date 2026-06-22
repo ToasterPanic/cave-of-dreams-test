@@ -53,6 +53,7 @@ enabled=PackedStringArray("res://addons/func_godot/plugin.cfg", "res://addons/go
 
 navigation_mesh_source_group=""
 shadow_toggled=""
+entity=""
 
 [importer_defaults]
 

@@ -15,8 +15,10 @@
 [ext_resource type="PackedScene" uid="uid://bn40nyl5hfe3t" path="res://scenes/prefabs/bioglow_water.tscn" id="13_wiqw0"]
 [ext_resource type="PackedScene" uid="uid://salewr2mn3e1" path="res://scenes/prefabs/bioglow_stick_long.tscn" id="14_qlh7b"]
 [ext_resource type="PackedScene" uid="uid://boelsm35tk0k6" path="res://scenes/prefabs/brightshroom_orange.tscn" id="15_4jco0"]
+[ext_resource type="PackedScene" uid="uid://dyd5xjgr7hajt" path="res://scenes/marker/pitfall.tscn" id="16_5ds1q"]
 [ext_resource type="PackedScene" uid="uid://d2v1prhy01lcv" path="res://scenes/marker/procgen_spawn.tscn" id="16_alyu6"]
 [ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="17_2w2bd"]
+[ext_resource type="PackedScene" uid="uid://beax23vfh46yx" path="res://scenes/marker/pitfall_return_marker.tscn" id="17_vagx7"]
 [ext_resource type="PackedScene" uid="uid://bes8qlakdmyr6" path="res://scenes/marker/aggro_zone.tscn" id="18_fbeha"]
 [ext_resource type="PackedScene" uid="uid://bxnxusr283opg" path="res://scenes/marker/room_collision_procgen.tscn" id="19_4rb48"]
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="20_tid61"]
@@ -402,6 +404,9 @@ data = PackedVector3Array(18.75, 0.5, -12.5, -18.75, 0.5, -12.5, -18.75, -0.5, -
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_bxsqd"]
 data = PackedVector3Array(0.125, 4.25, -12.5, -0.125, 4.25, -12.5, -0.125, -4.25, -12.5, 0.125, 4.25, -12.5, -0.125, -4.25, -12.5, 0.125, -4.25, -12.5, -0.125, -4.25, 12.5, -0.125, -4.25, -12.5, -0.125, 4.25, -12.5, -0.125, -4.25, 12.5, -0.125, 4.25, -12.5, -0.125, 4.25, 12.5, -0.125, -4.25, 12.5, 0.125, -4.25, 12.5, 0.125, -4.25, -12.5, -0.125, -4.25, 12.5, 0.125, -4.25, -12.5, -0.125, -4.25, -12.5, -0.125, 4.25, 12.5, -0.125, 4.25, -12.5, 0.125, 4.25, -12.5, -0.125, 4.25, 12.5, 0.125, 4.25, -12.5, 0.125, 4.25, 12.5, 0.125, 4.25, 12.5, 0.125, 4.25, -12.5, 0.125, -4.25, -12.5, 0.125, 4.25, 12.5, 0.125, -4.25, -12.5, 0.125, -4.25, 12.5, 0.125, -4.25, 12.5, -0.125, -4.25, 12.5, -0.125, 4.25, 12.5, 0.125, -4.25, 12.5, -0.125, 4.25, 12.5, 0.125, 4.25, 12.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2p6ny"]
+size = Vector3(25.5, 1, 20)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_itmm1"]
 size = Vector3(18, 12, 12)
@@ -853,39 +858,39 @@ shape = SubResource("ConcavePolygonShape3D_bxsqd")
 
 [node name="WaterTexture" parent="Map/Props" unique_id=110360546 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, -1)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture2" parent="Map/Props" unique_id=487415862 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, -1)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture3" parent="Map/Props" unique_id=1689320145 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, -1)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture4" parent="Map/Props" unique_id=1989899236 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, -7)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture5" parent="Map/Props" unique_id=1539260481 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, -7)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture6" parent="Map/Props" unique_id=1183609658 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, -7)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture7" parent="Map/Props" unique_id=542053688 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, 5)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture8" parent="Map/Props" unique_id=981394337 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, 5)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="WaterTexture9" parent="Map/Props" unique_id=1289260848 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, 5)
-frame_progress = 0.26836002
+frame_progress = 0.4173599
 
 [node name="BioglowStick1" parent="Map/Props" unique_id=1548211706 instance=ExtResource("13_821o2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -7.328958, -0.20944393)
@@ -996,6 +1001,17 @@ area_range = 7.0
 area_attenuation = 0.5
 area_size = Vector2(23.096344, 22.553543)
 
+[node name="Pitfall" parent="Map/Props" unique_id=687611902 instance=ExtResource("16_5ds1q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3439865, -16.600021, 9.854188)
+collision_mask = 3
+
+[node name="Collision" type="CollisionShape3D" parent="Map/Props/Pitfall" unique_id=684940283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 8.5, -12)
+shape = SubResource("BoxShape3D_2p6ny")
+
+[node name="ReturnMarker" parent="Map/Props/Pitfall" unique_id=1741762025 instance=ExtResource("17_vagx7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 25.75, -13.75)
+
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
 [node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("16_alyu6")]
@@ -1033,7 +1049,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.5, -2)
 shape = SubResource("BoxShape3D_itmm1")
 debug_color = Color(0.98925954, 0, 0.29793912, 0.41960785)
 
-[node name="RoomCollision" parent="." unique_id=687611902 instance=ExtResource("19_4rb48")]
+[node name="RoomCollision" parent="." unique_id=1068054081 instance=ExtResource("19_4rb48")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomCollision" unique_id=827616244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.75, 6, -1.25)
