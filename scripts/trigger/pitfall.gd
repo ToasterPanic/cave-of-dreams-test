@@ -2,6 +2,8 @@ extends Area3D
 
 ## The amount of damage this pitfall should deal when a player falls in
 @export var damage := 50.0
+
+## If true, entities will be deleted on contact.
 @export var delete_non_players := true
 
 func _ready() -> void:

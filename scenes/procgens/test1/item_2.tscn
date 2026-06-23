@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="15_rlvgr"]
 [ext_resource type="PackedScene" uid="uid://dim7i43rndxk8" path="res://scenes/prefabs/vineberry.tscn" id="16_mker7"]
 [ext_resource type="PackedScene" uid="uid://dnoda1mdtnx6k" path="res://scenes/prefabs/lantern.tscn" id="16_oqcs1"]
+[ext_resource type="PackedScene" uid="uid://dyd5xjgr7hajt" path="res://scenes/marker/pitfall.tscn" id="17_2jj6y"]
+[ext_resource type="PackedScene" uid="uid://beax23vfh46yx" path="res://scenes/marker/pitfall_return_marker.tscn" id="18_s54lw"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ntn1o"]
 size = Vector3(20, 21.5, 18)
@@ -383,6 +385,9 @@ _surfaces = [{
 "vertex_count": 4,
 "vertex_data": PackedByteArray("AABgvwAAAMAAAAg/AAAIPwAAAMAAAGC/AAAIPwAAAEAAAGC/AABgvwAAAEAAAAg/AAD/v/8//78AAP+//z//vwAA/7//P/+/AAD/v/8//78=")
 }]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gtkkm"]
+size = Vector3(23.410767, 1, 22.019531)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_itmm1"]
 size = Vector3(18, 4.5, 14)
@@ -747,6 +752,17 @@ transform = Transform3D(0.8257516, 0.46486944, -0.31942245, -0.49056917, 0.87140
 [node name="Vineberry2" parent="Map/Props" unique_id=1490291384 instance=ExtResource("16_mker7")]
 transform = Transform3D(-0.06352215, 0, 0.99798054, 0.94006133, -0.3357146, 0.059835557, 0.33503664, 0.94196385, 0.021325314, -5.5157857, 8.4, -3.952415)
 
+[node name="Pitfall" parent="Map/Props" unique_id=687611902 instance=ExtResource("17_2jj6y")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.156013, -17.100021, -10.10419)
+collision_mask = 3
+
+[node name="Collision" type="CollisionShape3D" parent="Map/Props/Pitfall" unique_id=1951764081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.677063, 8.5, -13.224609)
+shape = SubResource("BoxShape3D_gtkkm")
+
+[node name="ReturnMarker" parent="Map/Props/Pitfall" unique_id=1741762025 instance=ExtResource("18_s54lw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 27.25, -7.75)
+
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
 [node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("10_2jj6y")]
@@ -778,7 +794,7 @@ debug_color = Color(0.98925954, 0, 0.29793912, 0.41960785)
 [node name="Lantern" parent="AggroZone/CollisionShape3D" unique_id=1051156058 instance=ExtResource("16_oqcs1")]
 transform = Transform3D(0.84574646, 0, -0.533585, 0, 1, 0, 0.533585, 0, 0.84574646, -0.31891608, -0.63118374, -2.5919857)
 
-[node name="RoomCollision" parent="." unique_id=687611902 instance=ExtResource("14_rknlx")]
+[node name="RoomCollision" parent="." unique_id=691291755 instance=ExtResource("14_rknlx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoomCollision" unique_id=827616244]
