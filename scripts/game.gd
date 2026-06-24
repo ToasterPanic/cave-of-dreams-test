@@ -1,6 +1,7 @@
 extends Node3D
 
 var update_timer = 0.1
+var gamemaster_timer = 1.0
 @onready var player = $Player
 @onready var camera = $PlayerCamera
 
@@ -87,7 +88,6 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	
 	return true
 	
-			
 func _spawn_at_cursor(spawn) -> void:
 	var from = camera.project_ray_origin(player.mouse_pos)
 	var to = camera.project_ray_normal(player.mouse_pos) * 256
@@ -222,8 +222,48 @@ func _ready() -> void:
 	Global.print("[PROCGEN] Generation complete!")
 	
 
+var priority_aggressors = []
 var current_room_entry = null
 
+func _physics_process(delta: float) -> void:
+	gamemaster_timer -= delta
+	
+	if gamemaster_timer > 0: return
+	
+	gamemaster_timer = 4.0
+	
+	var enemies = get_tree().get_nodes_in_group("enemy")
+	
+	priority_aggressors.clear()
+	
+	if enemies.size() < 2:
+		priority_aggressors = enemies
+		
+	else:
+		var aggressors_target_adjusted = 2
+		var aggressible = enemies.duplicate()
+		
+		var i = 0
+		while i < 2:
+			var entity_index = randi_range(0, aggressible.size() - 1)
+			var entity = aggressible[entity_index]
+			
+			priority_aggressors.push_front(entity)
+			
+			aggressible.remove_at(entity_index)
+			
+			i += 1
+	
+	for n in get_tree().get_nodes_in_group("enemy"):
+		if !("aggression" in n): return
+		
+		n.reduce_aggression = !priority_aggressors.has(n)
+		
+		if priority_aggressors.has(n):
+			n.aggression = 1
+		else:
+			n.aggression -= 0.2
+			
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	update_timer -= delta

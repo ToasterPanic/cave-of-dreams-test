@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://dhfun46prq3uk" path="res://scripts/game.gd" id="1_gee14"]
 [ext_resource type="Script" uid="uid://crf3d7dpjvlsl" path="res://scripts/player_camera.gd" id="1_lnu2h"]
 [ext_resource type="Script" uid="uid://66iq60cxqomg" path="res://scripts/player.gd" id="1_yqjtg"]
-[ext_resource type="Texture2D" uid="uid://b6krbvbco0jt6" path="res://textures/shadow.png" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://cnii80nh1mxr2" path="res://scenes/living/dreamer_body.tscn" id="4_p57ef"]
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="4_trtic"]
+[ext_resource type="PackedScene" uid="uid://h61jhot2sjto" path="res://scenes/effects/shadow.tscn" id="5_vtaks"]
 [ext_resource type="PackedScene" uid="uid://d3e5m5st5j0wj" path="res://scenes/effects/sound_effect_player.tscn" id="7_gee14"]
 [ext_resource type="Shader" uid="uid://b75jjijwrf35c" path="res://shaders/fade.gdshader" id="7_u5sy4"]
 [ext_resource type="Texture2D" uid="uid://ioqn0a54twav" path="res://textures/effects/player_target.png" id="8_vtaks"]
@@ -104,6 +104,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
 collision_mask = 5
 script = ExtResource("1_yqjtg")
 
+[node name="Shadow" parent="Player" unique_id=1110338895 instance=ExtResource("5_vtaks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1500001, 0)
+
 [node name="SlamCollision" type="Area3D" parent="Player" unique_id=335187713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 collision_layer = 0
@@ -122,14 +125,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 shape = SubResource("BoxShape3D_0tnpc")
 
 [node name="DreamerBody" parent="Player" unique_id=723408850 instance=ExtResource("4_p57ef")]
-
-[node name="Shadow" type="Sprite3D" parent="Player" unique_id=495232250]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
-modulate = Color(1, 1, 1, 0.5764706)
-pixel_size = 0.03
-axis = 1
-texture_filter = 0
-texture = ExtResource("4_lbhrr")
 
 [node name="Collision" type="CollisionShape3D" parent="Player" unique_id=1487040988]
 shape = SubResource("CapsuleShape3D_yqjtg")

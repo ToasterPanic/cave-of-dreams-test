@@ -16,12 +16,18 @@ var knockback_time := 0.0
 var health := 100.0
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
 var time_since_last_ai_process := 0.0
+
 var aggression := 0.0
+var tension := 0.0
+var fear := randf_range(0.0, 1.0)
+var reduce_aggression := false
 
 var current_weapon := "basic_handcannon"
 
 enum {
 	STATE_IDLE,
+	STATE_MONITOR_ENEMY,
+	STATE_BACKPEDAL,
 	STATE_APPROACH_ENEMY,
 	STATE_CHARGE_ATTACK,
 	STATE_ATTACK,
@@ -79,12 +85,16 @@ func on_knockback(velocity: Vector3 = Vector3.ZERO) -> void:
 	state_timer = 0.5
 	
 	velocity = velocity
+	
+	aggression = 1
+	tension += 0.1
 
 func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	set_weapon(current_weapon)
 	
 func _process(delta: float) -> void:
+	$Aggression.text = str(aggression)
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
 		
@@ -117,6 +127,10 @@ func _process(delta: float) -> void:
 		
 
 func _physics_process(delta: float) -> void:
+	if reduce_aggression: 
+		aggression -= delta * 0.2 * (1 - tension)
+		if aggression < 0: aggression = 0
+	
 	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
 		if abs(velocity.length_squared()) > 0: velocity = Vector3()
 		return
@@ -170,8 +184,9 @@ func _physics_process(delta: float) -> void:
 		if false:
 			intended_velocity.y = JUMP_VELOCITY
 			$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-		
 		if state == STATE_APPROACH_ENEMY:
+			if aggression < 0.5: state = STATE_MONITOR_ENEMY
+			
 			navigation_agent.set_target_position(player.global_position)
 					
 			var next_path_position: Vector3 = navigation_agent.get_next_path_position()
@@ -204,6 +219,41 @@ func _physics_process(delta: float) -> void:
 				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)) and 
 				(aggression > 0.3) and
 				(randf_range(0.0, 1.0) < aggression)
+			):
+				state = STATE_CHARGE_ATTACK
+				state_timer = 0.6
+				
+				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
+		elif state == STATE_MONITOR_ENEMY:
+			if aggression > 0.5: state = STATE_APPROACH_ENEMY
+			
+			navigation_agent.set_target_position(player.global_position)
+					
+			if player.global_position.distance_to(global_position) > max(4 * (1 - fear), 2.5):
+				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+				direction = global_position.direction_to(next_path_position)
+				
+				$HitCollision.look_at(player.global_position)
+				$HitCollision.rotation.x = 0
+			else:
+				direction = Vector3()
+				state = STATE_BACKPEDAL
+			
+		elif state == STATE_BACKPEDAL:
+			if aggression > 0.5: state = STATE_APPROACH_ENEMY
+			
+			navigation_agent.set_target_position(player.global_position)
+					
+			if player.global_position.distance_to(global_position) > 4.5:
+				state = STATE_MONITOR_ENEMY
+			else:	
+				direction = Vector3()
+			if (
+				!get_my_weapon_info("ranged_weapon") and 
+				get_my_weapon_info("range") and 
+				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)) and 
+				(randf_range(0.00, 1.0) < 0.05)
 			):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 0.6

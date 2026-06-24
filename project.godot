@@ -39,6 +39,7 @@ settings/addon_root_folder="res://addons/debug_draw_3d"
 
 window/size/sharp_corners=true
 display_server/driver.linuxbsd="wayland"
+window/vsync/vsync_mode=0
 
 [editor]
 
@@ -54,6 +55,7 @@ enabled=PackedStringArray("res://addons/func_godot/plugin.cfg", "res://addons/go
 navigation_mesh_source_group=""
 shadow_toggled=""
 entity=""
+enemy=""
 
 [importer_defaults]
 
