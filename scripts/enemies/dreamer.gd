@@ -16,6 +16,7 @@ var knockback_time := 0.0
 var health := 100.0
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
 var time_since_last_ai_process := 0.0
+var aggression := 0.0
 
 var current_weapon := "basic_handcannon"
 
@@ -179,7 +180,12 @@ func _physics_process(delta: float) -> void:
 			$HitCollision.look_at(player.global_position)
 			$HitCollision.rotation.x = 0
 			
-			if get_my_weapon_info("ranged_weapon") and (state_timer <= 0) and ((player.global_position - global_position).length() < 12):
+			if (
+				get_my_weapon_info("ranged_weapon") and 
+				(state_timer <= 0) and 
+				((player.global_position - global_position).length() < 12) and 
+				(aggression > 0.3)
+			):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 2
 				
@@ -193,7 +199,12 @@ func _physics_process(delta: float) -> void:
 				target.get_node("Sprite").play("default", 1.5 / state_timer)
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			elif get_my_weapon_info("range") and ((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)):
+			elif (
+				get_my_weapon_info("range") and 
+				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)) and 
+				(aggression > 0.3) and
+				(randf_range(0.0, 1.0) < aggression)
+			):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 0.6
 				

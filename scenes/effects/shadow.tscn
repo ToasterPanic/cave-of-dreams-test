@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://h61jhot2sjto"]
+
+[ext_resource type="Texture2D" uid="uid://b6krbvbco0jt6" path="res://textures/shadow.png" id="1_ehyfx"]
+
+[node name="Shadow" type="Sprite3D" unique_id=1110338895]
+modulate = Color(1, 1, 1, 0.5764706)
+pixel_size = 0.03
+axis = 1
+texture_filter = 0
+texture = ExtResource("1_ehyfx")
+
+[node name="Floorcast" type="RayCast3D" parent="." unique_id=882165098]
+target_position = Vector3(0, -64, 0)
+collision_mask = 16

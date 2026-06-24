@@ -6,6 +6,7 @@ var update_timer = 0.1
 
 var procgen_map = []
 var gen_attempts = 0
+var attacking_enemies = 0
 var possible_procgens_base = []
 var possible_procgens_current_run = []
 var rooms = 0
