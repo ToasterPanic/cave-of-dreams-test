@@ -97,9 +97,6 @@ func _process(delta: float) -> void:
 	$Aggression.text = str(aggression)
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
-		
-	$DreamerBody.rotation.x = 0
-	face_rotation = player.face_rotation
 	
 	if iframes > 0:
 		iframes -= delta
@@ -127,6 +124,17 @@ func _process(delta: float) -> void:
 		
 
 func _physics_process(delta: float) -> void:
+	$DreamerBody.look_at(player.camera.global_position)
+	$DreamerBody.rotation.x = 0
+	face_rotation = $DreamerBody.rotation.y
+	
+	if face_left:
+		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
+	else:
+		$DreamerBody.rotation.y = face_rotation
+		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
+
 	if reduce_aggression: 
 		aggression -= delta * 0.2 * (1 - tension)
 		if aggression < 0: aggression = 0
@@ -134,6 +142,8 @@ func _physics_process(delta: float) -> void:
 	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
 		if abs(velocity.length_squared()) > 0: velocity = Vector3()
 		return
+		
+	if aggression < min(fear / 2.0, 0.5): aggression = min(fear / 2.0, 0.5)
 		
 	var intended_velocity = velocity
 	
@@ -151,13 +161,6 @@ func _physics_process(delta: float) -> void:
 		
 		var viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 		var player_position = Vector2.ZERO #camera.unproject_position(global_transform.origin)
-		
-		if face_left:
-			$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
-			$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
-		else:
-			$DreamerBody.rotation.y = face_rotation
-			$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
 			
 		var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 		
@@ -230,7 +233,7 @@ func _physics_process(delta: float) -> void:
 			
 			navigation_agent.set_target_position(player.global_position)
 					
-			if player.global_position.distance_to(global_position) > max(4 * (1 - fear), 2.5):
+			if player.global_position.distance_to(global_position) > 3 * ((1 - fear) * (1 - aggression)):
 				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
 				direction = global_position.direction_to(next_path_position)
 				
@@ -245,10 +248,15 @@ func _physics_process(delta: float) -> void:
 			
 			navigation_agent.set_target_position(player.global_position)
 					
-			if player.global_position.distance_to(global_position) > 4.5:
+			if player.global_position.distance_to(global_position) > 3.5 * ((1 - fear) * (1 - aggression)):
 				state = STATE_MONITOR_ENEMY
-			else:	
-				direction = Vector3()
+			elif $HitCollision/BackupCheck.is_colliding():	
+				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+				direction = -global_position.direction_to(next_path_position)
+				
+				$HitCollision.look_at(player.global_position)
+				$HitCollision.rotation.x = 0
+				
 			if (
 				!get_my_weapon_info("ranged_weapon") and 
 				get_my_weapon_info("range") and 
@@ -331,6 +339,7 @@ func _physics_process(delta: float) -> void:
 				if (state_timer <= 0) or is_on_floor():
 					state = STATE_DEAD
 					collision_layer = 0
+					game.gamemaster_timer = 0
 			elif state_timer <= 0:
 				$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 				
@@ -345,8 +354,7 @@ func _physics_process(delta: float) -> void:
 			get_node("RangedTarget").visible = false
 	else:
 		time_since_last_ai_process += delta
-			
-			
+	
 	var camera_right = game.get_node("PlayerCamera").global_transform.basis.x
 	
 	if typeof(camera_right) == TYPE_VECTOR3:
@@ -400,5 +408,5 @@ func _physics_process(delta: float) -> void:
 			$DreamerBody/Animator.set("parameters/fall/blend_amount", 0)
 			$DreamerBody/Animator.set("parameters/leap/blend_amount", 1)
 	
-	$Shadow.global_position.y = $Floorcast.get_collision_point().y + 0.01
+	#$Shadow.global_position.y = $Floorcast.get_collision_point().y + 0.01
 	

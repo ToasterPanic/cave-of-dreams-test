@@ -2,11 +2,31 @@
 
 [ext_resource type="Texture2D" uid="uid://da6u1yfpby21d" path="res://textures/ui/charging.png" id="1_f7n08"]
 [ext_resource type="Script" uid="uid://cc1ow7x0nug4a" path="res://scripts/ui/hotbar_item_button.gd" id="1_srjjs"]
+[ext_resource type="Texture2D" uid="uid://c4jowqvoxibh2" path="res://textures/ui/item_background_2.png" id="2_krm74"]
 [ext_resource type="Texture2D" uid="uid://d1abd236mlb6" path="res://textures/weapons/inhands/basic_hammer.png" id="2_xhibd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ca42v"]
+bg_color = Color(0, 0, 0, 0)
 
 [node name="ItemButton" type="Button" unique_id=1888094213]
 custom_minimum_size = Vector2(64, 64)
+custom_maximum_size = Vector2(64, 64)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ca42v")
 script = ExtResource("1_srjjs")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1569677810]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_krm74")
+stretch_mode = 5
 
 [node name="Sprite" type="TextureRect" parent="." unique_id=511065380]
 layout_mode = 1

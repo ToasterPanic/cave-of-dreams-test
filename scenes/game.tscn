@@ -10,6 +10,12 @@
 [ext_resource type="Shader" uid="uid://b75jjijwrf35c" path="res://shaders/fade.gdshader" id="7_u5sy4"]
 [ext_resource type="Texture2D" uid="uid://ioqn0a54twav" path="res://textures/effects/player_target.png" id="8_vtaks"]
 [ext_resource type="AudioStream" uid="uid://c2dc05vja1kem" path="res://sounds/licensed/music/music_8bit_jammer.wav" id="9_0tnpc"]
+[ext_resource type="Texture2D" uid="uid://c7826n84w52iw" path="res://textures/ui/health_1.png" id="9_dinhu"]
+[ext_resource type="FontFile" uid="uid://dkc6bfd6b4ibs" path="res://fonts/Handwritingg3.ttf" id="10_ca42v"]
+[ext_resource type="Texture2D" uid="uid://cyuejv5ym6xr3" path="res://textures/ui/health_2.png" id="10_kvuet"]
+[ext_resource type="Texture2D" uid="uid://ciupay1my34bc" path="res://textures/ui/health_3.png" id="11_trtic"]
+[ext_resource type="Texture2D" uid="uid://csm7l1bm7cr2x" path="res://textures/ui/health_4.png" id="12_ir15t"]
+[ext_resource type="Texture2D" uid="uid://cc13ua30q6mrx" path="res://textures/ui/stamina_1.png" id="13_ir15t"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
 auto_exposure_scale = 0.3
@@ -28,29 +34,21 @@ size = Vector3(1.2, 1, 1.3)
 radius = 0.15
 height = 1.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vtaks"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(1, 0, 0, 0.4)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-corner_detail = 6
+[sub_resource type="LabelSettings" id="LabelSettings_f7ycv"]
+line_spacing = 0.0
+font = ExtResource("10_ca42v")
+font_size = 32
+font_color = Color(0.41568628, 0.74509805, 0.1882353, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kvpfn"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(1, 0.9666667, 0, 0.4)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-corner_detail = 6
+[sub_resource type="LabelSettings" id="LabelSettings_rysoc"]
+line_spacing = 0.0
+font = ExtResource("10_ca42v")
+font_size = 24
+font_color = Color(0.9843137, 0.9490196, 0.21176471, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gee14"]
 shader = ExtResource("7_u5sy4")
@@ -96,6 +94,9 @@ shape = SubResource("SphereShape3D_kvuet")
 [node name="Fullbright" type="OmniLight3D" parent="PlayerCamera" unique_id=1449022165]
 transform = Transform3D(0.7071068, 0, -0.7071068, -0.5, 0.70710677, -0.5, 0.5, 0.70710677, 0.5, -2.8284273, -2.5961938, -6.596194)
 visible = false
+light_energy = 2.0
+light_volumetric_fog_energy = 0.2
+light_specular = 0.0
 omni_range = 4096.0
 omni_attenuation = 0.0
 
@@ -173,34 +174,190 @@ anchor_bottom = 1.0
 offset_top = -64.0
 offset_right = 512.0
 grow_vertical = 0
-
-[node name="Items" type="HBoxContainer" parent="UI/Hotbar" unique_id=1114341919]
-layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(4, -4)
 
 [node name="Bars" type="VBoxContainer" parent="UI/Hotbar" unique_id=555590510]
 layout_mode = 2
+theme_override_constants/separation = 2
 
 [node name="Health" type="HBoxContainer" parent="UI/Hotbar/Bars" unique_id=517829452]
-custom_minimum_size = Vector2(256, 32)
 layout_mode = 2
+theme_override_constants/separation = 0
 
-[node name="Bar" type="ProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=979273960]
-custom_minimum_size = Vector2(0, 32)
+[node name="Bar1" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=1149343398]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/fill = SubResource("StyleBoxFlat_vtaks")
-value = 85.0
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("9_dinhu")
+
+[node name="Label" type="Label" parent="UI/Hotbar/Bars/Health/Bar1" unique_id=301618099]
+z_index = 1
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -13.0
+offset_right = 67.0
+offset_bottom = 13.0
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(8, 0)
+text = "100%"
+label_settings = SubResource("LabelSettings_f7ycv")
+
+[node name="Bar2" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=438459196]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("10_kvuet")
+
+[node name="Bar3" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=1058493679]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("11_trtic")
+
+[node name="Bar4" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=906233747]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("12_ir15t")
+
+[node name="Bar5" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=1258272954]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("9_dinhu")
+
+[node name="Bar6" type="TextureProgressBar" parent="UI/Hotbar/Bars/Health" unique_id=1815666208]
+custom_minimum_size = Vector2(32, 64)
+custom_maximum_size = Vector2(32, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("10_kvuet")
 
 [node name="Stamina" type="HBoxContainer" parent="UI/Hotbar/Bars" unique_id=1972898781]
-custom_minimum_size = Vector2(256, 32)
 layout_mode = 2
+theme_override_constants/separation = 0
 
-[node name="Bar" type="ProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=1170118064]
-custom_minimum_size = Vector2(0, 32)
+[node name="Bar1" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=63898705]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/fill = SubResource("StyleBoxFlat_kvpfn")
-value = 50.0
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Label" type="Label" parent="UI/Hotbar/Bars/Stamina/Bar1" unique_id=211351798]
+z_index = 1
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -13.0
+offset_right = 40.0
+offset_bottom = 13.0
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(8, 0)
+text = "100%"
+label_settings = SubResource("LabelSettings_rysoc")
+
+[node name="Bar2" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=1188480124]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Bar3" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=2143488427]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Bar4" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=2048811206]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Bar5" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=96645688]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Bar6" type="TextureProgressBar" parent="UI/Hotbar/Bars/Stamina" unique_id=1871153685]
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.25
+value = 1.0
+nine_patch_stretch = true
+texture_progress = ExtResource("13_ir15t")
+
+[node name="Items" type="VBoxContainer" parent="UI/Hotbar" unique_id=2141857957]
+layout_mode = 2
+alignment = 2
+
+[node name="List" type="HBoxContainer" parent="UI/Hotbar/Items" unique_id=1114341919]
+layout_mode = 2
+alignment = 2
 
 [node name="FPS" type="Label" parent="UI" unique_id=21855276]
 offset_right = 40.0
@@ -208,6 +365,7 @@ offset_bottom = 23.0
 text = "120 FPS"
 
 [node name="FadeEffect" type="ColorRect" parent="UI" unique_id=96628984]
+z_index = 2
 material = SubResource("ShaderMaterial_gee14")
 anchors_preset = 15
 anchor_right = 1.0
@@ -225,4 +383,3 @@ navigation_mesh = SubResource("NavigationMesh_p57ef")
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=303718324]
 stream = ExtResource("9_0tnpc")
 volume_db = -18.0
-autoplay = true

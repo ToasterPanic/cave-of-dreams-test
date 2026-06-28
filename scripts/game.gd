@@ -1,6 +1,28 @@
 extends Node3D
 
+const health_sprites = [
+	preload("res://textures/ui/health_1.png"),
+	preload("res://textures/ui/health_2.png"),
+	preload("res://textures/ui/health_3.png"),
+	preload("res://textures/ui/health_4.png")
+]
+
+const stamina_sprites = [
+	preload("res://textures/ui/stamina_1.png"),
+	preload("res://textures/ui/stamina_2.png"),
+	preload("res://textures/ui/stamina_3.png"),
+	preload("res://textures/ui/stamina_4.png")
+]
+
+const item_background_sprites = [
+	preload("res://textures/ui/item_background_1.png"),
+	preload("res://textures/ui/item_background_2.png"),
+	preload("res://textures/ui/item_background_3.png"),
+	preload("res://textures/ui/item_background_4.png")
+]
+
 var update_timer = 0.1
+var scribble_timer = 5
 var gamemaster_timer = 1.0
 @onready var player = $Player
 @onready var camera = $PlayerCamera
@@ -46,6 +68,27 @@ func populate_room(room) -> void:
 	
 	Global.devprint("          Success!")
 
+## Picks the next room based on room weights and special rooms.
+func _procgen_pick_room(selected_map, room: int) -> Resource:
+	var room_ids_weighted = []
+	
+	var selected_room
+	
+	for child_room in selected_map.special_rooms:
+		if child_room.index == room: selected_room = child_room; break
+	
+	if selected_room == null:
+		for child_room in selected_map.rooms:
+			var weight = child_room.weight
+			
+			for i in weight: room_ids_weighted.push_front(child_room)
+			
+		selected_room = room_ids_weighted[randi_range(0, room_ids_weighted.size() - 1)]
+	
+	var scenes = selected_room.scenes
+	
+	return scenes[randi_range(0, scenes.size() - 1)]
+	
 ## Adds a room resource as the next room.
 func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int:
 	var procgen_item = room_resource.instantiate()
@@ -156,7 +199,7 @@ func _ready() -> void:
 	while current_room < procgen_rooms.size():
 		var this_room = procgen_rooms[current_room]
 		
-		var result = await _procgen_add_next(load("res://scenes/procgens/test1/item_" + str(randi_range(5,5)) + ".tscn"))
+		var result = await _procgen_add_next(_procgen_pick_room(selected_map, current_room))
 		
 		if result:
 			current_room += 1
@@ -230,29 +273,44 @@ func _physics_process(delta: float) -> void:
 	
 	if gamemaster_timer > 0: return
 	
-	gamemaster_timer = 4.0
+	gamemaster_timer = randf_range(3.0, 4.5)
 	
 	var enemies = get_tree().get_nodes_in_group("enemy")
 	
 	priority_aggressors.clear()
 	
-	if enemies.size() < 2:
+	var aggressors_target = randi_range(1, 3)
+	
+	if enemies.size() < aggressors_target:
 		priority_aggressors = enemies
 		
 	else:
-		var aggressors_target_adjusted = 2
 		var aggressible = enemies.duplicate()
 		
+		var max = aggressible.size()
 		var i = 0
-		while i < 2:
-			var entity_index = randi_range(0, aggressible.size() - 1)
-			var entity = aggressible[entity_index]
+		
+		# Can't just do for n in aggressible for reasons I don't understand.
+		while i < max:
+			var n = aggressible[i]
 			
-			priority_aggressors.push_front(entity)
-			
-			aggressible.remove_at(entity_index)
-			
-			i += 1
+			if n.health <= 0:
+				aggressible.remove_at(aggressible.find(n))
+				max -= 1
+			else:
+				i += 1
+		
+		if aggressible.size() >= aggressors_target:
+			i = 0
+			while i < aggressors_target:
+				var entity_index = randi_range(0, aggressible.size() - 1)
+				var entity = aggressible[entity_index]
+				
+				priority_aggressors.push_front(entity)
+				
+				aggressible.remove_at(entity_index)
+				
+				i += 1
 	
 	for n in get_tree().get_nodes_in_group("enemy"):
 		if !("aggression" in n): return
@@ -300,15 +358,43 @@ func _process(delta: float) -> void:
 		$UI/FadeEffect.material.set_shader_parameter("alpha", alpha)
 		$UI/FadeEffect.material.set_shader_parameter("height", height)
 		
-	$UI/Hotbar/Bars/Health/Bar.value = player.health
-	$UI/Hotbar/Bars/Stamina/Bar.value = player.stamina
+	var health_child_count = $UI/Hotbar/Bars/Health.get_children().size()
+	var health_per_bar = 100.0 / float(health_child_count)
+		
+	var i = 1
+	for n in $UI/Hotbar/Bars/Health.get_children():
+		n.value = (player.health - ((i - 1) * health_per_bar)) / health_per_bar
+		if n.has_node("Label"): n.get_node("Label").text = str(floori(player.health)) + "%"
+		if scribble_timer == 0: n.texture_progress = health_sprites[randi_range(0, health_sprites.size() - 1)]
+		
+		i += 1
+		
+	#$UI/Hotbar/Bars/Stamina/Bar.value = player.stamina
+	
+	var stamina_child_count = $UI/Hotbar/Bars/Stamina.get_children().size()
+	var stamina_per_bar = 100.0 / float(health_child_count)
+	
+	i = 1	
+	for n in $UI/Hotbar/Bars/Stamina.get_children():
+		n.value = (player.stamina - ((i - 1) * health_per_bar)) / health_per_bar
+		if n.has_node("Label"): n.get_node("Label").text = str(floori(player.stamina)) + "%"
+		if scribble_timer == 0: n.texture_progress = stamina_sprites[randi_range(0, stamina_sprites.size() - 1)]
+		
+		i += 1
+	
+	if scribble_timer == 0: scribble_timer = 5
 	
 	if update_timer <= 0:
 		update_timer = 0.1
+		scribble_timer -= 1
+		
+		if scribble_timer == 0:
+			for n in $UI/Hotbar/Items/List.get_children():
+				n.get_node("Background").texture = item_background_sprites[randi_range(0, item_background_sprites.size() - 1)]
 		
 		$UI/FPS.text = str(Engine.get_frames_per_second()) + " FPS"
 		
-		var item_buttons = $UI/Hotbar/Items.get_children()
+		var item_buttons = $UI/Hotbar/Items/List.get_children()
 		
 		var current_camera_zone = $PlayerCamera.current_zone
 		
@@ -329,7 +415,7 @@ func _process(delta: float) -> void:
 		elif current_room_entry:
 			var current_room_index = procgen_map.find(current_room_entry)
 			
-			var i = 0
+			i = 0
 			
 			for n in procgen_map:
 				if abs(current_room_index - i) > 1:
@@ -345,7 +431,7 @@ func _process(delta: float) -> void:
 				else:
 					n.item.visible = true
 				
-		var i = 0
+		i = 0
 		
 		for n in player.slots:
 			if item_buttons.size() <= i:
@@ -353,7 +439,7 @@ func _process(delta: float) -> void:
 				button.weapon = player.slots[i]
 				button.player = player
 				
-				$UI/Hotbar/Items.add_child(button)
+				$UI/Hotbar/Items/List.add_child(button)
 				
 				button.started = true
 			elif item_buttons[i].weapon != player.slots[i]:

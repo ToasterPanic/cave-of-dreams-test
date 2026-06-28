@@ -3,7 +3,7 @@ extends Node
 const ticks_per_ai_process = 2
 const max_entity_process_distance = 512 ^ 2
 
-var visual_optimization = false
+var visual_optimization = true
 var freecam = false
 var fullbright = false
 var extra_fruity_mode = false
@@ -18,6 +18,12 @@ func set_fullbright(value: bool): fullbright = value
 func set_debug_show_markers(value: bool): debug_show_markers = value
 func set_developer(value: bool): developer = value
 func set_game_master_flow_speed(value: float): game_master_flow_speed = value
+
+func t_fc(): 
+	freecam = !freecam
+	visual_optimization = !freecam
+	
+func t_fb(): fullbright = !fullbright
 
 ## Prints a message to the console.
 func print(value: String):
@@ -63,6 +69,9 @@ const enemies = {
 }
 
 func _ready() -> void:
+	LimboConsole.register_command(t_fc, "t_fc", "Toggle freecam + visual optimizations in one short cmd")
+	LimboConsole.register_command(t_fb, "t_fb", "Toggle fullbright")
+	
 	LimboConsole.register_command(set_developer, "developer", "Enable or disable developer mode")
 	
 	LimboConsole.register_command(set_visual_optimization, "visual_optimization", "Set whether to enable various code-based visual optimizations")

@@ -30,6 +30,7 @@ input_icon="*uid://bljuok1y1nutj"
 Weapons="*uid://cvx2txe4u7u7g"
 Effects="*uid://rl7o6df7rljy"
 Procgen="*uid://bvob8k7uj2grf"
+Screenshots="*uid://bljdk7ctqona7"
 
 [debug_draw_3d]
 
@@ -48,7 +49,7 @@ movie_writer/fps=30
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/func_godot/plugin.cfg", "res://addons/godot_super-wakatime/plugin.cfg", "res://addons/limbo_console/plugin.cfg", "res://addons/super_awesome_input_icons/plugin.cfg")
+enabled=PackedStringArray("res://addons/func_godot/plugin.cfg", "res://addons/godot_super-wakatime/plugin.cfg", "res://addons/limbo_console/plugin.cfg", "res://addons/screenshots/plugin.cfg", "res://addons/super_awesome_input_icons/plugin.cfg")
 
 [global_group]
 
@@ -56,6 +57,10 @@ navigation_mesh_source_group=""
 shadow_toggled=""
 entity=""
 enemy=""
+
+[gui]
+
+theme/custom_font="uid://dkc6bfd6b4ibs"
 
 [importer_defaults]
 

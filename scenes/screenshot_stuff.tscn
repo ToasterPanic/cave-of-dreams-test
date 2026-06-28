@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://bxrknmoe52bxt"]
+
+[ext_resource type="PackedScene" uid="uid://b6otq05jy7m6d" path="res://scenes/prefabs/brightshroom.tscn" id="1_ox6oe"]
+[ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="2_v4djj"]
+[ext_resource type="Texture2D" uid="uid://baqt0cqvvfaef" path="res://textures/map/moss_1.png" id="3_owlfm"]
+
+[sub_resource type="Environment" id="Environment_mn1fa"]
+background_mode = 1
+background_energy_multiplier = 0.33
+tonemap_mode = 2
+volumetric_fog_enabled = true
+adjustment_enabled = true
+adjustment_brightness = 1.25
+adjustment_contrast = 1.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87r4o"]
+albedo_texture = ExtResource("3_owlfm")
+metallic_specular = 0.0
+uv1_triplanar = true
+texture_filter = 2
+
+[node name="Node3D" type="Node3D" unique_id=1585875560]
+
+[node name="blockbench_export" parent="." unique_id=1509742770 instance=ExtResource("1_ox6oe")]
+transform = Transform3D(0.6082993, 0.02143191, -0.79341835, -0.03521066, 0.99937993, 0, 0.79292643, 0.027936785, 0.60867673, 0, 0, 0)
+
+[node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("2_v4djj")]
+environment = SubResource("Environment_mn1fa")
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="." unique_id=1878622760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+radius = 20.0
+height = 1.0
+material = SubResource("StandardMaterial3D_87r4o")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1747914646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 7.25)

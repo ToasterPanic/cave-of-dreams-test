@@ -6,32 +6,30 @@ var maps = {
 		"rooms": [
 			{
 				"name": "straights",
-				"amount_min": 1,
-				"amount_max": 2,
+				"weight": 2,
 				"scenes": [
 					preload("res://scenes/procgens/test1/item_3.tscn"),
+					preload("res://scenes/procgens/test1/item_5.tscn"),
 				]
 			},
 			{
 				"name": "gays",
-				"amount_min": 1,
-				"amount_max": 2,
+				"weight": 1,
 				"scenes": [
 					preload("res://scenes/procgens/test1/item_2.tscn"),
-					#preload("res://scenes/procgens/test1/item_4.tscn"),
+					preload("res://scenes/procgens/test1/item_4.tscn"),
 				]
 			},
 		],
 		"special_rooms": [
 			{
 				"name": "testroom",
-				"index": 2, # would be the 2nd room since indexes begin at 0
+				"index": 0,
 				"scenes": [
 					preload("res://scenes/procgens/test1/item_4.tscn")
 				]
 			}
-		],
-		"start_room": preload("res://scenes/procgens/test1/test.tscn")
+		]
 	}
 }
 

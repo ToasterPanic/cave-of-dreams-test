@@ -348,7 +348,7 @@ func _process(delta: float) -> void:
 	# Face rotation stuff
 	#
 	
-	$DreamerBody.look_at(game.get_node("PlayerCamera").global_position)
+	$DreamerBody.look_at(camera.global_position)
 	$DreamerBody.rotation.x = 0
 	face_rotation = $DreamerBody.rotation.y
 	if not face_rotation: face_rotation = 0
@@ -572,7 +572,7 @@ func _process(delta: float) -> void:
 					
 					camera.camera_shake = 0.1
 				
-			if Input.is_action_just_pressed("jump") and !stamina_cooldown:
+			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
 				velocity.y = JUMP_VELOCITY
 				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			elif Input.is_action_just_pressed("dodge") and !stamina_cooldown:
