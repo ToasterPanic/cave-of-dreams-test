@@ -137,7 +137,7 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 ## Initiates an attack. This is a very long and complex thing, 
 ## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
-	var stamina_usage = 6
+	var stamina_usage = 3
 	if get_my_weapon_info("ranged_weapon"): stamina_usage = 0
 	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina") 
 	
@@ -559,8 +559,20 @@ func _process(delta: float) -> void:
 				
 				
 			if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
-				if is_on_floor() or get_my_weapon_info("ranged_weapon"): _attack()
-				elif !get_my_weapon_info("ranged_weapon"):
+				_attack()
+				
+			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
+				velocity.y = JUMP_VELOCITY
+				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+			elif Input.is_action_just_pressed("dodge") and !stamina_cooldown:
+				if is_on_floor():
+					dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
+					
+					$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+					state = STATE_DODGING
+					state_timer = 0.5
+					stamina -= 25
+				else:
 					var stamina_usage = 50
 					
 					if stamina_usage: stamina -= stamina_usage
@@ -571,17 +583,6 @@ func _process(delta: float) -> void:
 					combo_finish = false
 					
 					camera.camera_shake = 0.1
-				
-			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
-				velocity.y = JUMP_VELOCITY
-				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			elif Input.is_action_just_pressed("dodge") and !stamina_cooldown:
-				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
-				
-				$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-				state = STATE_DODGING
-				state_timer = 0.5
-				stamina -= 25
 			
 			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 		else:

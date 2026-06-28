@@ -17,7 +17,7 @@ var maps = {
 				"weight": 1,
 				"scenes": [
 					preload("res://scenes/procgens/test1/item_2.tscn"),
-					preload("res://scenes/procgens/test1/item_4.tscn"),
+					# preload("res://scenes/procgens/test1/item_4.tscn"),
 				]
 			},
 		],

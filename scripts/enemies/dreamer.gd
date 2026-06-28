@@ -233,7 +233,7 @@ func _physics_process(delta: float) -> void:
 			
 			navigation_agent.set_target_position(player.global_position)
 					
-			if player.global_position.distance_to(global_position) > 3 * ((1 - fear) * (1 - aggression)):
+			if player.global_position.distance_to(global_position) > 5 * max((1 - fear) * (1 - aggression), 0.22):
 				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
 				direction = global_position.direction_to(next_path_position)
 				
@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
 			
 			navigation_agent.set_target_position(player.global_position)
 					
-			if player.global_position.distance_to(global_position) > 3.5 * ((1 - fear) * (1 - aggression)):
+			if player.global_position.distance_to(global_position) > 5.5 * max((1 - fear) * (1 - aggression), 0.22):
 				state = STATE_MONITOR_ENEMY
 			elif $HitCollision/BackupCheck.is_colliding():	
 				var next_path_position: Vector3 = navigation_agent.get_next_path_position()

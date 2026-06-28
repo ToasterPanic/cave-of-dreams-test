@@ -290,11 +290,28 @@ func _physics_process(delta: float) -> void:
 		var max = aggressible.size()
 		var i = 0
 		
+		var distance_total = 0
+		
 		# Can't just do for n in aggressible for reasons I don't understand.
 		while i < max:
 			var n = aggressible[i]
 			
-			if n.health <= 0:
+			if (n.health <= 0) or (!n.awake):
+				aggressible.remove_at(aggressible.find(n))
+				max -= 1
+			else:
+				distance_total += n.global_position.distance_to(player.global_position)
+				
+				i += 1
+				
+		var max_distance = (distance_total / float(max)) + 4
+		
+		i = 0
+		# This loop removes any enemies that are particularly far away
+		while i < max:
+			var n = aggressible[i]
+			
+			if n.global_position.distance_squared_to(player.global_position) < max_distance:
 				aggressible.remove_at(aggressible.find(n))
 				max -= 1
 			else:
