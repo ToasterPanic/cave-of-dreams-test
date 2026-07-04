@@ -1,5 +1,23 @@
 extends Node
 
+# TODO: MAKE THE FUCKING SPRITE FOR ADRENALINE. ALSO MAKE IT WORK RIGHT
+# TODO ITEMS: 
+# Instant health item
+# Health over time item
+# Adrenaline (remove swing cooldowns)
+# Temporary damage increase
+# Stamina restorer
+
+func _adrenaline_use(player: CharacterBody3D, slot: Dictionary):
+	player.health = 200
+	
+	return true
+
+func _health_stim_use(player: CharacterBody3D, slot: Dictionary):
+	player.heal(45, false)
+	
+	return true
+
 var list = {
 	"basic_sword": {
 		"combo_weapon": true,
@@ -97,6 +115,22 @@ var list = {
 		
 		"attack_swooshy": "pierce",
 		"attack_swooshy_scale": Vector3(1.5, 1, 1),
+	},
+	
+	"adrenaline": {
+		"utility": true,
+		"use_sound": Sounds.list.woosh.handcannon,
+		"one_hand": true,
+		
+		"on_use": _adrenaline_use
+	},
+	
+	"health_stim": {
+		"utility": true,
+		"use_sound": Sounds.list.woosh.handcannon,
+		"one_hand": true,
+		
+		"on_use": _health_stim_use
 	}
 }
 
@@ -107,6 +141,10 @@ func _load() -> void:
 	Global.devprint("[WEAPONS] Loading inhands...")
 	
 	for key in list:
+		if !ResourceLoader.exists("res://scenes/inhands/" + key + ".tscn"):
+			Global.printerr("[WEAPONS] Failed to load inhand " + key + " as it does not exist!")
+			continue
+			
 		inhands[key] = load("res://scenes/inhands/" + key + ".tscn")
 		Global.devprint("[WEAPONS] Loaded inhand " + key + "!")
 		

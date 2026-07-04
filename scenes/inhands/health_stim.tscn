@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bu0f8e5chvfpe"]
+
+[ext_resource type="Texture2D" uid="uid://ctybydt0kdylh" path="res://textures/weapons/inhands/health_stim.png" id="1_ghch3"]
+
+[node name="Injector" type="Sprite3D" unique_id=1724644759]
+pixel_size = 0.03
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("1_ghch3")

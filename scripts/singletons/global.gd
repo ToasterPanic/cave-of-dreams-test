@@ -1,6 +1,6 @@
 extends Node
 
-const ticks_per_ai_process = 2
+const ticks_per_ai_process = 0
 const max_entity_process_distance = 512 ^ 2
 
 var visual_optimization = true

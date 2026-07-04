@@ -12,7 +12,6 @@ var combatable = true
 @export var awake = true
 
 var iframes := 0.0
-var knockback_time := 0.0
 var health := 100.0
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
 var time_since_last_ai_process := 0.0
@@ -40,6 +39,8 @@ var state_timer := 1.0
 
 var direction := Vector3.ZERO 
 
+var preserved_velocity = null
+
 @onready var game = get_parent().get_parent()
 @onready var player = game.get_node("Player")
 
@@ -55,7 +56,7 @@ func _on_navigator_velocity_computed(safe_velocity: Vector3) -> void:
 func hit_me():
 	iframes = 0.5
 	health -= 10
-	
+	preserved_velocity
 func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon, value)
 	
@@ -80,14 +81,16 @@ func set_weapon(weapon: String):
 	
 	$HitCollision/Shape.position.z = range * -0.5
 	
-func on_knockback(velocity: Vector3 = Vector3.ZERO) -> void:
+func on_knockback(new_velocity: Vector3 = Vector3.ZERO) -> void:
 	state = STATE_HIT 
 	state_timer = 0.5
 	
-	velocity = velocity
+	preserved_velocity = velocity
 	
 	aggression = 1
 	tension += 0.1
+	
+	navigation_agent.avoidance_enabled = false
 
 func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
@@ -103,9 +106,6 @@ func _process(delta: float) -> void:
 		$DreamerBody/Body.modulate.a = 0.5
 	else:
 		$DreamerBody/Body.modulate.a = 1
-		
-	if knockback_time > 0:
-		knockback_time -= delta
 		
 	if get_my_weapon_info("ranged_weapon"):
 		var target = get_node("RangedTarget") if has_node("RangedTarget") else null
@@ -149,6 +149,10 @@ func _physics_process(delta: float) -> void:
 	
 	if not is_on_floor():
 		intended_velocity += get_gravity() * delta
+		
+	if preserved_velocity:
+		velocity = preserved_velocity
+		preserved_velocity = null
 	
 	ticks_until_ai_process -= 1
 	
@@ -365,7 +369,7 @@ func _physics_process(delta: float) -> void:
 		if dot_direction < 0:
 			face_left = true
 	
-	if direction and (knockback_time <= 0):
+	if direction:
 		intended_velocity.x = direction.x * SPEED
 		intended_velocity.z = direction.z * SPEED
 		

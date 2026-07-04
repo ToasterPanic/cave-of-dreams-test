@@ -10,7 +10,6 @@ var face_left = false
 var hostile = true
 
 var iframes = 0
-var knockback_time = 0
 var health = 100
 var stamina = 100
 var stamina_cooldown = false
@@ -25,6 +24,10 @@ var slots = [
 	},
 	{
 		"id": "basic_handcannon",
+		"cooldown": 0,
+	},
+	{
+		"id": "health_stim",
 		"cooldown": 0,
 	},
 ]
@@ -50,6 +53,7 @@ enum {
 	STATE_DODGING,
 	STATE_ATTACK,
 	STATE_SLAM_ATTACK,
+	STATE_DIVE_ATTACK,
 	STATE_HIT,
 	STATE_DEATH,
 	STATE_MOVE_TO_POINT
@@ -63,9 +67,6 @@ var transition_movement := Vector3.ZERO
 var transition_time_to_switch_camera := 0.0
 var transition_data: Dictionary
 
-var last_basis
-var direction_comfort_timer = 0
-
 var mouse_pos = Vector2.ZERO
 
 @onready var game = get_parent()
@@ -74,6 +75,9 @@ var mouse_pos = Vector2.ZERO
 func hit_me():
 	iframes = 0.666
 	health -= 10
+	
+func charge_me() -> void:
+	slots[current_slot].cooldown = 0.0
 	
 func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon.id, value)
@@ -92,6 +96,15 @@ func on_hit(hitter: Node3D = null) -> void:
 		velocity += hitter.global_position.direction_to(global_position) * 6
 		velocity.y = 2
 		
+func heal(amount: float, allow_overheal: bool = false) -> void:
+	if !allow_overheal:
+		if (health >= 100.0): return
+		if (health + amount) >= 100.0: 
+			health = 100.0
+			return
+			
+	health += amount
+	
 func give_weapon(weapon_name: String = "basic_sword") -> void:
 	pass
 	
@@ -178,7 +191,7 @@ func _attack() -> void:
 	var knockback = 0
 	var damage = 0
 	
-	var self_knockback = 4
+	var self_knockback = 3.5
 	if get_my_weapon_info("self_knockback"): self_knockback = get_my_weapon_info("self_knockback")
 	
 	velocity = global_position.direction_to($HitCollision/Shape.global_position) * self_knockback
@@ -186,21 +199,31 @@ func _attack() -> void:
 	
 	if get_my_weapon_info("combo_weapon"):
 		var earned_combo_hit = false
+		var hit_enemy
 		
 		for body in hits:
 			if body == self: continue
 			
 			if ("health" in body) and (body.health > 0):
 				earned_combo_hit = true
+				hit_enemy = body
+				break
 				
 		if earned_combo_hit: 
 			combo_hits += 1
-			
 			
 			var hit_sound = get_my_weapon_info("hit_sound")
 			if hit_sound == null: hit_sound = Sounds.list.hit.heavy
 			
 			Sounds.play($HitEnemy, hit_sound)
+			
+			var pow = Effects.list.hit.pow.instantiate()
+			
+			game.add_child(pow)
+			
+			pow.global_position = hit_enemy.global_position
+			
+			pow.play()
 		else: combo_hits = 0
 				
 		if combo_hits < get_my_weapon_info("hits_to_finish"):
@@ -245,12 +268,16 @@ func _attack() -> void:
 				var knockback_body_pos = $HitCollision/Shape.global_position
 				knockback_body_pos.y = 0
 				
-				body.position.y += 0.2
-				body.velocity.y = 0.4
-				body.velocity += knockback_pos.direction_to(knockback_body_pos) * knockback
+				if knockback < self_knockback: knockback = self_knockback * 0.6
+				else: 
+					body.position.y += 0.2
+					body.velocity.y = 0.4
 				
-				if body.velocity.length() > knockback:
-					body.velocity = body.velocity.normalized() * knockback
+				
+				body.velocity = knockback_pos.direction_to(knockback_body_pos) * knockback
+				
+				#if body.velocity.length() > knockback:
+				#	body.velocity = body.velocity.normalized() * knockback
 					
 				if "mid_knockback" in body:
 					body.mid_knockback = true
@@ -274,8 +301,10 @@ var viewport_half: Vector2
 
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
+	LimboConsole.register_command(charge_me)
 	LimboConsole.register_command(set_weapon)
 	LimboConsole.register_command(dps)
+	LimboConsole.register_command(heal)
 	set_weapon_from_slot(0)
 	
 	viewport_half = (get_viewport().get_visible_rect().size / 2.0)
@@ -402,6 +431,14 @@ func _process(delta: float) -> void:
 		
 		if state_timer < 0.0:
 			state = STATE_NORMAL
+	elif state == STATE_DIVE_ATTACK:
+		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
+		
+		if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
+			_attack()
+		
+		if state_timer < 0.0:
+			state = STATE_NORMAL
 	elif state == STATE_SLAM_ATTACK:
 		# Don't lower the timer if we haven't hit the ground yet!
 		if is_on_floor():
@@ -501,8 +538,23 @@ func _process(delta: float) -> void:
 			var closest_distance = 9999999
 			
 			var use_standard_aiming = true
+					
+			if use_standard_aiming:
+				var from = camera.project_ray_origin(mouse_pos)
+				var to = camera.project_ray_normal(mouse_pos) * 256
+				
+				$CursorFinder.global_position = from
+				$CursorFinder.target_position = to
+				$CursorFinder.force_raycast_update()
+				
+				var hit_position = $CursorFinder.get_collision_point()
+				
+				if hit_position: 
+					$HitCollision.look_at(hit_position)
 			
-			if get_my_weapon_info("ranged_weapon"):
+			if get_my_weapon_info("ranged_weapon") or !$CursorFinder.is_colliding() or (!is_on_floor() and Input.is_action_pressed("alternate")):
+				if !get_my_weapon_info("ranged_weapon") and !is_on_floor() and Input.is_action_pressed("alternate"): $DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 1.0)
+				
 				for n in game.get_node("Entities").get_children():
 					if !("health" in n): continue
 					if n.health <= 0: continue
@@ -529,19 +581,9 @@ func _process(delta: float) -> void:
 					use_standard_aiming = false
 				else:
 					$AimTarget.visible = false
-					
-			if use_standard_aiming:
-				var from = camera.project_ray_origin(mouse_pos)
-				var to = camera.project_ray_normal(mouse_pos) * 256
-				
-				$CursorFinder.global_position = from
-				$CursorFinder.target_position = to
-				$CursorFinder.force_raycast_update()
-				
-				var hit_position = $CursorFinder.get_collision_point()
-				
-				if hit_position: 
-					$HitCollision.look_at(hit_position)
+			else:
+				$DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 0.0)
+				$AimTarget.visible = false
 		
 			#if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
 			#	$HitCollision/Shape.shape.size.x = 1.5
@@ -559,7 +601,48 @@ func _process(delta: float) -> void:
 				
 				
 			if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
-				_attack()
+				if get_my_weapon_info("utility"):
+					var remove = get_my_weapon_info("on_use").call(self, slots[current_slot])
+					
+					if remove:
+						slots.remove_at(current_slot)
+						
+						# Don't let the player try and hold an item that doesn't exist
+						if current_slot >= slots.size(): current_slot -= 1
+						
+						set_weapon_from_slot(current_slot)
+				elif !is_on_floor() and Input.is_action_pressed("alternate") and (closest_enemy != null):
+					state = STATE_DIVE_ATTACK
+					
+					var effect = preload("res://scenes/effects/dash.tscn").instantiate()
+					
+					game.add_child(effect)
+					
+					effect.play(global_position, closest_enemy.global_position)
+					
+					$DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 0.0)
+					
+					var knockback = 2.5
+					
+					# This is done so that y-position does not affect knockback direction
+					var pos_1 = global_position
+					pos_1.y = 0
+					var pos_2 = closest_enemy.global_position
+					pos_2.y = 0
+					
+					closest_enemy.velocity = pos_1.direction_to(pos_2) * knockback
+					
+					closest_enemy.health -= get_my_weapon_info("damage")
+					closest_enemy.on_knockback() 
+					
+					for n in game.get_node("Entities").get_children():
+						if "aggression" in n: n.aggression -= 0.5
+					
+					state_timer = 0.5
+					
+					global_position = closest_enemy.global_position
+					
+				else: _attack()
 				
 			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
 				velocity.y = JUMP_VELOCITY
@@ -584,7 +667,12 @@ func _process(delta: float) -> void:
 					
 					camera.camera_shake = 0.1
 			
-			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
+			if get_my_weapon_info("one_hand"): 
+				$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 1.0)
+				$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
+			else: 
+				$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 0.0)
+				$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 		else:
 			if input_dir.x > 0:
 				face_left = false
@@ -592,11 +680,11 @@ func _process(delta: float) -> void:
 				face_left = true
 				
 			$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 0.0)
+			$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 0.0)
 	else:
 		$AimTarget.visible = false
 		
 	var profile_6 = Time.get_ticks_usec()
-		
 		
 	# Rotate walking animation
 	if is_on_floor() and ($DreamerBody/Animator.get("parameters/walk/blend_amount") > 0):

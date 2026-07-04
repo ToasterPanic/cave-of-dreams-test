@@ -359,6 +359,19 @@ alignment = 2
 layout_mode = 2
 alignment = 2
 
+[node name="Statuses" type="VBoxContainer" parent="UI" unique_id=904738084]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -512.0
+grow_horizontal = 0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(4, -4)
+
 [node name="FPS" type="Label" parent="UI" unique_id=21855276]
 offset_right = 40.0
 offset_bottom = 23.0
