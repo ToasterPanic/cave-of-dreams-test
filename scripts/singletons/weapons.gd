@@ -1,12 +1,14 @@
 extends Node
 
-# TODO: MAKE THE FUCKING SPRITE FOR ADRENALINE. ALSO MAKE IT WORK RIGHT
+#
+# TODO: MAKE ADRENALINE WORK RIGHT
 # TODO ITEMS: 
 # Instant health item
 # Health over time item
 # Adrenaline (remove swing cooldowns)
 # Temporary damage increase
 # Stamina restorer
+#
 
 func _adrenaline_use(player: CharacterBody3D, slot: Dictionary):
 	player.health = 200
