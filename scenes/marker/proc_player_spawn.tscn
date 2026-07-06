@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dgn0q2dkbr744"]
+
+[ext_resource type="Script" uid="uid://btuscff4168hb" path="res://scripts/marker/hide_node.gd" id="1_i1i7u"]
+[ext_resource type="Texture2D" uid="uid://45rclwkkqf4j" path="res://textures/marker/proc_player_spawn.png" id="2_i1i7u"]
+
+[node name="PlayerSpawn" type="Node3D" unique_id=2054091961]
+script = ExtResource("1_i1i7u")
+
+[node name="Icon" type="Sprite3D" parent="." unique_id=935416416]
+billboard = 1
+texture_filter = 2
+texture = ExtResource("2_i1i7u")

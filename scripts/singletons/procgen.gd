@@ -26,7 +26,7 @@ var maps = {
 				"name": "testroom",
 				"index": 0,
 				"scenes": [
-					preload("res://scenes/procgens/test1/item_3.tscn")
+					preload("res://scenes/procgens/test1/start_room_1.tscn")
 				]
 			}
 		]

@@ -261,6 +261,7 @@ nine_patch_stretch = true
 texture_progress = ExtResource("10_kvuet")
 
 [node name="Stamina" type="HBoxContainer" parent="UI/Hotbar/Bars" unique_id=1972898781]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 0
 

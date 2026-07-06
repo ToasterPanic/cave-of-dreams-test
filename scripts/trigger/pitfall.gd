@@ -11,7 +11,7 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.name == "Player":
-		body.health -= 50
+		body.health -= damage
 		body.iframes = 2.0
 		
 		# Don't bother teleporting the player if they're dead

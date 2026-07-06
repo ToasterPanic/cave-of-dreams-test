@@ -34,6 +34,8 @@ var possible_procgens_base = []
 var possible_procgens_current_run = []
 var rooms = 0
 
+var clear_on_combat_ended = []
+
 const max_room_attempts = 3
 const max_failures_before_panic = 20
 
@@ -90,7 +92,7 @@ func _procgen_pick_room(selected_map, room: int) -> Resource:
 	return scenes[randi_range(0, scenes.size() - 1)]
 	
 ## Adds a room resource as the next room.
-func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int:
+func _procgen_add_next(room_resource: Resource, go_further: bool = false):
 	var procgen_item = room_resource.instantiate()
 	var entry = {
 		"item": procgen_item,
@@ -129,7 +131,7 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false) -> int
 	gen_attempts = 0
 	possible_procgens_current_run = []
 	
-	return true
+	return procgen_item
 	
 func _spawn_at_cursor(spawn) -> void:
 	var from = camera.project_ray_origin(player.mouse_pos)
@@ -177,6 +179,8 @@ func _ready() -> void:
 	var set_go_further = false
 	var selected_map = Procgen.maps.test1
 	
+	var player_spawn
+	
 	Global.print("[PROCGEN] Generating rooms... [1/3]")
 	
 	procgen_map = []
@@ -203,6 +207,9 @@ func _ready() -> void:
 		
 		if result:
 			current_room += 1
+			
+			# Save first player spawn we find if any
+			if result.has_node("PlayerSpawn") and (player_spawn == null): player_spawn = result.get_node("PlayerSpawn")
 		else:
 			this_room.attempts += 1
 			
@@ -238,7 +245,30 @@ func _ready() -> void:
 		
 		room.has_aggro_zone = procgen_item.has_node("AggroZone")
 		if room.has_aggro_zone:
-			procgen_item.get_node("AggroZone").body_entered.connect(func (body): if body == player: for n in room.enemies: n.awake = true )
+			var aggro_zone = procgen_item.get_node("AggroZone")
+			aggro_zone.body_entered.connect(func (body): 
+				if body == player: 
+					aggro_zone.monitoring = false
+					
+					for n in room.enemies: n.awake = true 
+					
+					for n in procgen_item.get_node("Tunnels").get_children():
+						clear_on_combat_ended.push_front(n)
+						
+						n.get_node("Barrier").visible = true
+						n.get_node("Barrier").use_collision = true
+					
+					if "last_room" in room:
+						var last_room = room.last_room
+						
+						if !last_room.item.has_node("Tunnels"): return
+						
+						for n in last_room.item.get_node("Tunnels").get_children():
+							clear_on_combat_ended.push_front(n)
+							
+							n.get_node("Barrier").visible = true
+							n.get_node("Barrier").use_collision = true
+			)
 				
 		if procgen_item.has_node("CameraZones"):
 			room.camera_zones = []
@@ -264,84 +294,14 @@ func _ready() -> void:
 	
 	Global.print("[PROCGEN] Generation complete!")
 	
+	if player_spawn: player.global_position = player_spawn.global_position
 
-var priority_aggressors = []
 var current_room_entry = null
-
-func _physics_process(delta: float) -> void:
-	gamemaster_timer -= delta
-	
-	if gamemaster_timer > 0: return
-	
-	gamemaster_timer = randf_range(3.0, 4.5)
-	
-	var enemies = get_tree().get_nodes_in_group("enemy")
-	
-	priority_aggressors.clear()
-	
-	var aggressors_target = randi_range(1, 3)
-	
-	if enemies.size() < aggressors_target:
-		priority_aggressors = enemies
-		
-	else:
-		var aggressible = enemies.duplicate()
-		
-		var max = aggressible.size()
-		var i = 0
-		
-		var distance_total = 0
-		
-		# Can't just do for n in aggressible for reasons I don't understand.
-		while i < max:
-			var n = aggressible[i]
-			
-			if (n.health <= 0) or (!n.awake):
-				aggressible.remove_at(aggressible.find(n))
-				max -= 1
-			else:
-				distance_total += n.global_position.distance_to(player.global_position)
-				
-				i += 1
-				
-		var max_distance = (distance_total / float(max)) + 4
-		
-		i = 0
-		# This loop removes any enemies that are particularly far away
-		while i < max:
-			var n = aggressible[i]
-			
-			if n.global_position.distance_squared_to(player.global_position) < max_distance:
-				aggressible.remove_at(aggressible.find(n))
-				max -= 1
-			else:
-				i += 1
-		
-		if aggressible.size() >= aggressors_target:
-			i = 0
-			while i < aggressors_target:
-				var entity_index = randi_range(0, aggressible.size() - 1)
-				var entity = aggressible[entity_index]
-				
-				priority_aggressors.push_front(entity)
-				
-				aggressible.remove_at(entity_index)
-				
-				i += 1
-	
-	for n in get_tree().get_nodes_in_group("enemy"):
-		if !("aggression" in n): return
-		
-		n.reduce_aggression = !priority_aggressors.has(n)
-		
-		if priority_aggressors.has(n):
-			n.aggression = 1
-		else:
-			n.aggression -= 0.2
 			
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	update_timer -= delta
+	
 	
 	if player.state == player.STATE_TUNNEL_TRANSITION:
 		$UI/FadeEffect.size = get_viewport().get_visible_rect().size
@@ -388,7 +348,7 @@ func _process(delta: float) -> void:
 		
 	#$UI/Hotbar/Bars/Stamina/Bar.value = player.stamina
 	
-	var stamina_child_count = $UI/Hotbar/Bars/Stamina.get_children().size()
+	"""var stamina_child_count = $UI/Hotbar/Bars/Stamina.get_children().size()
 	var stamina_per_bar = 100.0 / float(health_child_count)
 	
 	i = 1	
@@ -397,13 +357,27 @@ func _process(delta: float) -> void:
 		if n.has_node("Label"): n.get_node("Label").text = str(floori(player.stamina)) + "%"
 		if scribble_timer == 0: n.texture_progress = stamina_sprites[randi_range(0, stamina_sprites.size() - 1)]
 		
-		i += 1
+		i += 1"""
 	
 	if scribble_timer == 0: scribble_timer = 5
 	
 	if update_timer <= 0:
 		update_timer = 0.1
 		scribble_timer -= 1
+		
+		# This is all the stuff that removes barriers when combat ends in a room
+		if clear_on_combat_ended.size() > 0:
+			var clear = true
+
+			for n in $Entities.get_children():
+				if !n.is_in_group("enemy"): continue
+					
+				if n.awake and (n.health > 0): clear = false; break
+			
+			if clear:
+				for n in clear_on_combat_ended:
+					n.get_node("Barrier").visible = false
+					n.get_node("Barrier").use_collision = false
 		
 		if scribble_timer == 0:
 			for n in $UI/Hotbar/Items/List.get_children():

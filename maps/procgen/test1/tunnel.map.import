@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://mbstwr7toafu"
+path="res://.godot/imported/tunnel.map-0b8b4665466ed48e8263be4fc1bc7666.tres"
+
+[deps]
+
+source_file="res://maps/procgen/test1/tunnel.map"
+dest_files=["res://.godot/imported/tunnel.map-0b8b4665466ed48e8263be4fc1bc7666.tres"]
+
+[params]
+

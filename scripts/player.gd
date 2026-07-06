@@ -151,7 +151,7 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 ## Initiates an attack. This is a very long and complex thing, 
 ## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
-	var stamina_usage = 3
+	var stamina_usage = 0
 	if get_my_weapon_info("ranged_weapon"): stamina_usage = 0
 	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina") 
 	
@@ -504,26 +504,26 @@ func _process(delta: float) -> void:
 		
 	var profile_5 = Time.get_ticks_usec()
 	
+	# Set weapons
+	var i = 0
+	while i < slots.size():
+		if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
+		
+		if (state == STATE_NORMAL) and Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
+			set_weapon_from_slot(i)
+			
+		i += 1
+	
 	# Normal stuff
 	if state == STATE_NORMAL:
 		if stamina <= 0:
 			stamina_cooldown = true
 			stamina = 0
 			
-		stamina += delta * 24
+		stamina += delta * 240000000
 		if stamina > 100: stamina = 100
 		
 		if stamina_cooldown and (stamina > 35): stamina_cooldown = false
-		
-		# Set weapons
-		var i = 0
-		while i < slots.size():
-			if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
-			
-			if Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
-				set_weapon_from_slot(i)
-				
-			i += 1
 			
 		if direction:
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
@@ -683,7 +683,7 @@ func _process(delta: float) -> void:
 		$AimTarget.visible = false
 		
 	if (state == STATE_NORMAL) or (state == STATE_ATTACK) or (state == STATE_DIVE_ATTACK):
-		if Input.is_action_just_pressed("dodge") and !stamina_cooldown and !StatusEffects.has_effect(self, "slam_cooldown"):
+		if Input.is_action_just_pressed("dodge") and !stamina_cooldown:
 			if is_on_floor():
 				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
 				
@@ -691,7 +691,7 @@ func _process(delta: float) -> void:
 				state = STATE_DODGING
 				state_timer = 0.5
 				stamina -= 25
-			else:
+			elif !StatusEffects.has_effect(self, "slam_cooldown"):
 				var stamina_usage = 50
 				
 				if stamina_usage: stamina -= stamina_usage

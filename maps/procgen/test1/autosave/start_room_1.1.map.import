@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://cpr4fxl5q3ell"
+path="res://.godot/imported/start_room_1.1.map-88035d46cfc1bd271796f162611914da.tres"
+
+[deps]
+
+source_file="res://maps/procgen/test1/autosave/start_room_1.1.map"
+dest_files=["res://.godot/imported/start_room_1.1.map-88035d46cfc1bd271796f162611914da.tres"]
+
+[params]
+
