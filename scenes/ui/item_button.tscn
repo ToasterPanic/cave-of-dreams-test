@@ -39,7 +39,6 @@ texture = ExtResource("2_xhibd")
 stretch_mode = 5
 
 [node name="Cooldown" type="TextureProgressBar" parent="." unique_id=258783393]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,4 +50,3 @@ value = 100.0
 fill_mode = 4
 nine_patch_stretch = true
 texture_progress = ExtResource("1_f7n08")
-tint_progress = Color(1, 1, 1, 0.4627451)

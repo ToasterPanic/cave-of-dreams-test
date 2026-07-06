@@ -463,3 +463,21 @@ func _process(delta: float) -> void:
 				item_buttons[i].weapon = player.slots[i]
 				
 			i += 1
+			
+		var status_buttons = $UI/Statuses.get_children()
+		
+		i = 0
+		
+		for n in player.status_effects:
+			if status_buttons.size() <= i:
+				var button = preload("res://scenes/ui/status_effect_button.tscn").instantiate()
+				button.status = n
+				button.player = player
+				
+				$UI/Statuses.add_child(button)
+				
+				button.started = true
+			elif status_buttons[i].status != n:
+				status_buttons[i].status = n
+				
+			i += 1

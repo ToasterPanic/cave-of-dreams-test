@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://cnxhlm0o6ngb4"]
+
+[ext_resource type="Script" uid="uid://dl745xp6d5j3h" path="res://scripts/ui/status_effect_button.gd" id="1_pf7lo"]
+[ext_resource type="Texture2D" uid="uid://c4jowqvoxibh2" path="res://textures/ui/item_background_2.png" id="2_1hlro"]
+[ext_resource type="Texture2D" uid="uid://d24hpsdj117l2" path="res://textures/status_effects/dive_cooldown.png" id="3_pf7lo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ca42v"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="LabelSettings" id="LabelSettings_0d3sv"]
+font_size = 24
+outline_size = 8
+outline_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
+
+[node name="StatusEffectButton" type="Button" unique_id=1888094213]
+custom_minimum_size = Vector2(64, 64)
+custom_maximum_size = Vector2(64, 64)
+theme_override_styles/normal = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ca42v")
+script = ExtResource("1_pf7lo")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1569677810]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_1hlro")
+stretch_mode = 5
+
+[node name="Sprite" type="TextureRect" parent="." unique_id=511065380]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_pf7lo")
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="." unique_id=706431717]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -26.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "60"
+label_settings = SubResource("LabelSettings_0d3sv")
+horizontal_alignment = 2
+vertical_alignment = 2

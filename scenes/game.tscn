@@ -138,12 +138,6 @@ visible = false
 target_position = Vector3(0, -16, 0)
 collision_mask = 251
 
-[node name="Label3D" type="Label3D" parent="Player" unique_id=119675212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-billboard = 2
-no_depth_test = true
-text = "test"
-
 [node name="WeaponWoosh" parent="Player" unique_id=1983626725 instance=ExtResource("7_gee14")]
 unit_size = 35.0
 max_polyphony = 8
@@ -370,7 +364,8 @@ offset_top = -512.0
 grow_horizontal = 0
 grow_vertical = 0
 offset_transform_enabled = true
-offset_transform_position = Vector2(4, -4)
+offset_transform_position = Vector2(-4, -4)
+alignment = 2
 
 [node name="FPS" type="Label" parent="UI" unique_id=21855276]
 offset_right = 40.0

@@ -16,7 +16,6 @@ var stamina_cooldown = false
 
 var last_input = Vector2(0, 0)
 
-
 var slots = [
 	{
 		"id": "basic_sword",
@@ -31,6 +30,8 @@ var slots = [
 		"cooldown": 0,
 	},
 ]
+
+var status_effects = []
 
 var combo_hits = 0
 var combo_timer = 0
@@ -216,14 +217,6 @@ func _attack() -> void:
 			if hit_sound == null: hit_sound = Sounds.list.hit.heavy
 			
 			Sounds.play($HitEnemy, hit_sound)
-			
-			var pow = Effects.list.hit.pow.instantiate()
-			
-			game.add_child(pow)
-			
-			pow.global_position = hit_enemy.global_position
-			
-			pow.play()
 		else: combo_hits = 0
 				
 		if combo_hits < get_my_weapon_info("hits_to_finish"):
@@ -261,6 +254,12 @@ func _attack() -> void:
 			if body == self: continue
 			
 			if ("health" in body) and (body.health > 0):
+				var pow = Effects.list.hit.pow.instantiate()
+				game.add_child(pow)
+				pow.global_position = body.global_position
+				
+				pow.play()
+			
 				body.health -= damage
 				
 				var knockback_pos = global_position
@@ -302,7 +301,6 @@ var viewport_half: Vector2
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
 	LimboConsole.register_command(charge_me)
-	LimboConsole.register_command(set_weapon)
 	LimboConsole.register_command(dps)
 	LimboConsole.register_command(heal)
 	set_weapon_from_slot(0)
@@ -352,6 +350,8 @@ func _physics_process(delta: float) -> void:
 	
 func _process(delta: float) -> void:
 	var profile_1 = Time.get_ticks_usec()
+	
+	StatusEffects.process_effects(self, delta)
 	
 	if iframes > 0:
 		iframes -= delta
@@ -611,14 +611,25 @@ func _process(delta: float) -> void:
 						if current_slot >= slots.size(): current_slot -= 1
 						
 						set_weapon_from_slot(current_slot)
-				elif !is_on_floor() and Input.is_action_pressed("alternate") and (closest_enemy != null):
+				elif !is_on_floor() and Input.is_action_pressed("alternate") and (closest_enemy != null) and !StatusEffects.has_effect(self, "dive_cooldown"):
 					state = STATE_DIVE_ATTACK
 					
-					var effect = preload("res://scenes/effects/dash.tscn").instantiate()
+					stamina -= 20.0
 					
+					StatusEffects.apply_effect(self, {
+						"id": "dive_cooldown",
+						"time_left": 2.0,
+					})
+					
+					var effect = preload("res://scenes/effects/dash.tscn").instantiate()
 					game.add_child(effect)
 					
 					effect.play(global_position, closest_enemy.global_position)
+					
+					var hit_sound = get_my_weapon_info("hit_sound")
+					if hit_sound == null: hit_sound = Sounds.list.hit.heavy
+					
+					Sounds.play($HitEnemy, hit_sound)
 					
 					$DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 0.0)
 					
@@ -635,6 +646,12 @@ func _process(delta: float) -> void:
 					closest_enemy.health -= get_my_weapon_info("damage")
 					closest_enemy.on_knockback() 
 					
+					var pow = Effects.list.hit.pow.instantiate()
+					game.add_child(pow)
+					pow.global_position = closest_enemy.global_position
+					
+					pow.play()
+					
 					for n in game.get_node("Entities").get_children():
 						if "aggression" in n: n.aggression -= 0.5
 					
@@ -647,25 +664,6 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
 				velocity.y = JUMP_VELOCITY
 				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			elif Input.is_action_just_pressed("dodge") and !stamina_cooldown:
-				if is_on_floor():
-					dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
-					
-					$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-					state = STATE_DODGING
-					state_timer = 0.5
-					stamina -= 25
-				else:
-					var stamina_usage = 50
-					
-					if stamina_usage: stamina -= stamina_usage
-						
-					state = STATE_SLAM_ATTACK
-					state_timer = -100
-					combo_hits = 0
-					combo_finish = false
-					
-					camera.camera_shake = 0.1
 			
 			if get_my_weapon_info("one_hand"): 
 				$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 1.0)
@@ -683,6 +681,32 @@ func _process(delta: float) -> void:
 			$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 0.0)
 	else:
 		$AimTarget.visible = false
+		
+	if (state == STATE_NORMAL) or (state == STATE_ATTACK) or (state == STATE_DIVE_ATTACK):
+		if Input.is_action_just_pressed("dodge") and !stamina_cooldown and !StatusEffects.has_effect(self, "slam_cooldown"):
+			if is_on_floor():
+				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
+				
+				$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				state = STATE_DODGING
+				state_timer = 0.5
+				stamina -= 25
+			else:
+				var stamina_usage = 50
+				
+				if stamina_usage: stamina -= stamina_usage
+					
+				state = STATE_SLAM_ATTACK
+				state_timer = -100
+				combo_hits = 0
+				combo_finish = false
+				
+				StatusEffects.apply_effect(self, {
+					"id": "slam_cooldown",
+					"time_left": 2.5,
+				})
+				
+				camera.camera_shake = 0.1
 		
 	var profile_6 = Time.get_ticks_usec()
 		

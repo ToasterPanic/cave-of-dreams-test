@@ -16,6 +16,13 @@ func pow() -> void:
 			break
 		elif "health" in hit:
 			hit.health -= damage
+			
+			var pow = Effects.list.hit.pow.instantiate()
+			get_parent().add_child(pow)
+			pow.global_position = hit.global_position
+			
+			pow.play()
+			
 			if "on_knockback" in hit: hit.on_knockback()
 		else:
 			break

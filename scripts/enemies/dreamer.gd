@@ -16,10 +16,8 @@ var health := 100.0
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
 var time_since_last_ai_process := 0.0
 
-var aggression := 0.0
-var tension := 0.0
+## How fearful is this enemy? Mostly determines stuff for ranged enemies
 var fear := randf_range(0.0, 1.0)
-var reduce_aggression := false
 
 var current_weapon := "basic_handcannon"
 
@@ -86,9 +84,7 @@ func on_knockback(new_velocity: Vector3 = Vector3.ZERO) -> void:
 	state_timer = 0.5
 	
 	preserved_velocity = velocity
-	
-	aggression = 1
-	tension += 0.1
+	direction = Vector3.ZERO
 	
 	navigation_agent.avoidance_enabled = false
 
@@ -97,7 +93,6 @@ func _ready() -> void:
 	set_weapon(current_weapon)
 	
 func _process(delta: float) -> void:
-	$Aggression.text = str(aggression)
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
 	
@@ -134,16 +129,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		$DreamerBody.rotation.y = face_rotation
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
-
-	if reduce_aggression: 
-		aggression -= delta * 0.2 * (1 - tension)
-		if aggression < 0: aggression = 0
 	
 	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
 		if abs(velocity.length_squared()) > 0: velocity = Vector3()
 		return
-		
-	if aggression < min(fear / 2.0, 0.5): aggression = min(fear / 2.0, 0.5)
 		
 	var intended_velocity = velocity
 	
@@ -192,7 +181,7 @@ func _physics_process(delta: float) -> void:
 			intended_velocity.y = JUMP_VELOCITY
 			$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		if state == STATE_APPROACH_ENEMY:
-			if aggression < 0.5: state = STATE_MONITOR_ENEMY
+			if get_my_weapon_info("ranged_weapon"): state = STATE_MONITOR_ENEMY
 			
 			navigation_agent.set_target_position(player.global_position)
 					
@@ -202,11 +191,35 @@ func _physics_process(delta: float) -> void:
 			$HitCollision.look_at(player.global_position)
 			$HitCollision.rotation.x = 0
 			
+			
+			if (
+				!get_my_weapon_info("ranged_weapon") and
+				get_my_weapon_info("range") and 
+				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8))
+			):
+				state = STATE_CHARGE_ATTACK
+				state_timer = 0.6
+				
+				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
+		elif state == STATE_MONITOR_ENEMY:
+			
+			navigation_agent.set_target_position(player.global_position)
+					
+			if player.global_position.distance_to(global_position) > 5 * max((1 - fear), 0.22):
+				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+				direction = global_position.direction_to(next_path_position)
+				
+				$HitCollision.look_at(player.global_position)
+				$HitCollision.rotation.x = 0
+			else:
+				direction = Vector3()
+				state = STATE_BACKPEDAL
+				
 			if (
 				get_my_weapon_info("ranged_weapon") and 
 				(state_timer <= 0) and 
-				((player.global_position - global_position).length() < 12) and 
-				(aggression > 0.3)
+				((player.global_position - global_position).length() < 12)
 			):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 2
@@ -221,38 +234,11 @@ func _physics_process(delta: float) -> void:
 				target.get_node("Sprite").play("default", 1.5 / state_timer)
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-			elif (
-				get_my_weapon_info("range") and 
-				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)) and 
-				(aggression > 0.3) and
-				(randf_range(0.0, 1.0) < aggression)
-			):
-				state = STATE_CHARGE_ATTACK
-				state_timer = 0.6
-				
-				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
-		elif state == STATE_MONITOR_ENEMY:
-			if aggression > 0.5: state = STATE_APPROACH_ENEMY
-			
-			navigation_agent.set_target_position(player.global_position)
-					
-			if player.global_position.distance_to(global_position) > 5 * max((1 - fear) * (1 - aggression), 0.22):
-				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
-				direction = global_position.direction_to(next_path_position)
-				
-				$HitCollision.look_at(player.global_position)
-				$HitCollision.rotation.x = 0
-			else:
-				direction = Vector3()
-				state = STATE_BACKPEDAL
 			
 		elif state == STATE_BACKPEDAL:
-			if aggression > 0.5: state = STATE_APPROACH_ENEMY
-			
 			navigation_agent.set_target_position(player.global_position)
 					
-			if player.global_position.distance_to(global_position) > 5.5 * max((1 - fear) * (1 - aggression), 0.22):
+			if player.global_position.distance_to(global_position) > 5.5 * max((1 - fear), 0.22):
 				state = STATE_MONITOR_ENEMY
 			elif $HitCollision/BackupCheck.is_colliding():	
 				var next_path_position: Vector3 = navigation_agent.get_next_path_position()
