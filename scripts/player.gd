@@ -1,21 +1,26 @@
 extends CharacterBody3D
 
-const SPEED = 3.5
-const JUMP_VELOCITY = 3.5
+## The player's speed.
+const speed = 3.5
+## The player's jump velocity.
+const jump_velocity = 3.5
 
+## The speed of the walking bob animation.
 var walk_animation_time = 0
+## The global y-rotation of the player. Used for setting player facing directon.
 var face_rotation = 0
-var face_left = false
+## Contrary to what this is named, it sets whether the player faces right. TODO: rename
+var face_left := false
 
-var hostile = true
+## Whether the player is hostile or not. Not 100% sure what this does I'll have to check
+var hostile := true
 
-var iframes = 0
-var health = 100
-var stamina = 100
-var stamina_cooldown = false
+## Invincibility timer. If above 0, the player is invincible until this variable's seconds later.
+var iframes := 0.0
+## Player health.
+var health := 100.0
 
-var last_input = Vector2(0, 0)
-
+## The player's hotbar inventory (i.e. the items they have equipped.)
 var slots = [
 	{
 		"id": "basic_sword",
@@ -31,46 +36,62 @@ var slots = [
 	},
 ]
 
+## Status effects of the player. See more info in singletons/status_effects.gd.
 var status_effects = []
 
-var combo_hits = 0
-var combo_timer = 0
-var combo_finish = false
+## The amount of combo hits in this combo.
+var combo_hits := 0
+## Time until the current combo ends.
+var combo_timer := 0.0
+## Whether the current combo is finished or not.
+var combo_finish := false
 
-var queue_swing = false
+## Unimplemented. Whether another swing is queued or not. (TODO: reimplement)
+var queue_swing := false
 
-var dodging = false
-var dodge_timer = 0.0
+## The direction the player will move while dodging.
 var dodge_direction = null
 
-var current_slot = 0
-var current_weapon = "basic_sword"
+## The index of the current weapon selected.
+var current_slot := 0
+## The current weapon selected.
+var current_weapon: Dictionary
 
+## The direction the player is moving.
 var direction: Vector3
 
 enum {
-	STATE_NORMAL,
-	STATE_TUNNEL_TRANSITION,
-	STATE_DODGING,
-	STATE_ATTACK,
-	STATE_SLAM_ATTACK,
-	STATE_DIVE_ATTACK,
-	STATE_HIT,
-	STATE_DEATH,
-	STATE_MOVE_TO_POINT
+	STATE_NORMAL, 					## Normal state
+	STATE_TUNNEL_TRANSITION,		## State when travelling through a tunnel
+	STATE_DODGING,					## Dodging
+	STATE_ATTACK,					## Attacking + immediate moment after
+	STATE_SLAM_ATTACK,				## Slam attacks
+	STATE_DIVE_ATTACK,				## Dive attacks
+	STATE_HIT,						## Knockback when hit
+	STATE_DEATH,					## Dead ass deadass
+	STATE_MOVE_TO_POINT				## Makes the player move towards point_to_move_to. Good for scripted scenes.
 }
 
+## The state of the player.
 var state := STATE_NORMAL
+## Time until this state ends.
 var state_timer := 0.0
+## If state == STATE_MOVE_TO_POINT, the player will move towards this position in global space.
 var point_to_move_to = null
 
+## Direction * speed for the player to move while in a tunnel transition.
 var transition_movement := Vector3.ZERO
+## Time until the tunnel transition switches from the old camera to the new camera.
 var transition_time_to_switch_camera := 0.0
+## See scripts/trigger/tunnel_process.gd for more details on what this is.
 var transition_data: Dictionary
 
+## The mouse's position on the screen.
 var mouse_pos = Vector2.ZERO
 
+## The root node of the game scene
 @onready var game = get_parent()
+## The player camera.
 @onready var camera = game.get_node("PlayerCamera")
 
 func hit_me():
@@ -143,7 +164,7 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 	iframes = data.transition_time
 	state_timer = data.transition_time
 	
-	transition_movement = global_position.direction_to(data.tunnel.get_node("Center").global_position) * SPEED
+	transition_movement = global_position.direction_to(data.tunnel.get_node("Center").global_position) * speed
 	transition_time_to_switch_camera = data.transition_time / 2
 	transition_data = data
 	
@@ -151,12 +172,6 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 ## Initiates an attack. This is a very long and complex thing, 
 ## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
-	var stamina_usage = 0
-	if get_my_weapon_info("ranged_weapon"): stamina_usage = 0
-	if get_my_weapon_info("stamina"): stamina_usage = get_my_weapon_info("stamina") 
-	
-	if stamina_usage: stamina -= stamina_usage
-		
 	if state != STATE_ATTACK:
 		state = STATE_ATTACK
 		combo_hits = 0
@@ -324,12 +339,8 @@ func _physics_process(delta: float) -> void:
 		
 	elif state == STATE_NORMAL:
 		if direction:
-			if stamina_cooldown:
-				velocity.x = direction.x * SPEED * 0.35
-				velocity.z = direction.z * SPEED * 0.35
-			else:
-				velocity.x = direction.x * SPEED
-				velocity.z = direction.z * SPEED
+			velocity.x = direction.x * speed
+			velocity.z = direction.z * speed
 		else:
 			# Ease into stopping rather than just suddenly doing it. Feels better.
 			velocity.x = move_toward(velocity.x, 0, delta * 16)
@@ -426,7 +437,7 @@ func _process(delta: float) -> void:
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
-		if !combo_finish and Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
+		if !combo_finish and Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0):
 			_attack()
 		
 		if state_timer < 0.0:
@@ -434,7 +445,7 @@ func _process(delta: float) -> void:
 	elif state == STATE_DIVE_ATTACK:
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
-		if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
+		if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0):
 			_attack()
 		
 		if state_timer < 0.0:
@@ -516,14 +527,8 @@ func _process(delta: float) -> void:
 	
 	# Normal stuff
 	if state == STATE_NORMAL:
-		if stamina <= 0:
-			stamina_cooldown = true
-			stamina = 0
-			
-		stamina += delta * 240000000
-		if stamina > 100: stamina = 100
-		
-		if stamina_cooldown and (stamina > 35): stamina_cooldown = false
+		var player_screen_pos = camera.unproject_position(global_position)
+		face_left = player_screen_pos.x >= mouse_pos.x
 			
 		if direction:
 			$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
@@ -589,18 +594,9 @@ func _process(delta: float) -> void:
 			#	$HitCollision/Shape.shape.size.x = 1.5
 			#else:
 			#	$HitCollision/Shape.shape.size.x = 1.2
-			
-			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
-				face_left = true
-				
-				mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
-			else:
-				face_left = false
-				$DreamerBody/Body/ArmPivot.scale.y = 1
-				$DreamerBody/Body/ArmPivot.scale.x = 1
 				
 				
-			if Input.is_action_just_pressed("attack") and !stamina_cooldown and (current_weapon.cooldown <= 0):
+			if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0):
 				if get_my_weapon_info("utility"):
 					var remove = get_my_weapon_info("on_use").call(self, slots[current_slot])
 					
@@ -614,14 +610,12 @@ func _process(delta: float) -> void:
 				elif !is_on_floor() and Input.is_action_pressed("alternate") and (closest_enemy != null) and !StatusEffects.has_effect(self, "dive_cooldown"):
 					state = STATE_DIVE_ATTACK
 					
-					stamina -= 20.0
-					
 					StatusEffects.apply_effect(self, {
 						"id": "dive_cooldown",
 						"time_left": 2.0,
 					})
 					
-					var effect = preload("res://scenes/effects/dash.tscn").instantiate()
+					var effect = preload("res://scenes/effects/dive.tscn").instantiate()
 					game.add_child(effect)
 					
 					effect.play(global_position, closest_enemy.global_position)
@@ -661,8 +655,8 @@ func _process(delta: float) -> void:
 					
 				else: _attack()
 				
-			if Input.is_action_just_pressed("jump") and !stamina_cooldown and is_on_floor():
-				velocity.y = JUMP_VELOCITY
+			if Input.is_action_just_pressed("jump") and is_on_floor():
+				velocity.y = jump_velocity
 				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			
 			if get_my_weapon_info("one_hand"): 
@@ -683,19 +677,14 @@ func _process(delta: float) -> void:
 		$AimTarget.visible = false
 		
 	if (state == STATE_NORMAL) or (state == STATE_ATTACK) or (state == STATE_DIVE_ATTACK):
-		if Input.is_action_just_pressed("dodge") and !stamina_cooldown:
+		if Input.is_action_just_pressed("dodge"):
 			if is_on_floor():
 				dodge_direction = camera.transform.basis * Vector3(input_dir.x, 0, input_dir.y).normalized()
 				
 				$DreamerBody/Animator.set("parameters/dodge/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 				state = STATE_DODGING
 				state_timer = 0.5
-				stamina -= 25
 			elif !StatusEffects.has_effect(self, "slam_cooldown"):
-				var stamina_usage = 50
-				
-				if stamina_usage: stamina -= stamina_usage
-					
 				state = STATE_SLAM_ATTACK
 				state_timer = -100
 				combo_hits = 0

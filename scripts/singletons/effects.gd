@@ -1,5 +1,6 @@
 extends Node
 
+## The list of effect scenes.
 const list = {
 	"attack_swooshy": {
 		"slash": preload("res://scenes/effects/attack_swooshy/slash.tscn"),

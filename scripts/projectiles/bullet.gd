@@ -1,6 +1,8 @@
 extends Node3D
 
+## The creator of this projectile.
 var creator = null
+## The damage this projectile deals.
 var damage = 100
 
 func pow() -> void:

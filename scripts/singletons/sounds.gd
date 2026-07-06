@@ -1,7 +1,12 @@
 extends Node
 
-#var sound_effect_player = preload()
-
+## The list of sounds. Each sound is a Dictionary with theses possible key-values:[br][br]
+##
+## [code]list[/code]: The list of sound assets. [br]
+## [code]volume[/code]: The volume of the sound effect. [br]
+## [code]speed_variation[/code]: Sound effect speed/pitch will vary by a random number +- this amount. [br]
+## [br]
+## Sounds can be nested into further dictionaries for organization purposes.
 var list = {
 	"woosh": {
 		"standard": {

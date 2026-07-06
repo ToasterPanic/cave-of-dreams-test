@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://fu0y66s7dxnk"]
 
-[ext_resource type="Script" uid="uid://btlbub6afm1qc" path="res://scripts/effects/dash.gd" id="1_egog2"]
+[ext_resource type="Script" uid="uid://btlbub6afm1qc" path="res://scripts/effects/dive.gd" id="1_egog2"]
 [ext_resource type="Texture2D" uid="uid://feph01muiody" path="res://textures/effects/dive.png" id="1_h67be"]
 
 [sub_resource type="Animation" id="Animation_h67be"]

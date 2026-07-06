@@ -1,6 +1,5 @@
 extends AnimatedSprite3D
 
-
 func play_effect():
 	play("default")
 	

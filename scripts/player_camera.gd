@@ -1,17 +1,32 @@
 extends Camera3D
 
+#
+# TODO: This script is fucked and horrible. It needs heavy documentation.
+#
+
+## The root node of the main scene.
 @onready var game = get_parent()
+## The camera zones parent node.
 @onready var camera_zones = game.get_node("CameraZones")
+## The player character.
 @onready var player = game.get_node("Player")
+## The camera's offset from the player.
 @onready var offset = position - player.position
+
+## THe current camera point to use.
 var camera_point = null
+## Tte current camera zone to use.
 var current_zone = null
 
+## Amount of camera shake. Decreases over time.
 var camera_shake := 0.0
 
+## Player's position.
 @onready var player_position: Vector3 = player.global_position
+## Player's position since last process.
 @onready var last_position: Vector3 = player.global_position
 
+## Freecam rotation sensitivty.
 const freecam_sensitivity = 0.005
 
 func _ready() -> void:

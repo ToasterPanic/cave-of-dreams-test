@@ -18,6 +18,45 @@ func _health_stim_use(player: CharacterBody3D, slot: Dictionary):
 	
 	return true
 
+## The list of items. Each item is a Dictionary with these possible key-values:[br][br]
+##
+## [code]combo_weapon[/code]: Can this weapon perform combos? Only works on melee weapons. [br]
+## [code]ranged_weapon[/code]: Is this a ranged weapon? [br]
+## [code]utility[/code]: Is this a utility item? [br]
+## [br]
+## [code]damage[/code]: The damage this weapon deals, particularly at the end of a combo for combo weapons. [br]
+## [code]damage_mid_combo[/code]: The damage this weapon deals mid combo. [br]
+## [code]damage_npc[/code]: The damage this weapon deals when wielded by an NPC. [br]
+## [br]
+## [code]swing_time[/code]: The time this weapon is swung for. [br]
+## [code]swing_time_combo_finish[/code]: The time this weapon is swung for at the end of a combo. [br]
+## [code]combo_timeout[/code]: The time after the end of a combo that this weapon can be swung 
+##     for it to count as part of the same combo. [br]
+## [br]
+## [code]knockback[/code]: The knockback velocity, particularly at the end of a combo for combo weapons. [br]
+## [code]knockback_mid_combo[/code]: The knockback velocity mid combo. [br]
+## [code]stun_time[/code]: The length of time this weapon stuns an NPC. [br]
+## [code]self_knockback[/code]: The knockback velocity on the player. Good for recoily weapons. [br]
+## [br]
+## [code]range[/code]: The range of this weapon's hitbox. [br]
+## [code]width[/code]: The width of this weapon's hitbox. [br]
+## [code]attack_swooshy[/code]: The attack effect of this weapon when swung. [br]
+## [code]attack_swooshy_scale[/code]: The scale of the attack swooshy for this weapon. [br]
+## [br]
+## [code]woosh_sound[/code]: The sound this weapon makes when swinging it. [br]
+## [code]hit_sound[/code]: The sound this weapon makes on hit. [br]
+## [br]
+## [code]projectile[/code]: For ranged weapons, the projectile that is used. [br]
+## [code]recharge_time[/code]: The cooldown between attacks for this weapon. [br]
+## [br]
+## [code]use_sound[/code]: The sound that plays when using this item [br]
+## [code]one_hand[/code]: Whether this item uses the one-handed hold animation or not. [br]
+## [code]on_use[/code]: A lambda function that is ran on item use, with the following arguments: [br]
+## [codeblock]
+##     player: CharacterBody3D, # The player character.
+##     item: Dictionary # The item that is being used.
+## [/codeblock][br]
+## If this function returns true, it will remove the item from the player's inventory.
 var list = {
 	"basic_sword": {
 		"combo_weapon": true,
@@ -104,7 +143,6 @@ var list = {
 		"ranged_weapon": true,
 		"damage": 100,
 		"damage_npc": 20,
-		"max_pierces": 3,
 		"knockback": 2.5,
 		"recharge_time": 10,
 		"self_knockback": -7,

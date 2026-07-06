@@ -1,12 +1,24 @@
 extends Node
 
-enum {
-	STATUS_CREATE,
-	STATUS_PROCESS,
-	STATUS_DESTROY
+enum StatusTick {
+	STATUS_CREATE,			## On the effect's first tick.
+	STATUS_PROCESS,			## On every normal effect tick.
+	STATUS_DESTROY			## On the tick before this effect is removed.
 }
 
-var list = {
+## The list of status effects. Each status effect is a Dictionary with theses possible key-values:[br][br]
+##
+## [code]fancy_name[/code]: The fancy, plain-language name. [br]
+## [code]description[/code]: The fancy, plain-language description, [br]
+## [code]on_tick[/code]: A lambda function that will run on each character with the status effect, 
+## with the following arguments:
+## [codeblock]
+##     delta: float, # Delta time
+##     status: StatusTick, # Status according to the StatusTick enums.
+##     effect: Dictionary, # The effect data, including time left.
+##     character: Node3D, # The character with the effect.
+## [/codeblock]
+var list := {
 	"dive_cooldown": {
 		"fancy_name": "Dive cooldown",
 		"description": "You've dived recently, and must wait to do it again.",
@@ -59,17 +71,17 @@ func process_effects(character: Node3D, delta: float) -> void:
 	for effect in character.status_effects:
 		var list_item = list[effect.id]
 		
-		var status = STATUS_PROCESS
+		var status = StatusTick.STATUS_PROCESS
 		
-		if effect.first_process: status = STATUS_CREATE; effect.first_process = false
+		if effect.first_process: status = StatusTick.STATUS_CREATE; effect.first_process = false
 		
 		if "time_left" in effect: 
 			effect.time_left -= delta
 			
 			if effect.time_left <= 0.0:
-				status = STATUS_DESTROY
+				status = StatusTick.STATUS_DESTROY
 				
 		if "on_tick" in list_item: list_item.on_tick.call(delta, status, effect, character)
 		
-		if status == STATUS_DESTROY:
+		if status == StatusTick.STATUS_DESTROY:
 			character.status_effects.remove_at(character.status_effects.find(effect))

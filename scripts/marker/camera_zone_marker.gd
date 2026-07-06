@@ -1,15 +1,18 @@
 @tool
 extends Sprite3D
 
-
+## Textures to show in the editor.
 const textures = {
 	"0" = preload("res://textures/marker/camera_moving.png"),
 	"1" = preload("res://textures/marker/camera_rotating.png"),
 	"2" = preload("res://textures/marker/camera_static.png")
 }
 
+## Minimum and maximum X values. Minimum is X, maximum is Y.
 @export var max_x := Vector2(-INF, INF)
+## Minimum and maximum Y values. Minimum is X, maximum is Y.
 @export var max_y := Vector2(-INF, INF)
+## Minimum and maximum Z values. Minimum is X, maximum is Y.
 @export var max_z := Vector2(-INF, INF)
 
 enum CameraZoneType {
@@ -18,6 +21,7 @@ enum CameraZoneType {
 	STATIC ## Doesn't move or rotate at all. Good for scripted events.
 }
 
+## The field of view used in this camera zone.
 @export var fov := 65.0
 
 ## Controls how the camera moves in this camera zone.

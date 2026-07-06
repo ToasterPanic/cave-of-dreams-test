@@ -1,47 +1,59 @@
 extends CharacterBody3D
 
-const SPEED = 2.5
-const JUMP_VELOCITY = 3.5
+## The movement speed of the character.
+var speed = 2.5
 
+## The speed of the walking bob animation.
 var walk_animation_time = 0
+## The global y-rotation of the character. Used for setting character facing directon.
 var face_rotation = 0
-var face_left = false
+## Should the character face left?
+var face_left := false
 
-var combatable = true
-
+## Whether the enemy is "awake". If asleep, AI is disabled.
 @export var awake = true
 
-var iframes := 0.0
+## Character health.
 var health := 100.0
+## Ticks until the character does its processing loop.
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
+## Delta time since last AI process.
 var time_since_last_ai_process := 0.0
 
 ## How fearful is this enemy? Mostly determines stuff for ranged enemies
 var fear := randf_range(0.0, 1.0)
 
+## The weapon ID of the current weapon of this character.
 var current_weapon := "basic_handcannon"
 
 enum {
-	STATE_IDLE,
-	STATE_MONITOR_ENEMY,
-	STATE_BACKPEDAL,
-	STATE_APPROACH_ENEMY,
-	STATE_CHARGE_ATTACK,
-	STATE_ATTACK,
-	STATE_HIT,
-	STATE_DEAD,
+	STATE_IDLE,					## Idle
+	STATE_MONITOR_ENEMY,		## Get closer, start backpedaling if too close
+	STATE_BACKPEDAL,			## Back up away from player
+	STATE_APPROACH_ENEMY,		## Approach the player
+	STATE_CHARGE_ATTACK,		## Charge up attack
+	STATE_ATTACK,				## Attack + immediate moment after
+	STATE_HIT,					## Hit knockback
+	STATE_DEAD,					## Dead ass deadass
 }
 
-var state = STATE_APPROACH_ENEMY
+## The current state of the character.
+var state := STATE_APPROACH_ENEMY
+## Time until the current state ends.
 var state_timer := 1.0
 
+## The direction this character will move.
 var direction := Vector3.ZERO 
 
+## Jank ass variable for fixing knockback. TODO: check if this is actually doing anything of value lololol
 var preserved_velocity = null
 
+## The root node of the main scene.
 @onready var game = get_parent().get_parent()
+## The player character.
 @onready var player = game.get_node("Player")
 
+## The navigator.
 @onready var navigation_agent: NavigationAgent3D = $Navigator
 
 func _on_navigator_velocity_computed(safe_velocity: Vector3) -> void:
@@ -52,9 +64,8 @@ func _on_navigator_velocity_computed(safe_velocity: Vector3) -> void:
 	move_and_slide()
 
 func hit_me():
-	iframes = 0.5
 	health -= 10
-	preserved_velocity
+	
 func get_my_weapon_info(value: String):
 	return get_weapon_info(current_weapon, value)
 	
@@ -95,12 +106,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
-	
-	if iframes > 0:
-		iframes -= delta
-		$DreamerBody/Body.modulate.a = 0.5
-	else:
-		$DreamerBody/Body.modulate.a = 1
 		
 	if get_my_weapon_info("ranged_weapon"):
 		var target = get_node("RangedTarget") if has_node("RangedTarget") else null
@@ -157,29 +162,11 @@ func _physics_process(delta: float) -> void:
 			
 		var mouse_point_angle = player_position.angle_to_point(get_viewport().get_mouse_position())
 		
-		if combatable:
-			#$DreamerBody/Body/ArmPivot.rotation.z = mouse_point_angle
-			
-			if (rad_to_deg(mouse_point_angle) < -90) or (rad_to_deg(mouse_point_angle) > 90):
-				#face_left = true
-				
-				var mouse_pos = get_viewport().get_mouse_position()
-				mouse_pos.y = (viewport_half.y) + ((viewport_half.y) - mouse_pos.y)
-				
-				#$DreamerBody/Body/ArmPivot.rotation.z = viewport_half.angle_to_point(mouse_pos)
-			else:
-				#face_left = false
-				$DreamerBody/Body/ArmPivot.scale.y = 1
-				$DreamerBody/Body/ArmPivot.scale.x = 1
-		else:
-			$DreamerBody/Body/ArmPivot.global_rotation.y = face_rotation
-			$DreamerBody/Body/ArmPivot.scale.y = 1
-			$DreamerBody/Body/ArmPivot.scale.x = 1
-			$DreamerBody/Body/ArmPivot.rotation.z = 0
+		$DreamerBody/Body/ArmPivot.global_rotation.y = face_rotation
+		$DreamerBody/Body/ArmPivot.scale.y = 1
+		$DreamerBody/Body/ArmPivot.scale.x = 1
+		$DreamerBody/Body/ArmPivot.rotation.z = 0
 		
-		if false:
-			intended_velocity.y = JUMP_VELOCITY
-			$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		if state == STATE_APPROACH_ENEMY:
 			if get_my_weapon_info("ranged_weapon"): state = STATE_MONITOR_ENEMY
 			
@@ -356,8 +343,8 @@ func _physics_process(delta: float) -> void:
 			face_left = true
 	
 	if direction:
-		intended_velocity.x = direction.x * SPEED
-		intended_velocity.z = direction.z * SPEED
+		intended_velocity.x = direction.x * speed
+		intended_velocity.z = direction.z * speed
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", abs(direction.length()))
 		

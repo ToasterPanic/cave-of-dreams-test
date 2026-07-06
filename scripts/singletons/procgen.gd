@@ -1,5 +1,6 @@
 extends Node
 
+## The list of maps.
 var maps = {
 	"test1": {
 		"fancy_name": "Test 1",

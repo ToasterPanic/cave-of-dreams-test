@@ -5,6 +5,7 @@ extends Area3D
 ## For a 4m tunnel, the default value will generally be fine.
 @export var transition_time = 1.5
 
+## Whether this tunnel is actively running a transition or not.
 var active = false
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

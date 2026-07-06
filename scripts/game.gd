@@ -1,5 +1,6 @@
 extends Node3D
 
+## Health bar sprites to swap between.
 const health_sprites = [
 	preload("res://textures/ui/health_1.png"),
 	preload("res://textures/ui/health_2.png"),
@@ -7,6 +8,7 @@ const health_sprites = [
 	preload("res://textures/ui/health_4.png")
 ]
 
+## Stamina bar sprites to swap between.
 const stamina_sprites = [
 	preload("res://textures/ui/stamina_1.png"),
 	preload("res://textures/ui/stamina_2.png"),
@@ -14,6 +16,7 @@ const stamina_sprites = [
 	preload("res://textures/ui/stamina_4.png")
 ]
 
+## Item background sprites to swap between.
 const item_background_sprites = [
 	preload("res://textures/ui/item_background_1.png"),
 	preload("res://textures/ui/item_background_2.png"),
@@ -21,29 +24,29 @@ const item_background_sprites = [
 	preload("res://textures/ui/item_background_4.png")
 ]
 
+## Time until the next game update.
 var update_timer = 0.1
+## Game update ticks until UI backgrounds are updated.
 var scribble_timer = 5
-var gamemaster_timer = 1.0
-@onready var player = $Player
-@onready var camera = $PlayerCamera
 
-var procgen_map = []
-var gen_attempts = 0
-var attacking_enemies = 0
-var possible_procgens_base = []
-var possible_procgens_current_run = []
-var rooms = 0
+## The player character.
+@onready var player := $Player
+## The player camera.
+@onready var camera := $PlayerCamera
 
-var clear_on_combat_ended = []
+## The rooms of the current map.
+var procgen_map: Array = []
+## The amount of rooms generated thus far.
+var rooms := 0
 
-const max_room_attempts = 3
-const max_failures_before_panic = 20
+## The tunnels that have active combat barriers. 
+## Once combat ends, the barriers will be opened and this array will be cleared.
+var clear_on_combat_ended: Array[Node3D] = []
 
-enum {
-	GENERATE_SUCCESS,
-	GENERATE_GO_BACK,
-	GENERATE_FAIL
-}
+## Max amount of times a room can be regenerated until it backtracks.
+const max_room_attempts := 3
+## Unimplemented. Max amount of room attempts over the whole map until it entirely restarts. 
+const max_failures_before_panic := 20
 
 func populate_room(room) -> void:
 	if "populated" in room: return
@@ -127,9 +130,6 @@ func _procgen_add_next(room_resource: Resource, go_further: bool = false):
 		entry.last_room.next_room = entry
 		
 	procgen_map.push_back(entry)
-			
-	gen_attempts = 0
-	possible_procgens_current_run = []
 	
 	return procgen_item
 	
