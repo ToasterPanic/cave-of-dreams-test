@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## The player's speed.
 const speed = 3.5
 ## The player's jump velocity.
-const jump_velocity = 3.5
+const jump_velocity = 4.0
 
 ## The speed of the walking bob animation.
 var walk_animation_time = 0
@@ -48,6 +48,8 @@ var combo_finish := false
 
 ## Unimplemented. Whether another swing is queued or not. (TODO: reimplement)
 var queue_swing := false
+## Whether another jump is queued or not (used in STATE_ATTACK and STATE_DIVE_ATTACK)
+var queue_jump := false
 
 ## The direction the player will move while dodging.
 var dodge_direction = null
@@ -172,6 +174,8 @@ func _start_tunnel_transition(data: Dictionary) -> void:
 ## Initiates an attack. This is a very long and complex thing, 
 ## so for the sake of easy code reading it's sectioned out from the main loop
 func _attack() -> void:
+	queue_jump = false
+	
 	if state != STATE_ATTACK:
 		state = STATE_ATTACK
 		combo_hits = 0
@@ -655,7 +659,9 @@ func _process(delta: float) -> void:
 					
 				else: _attack()
 				
-			if Input.is_action_just_pressed("jump") and is_on_floor():
+			if (Input.is_action_just_pressed("jump") and is_on_floor()) or queue_jump:
+				queue_jump = false
+				
 				velocity.y = jump_velocity
 				$DreamerBody/Animator.set("parameters/jump/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 			
@@ -675,6 +681,9 @@ func _process(delta: float) -> void:
 			$DreamerBody/Animator.set("parameters/one_hand/blend_amount", 0.0)
 	else:
 		$AimTarget.visible = false
+		
+	if (state == STATE_ATTACK) or (state == STATE_DIVE_ATTACK):
+		if Input.is_action_pressed("jump"): queue_jump = true
 		
 	if (state == STATE_NORMAL) or (state == STATE_ATTACK) or (state == STATE_DIVE_ATTACK):
 		if Input.is_action_just_pressed("dodge"):

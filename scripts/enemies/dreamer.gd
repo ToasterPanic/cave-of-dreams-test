@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 ## The movement speed of the character.
-var speed = 2.5
+var speed = 2 + randf_range(-0.35, 0.6)
 
 ## The speed of the walking bob animation.
 var walk_animation_time = 0
@@ -84,7 +84,7 @@ func set_weapon(weapon: String):
 	if not width: width = 1
 	
 	range *= 0.9
-	width *= 0.9
+	width *= 0.5
 	
 	$HitCollision/Shape.shape.size = Vector3(width, 1.0, range)
 	
@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8))
 			):
 				state = STATE_CHARGE_ATTACK
-				state_timer = 0.6
+				state_timer = 0.9
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
@@ -316,7 +316,6 @@ func _physics_process(delta: float) -> void:
 				if (state_timer <= 0) or is_on_floor():
 					state = STATE_DEAD
 					collision_layer = 0
-					game.gamemaster_timer = 0
 			elif state_timer <= 0:
 				$DreamerBody/Animator.set("parameters/hit/blend_amount", 0.0)
 				

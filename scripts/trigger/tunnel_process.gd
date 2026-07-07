@@ -13,12 +13,10 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_body_entered(body: Node3D) -> void:
-	#if active: return
+	if active: return
 	
 	if body.name == "Player":
 		active = true
-		
-		body.stamina = 100
 		
 		var entry = get_parent().get_parent().get_parent().get_meta("parent_entry")
 		

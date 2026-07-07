@@ -436,7 +436,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 2.75, -5.75)
 shape = SubResource("BoxShape3D_wiqw0")
 
 [node name="Offset" type="Node3D" parent="CameraZones/CameraZone" unique_id=1028960179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.708141, 0, 0)
 
 [node name="Camera" type="Sprite3D" parent="CameraZones/CameraZone/Offset" unique_id=1529595699]
 transform = Transform3D(0.99999994, 0, 0, 0, 0.7071067, 0.70710677, 0, -0.7071067, 0.70710677, 0, 4.5, 6)
@@ -873,39 +873,39 @@ shape = SubResource("ConcavePolygonShape3D_uoun8")
 
 [node name="WaterTexture" parent="Map/Props" unique_id=110360546 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, -1)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture2" parent="Map/Props" unique_id=487415862 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, -1)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture3" parent="Map/Props" unique_id=1689320145 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, -1)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture4" parent="Map/Props" unique_id=1989899236 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, -7)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture5" parent="Map/Props" unique_id=1539260481 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, -7)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture6" parent="Map/Props" unique_id=1183609658 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, -7)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture7" parent="Map/Props" unique_id=542053688 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 3, -8, 5)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture8" parent="Map/Props" unique_id=981394337 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 9, -8, 5)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="WaterTexture9" parent="Map/Props" unique_id=1289260848 instance=ExtResource("13_wiqw0")]
 transform = Transform3D(1, 0, 0, 0, 7.54979e-08, -1, 0, 1, 7.54979e-08, 15, -8, 5)
-frame_progress = 0.16877808
+frame_progress = 0.8989287
 
 [node name="BioglowStick1" parent="Map/Props" unique_id=1548211706 instance=ExtResource("13_821o2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -7.328958, -0.20944393)

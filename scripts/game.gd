@@ -248,7 +248,7 @@ func _ready() -> void:
 			var aggro_zone = procgen_item.get_node("AggroZone")
 			aggro_zone.body_entered.connect(func (body): 
 				if body == player: 
-					aggro_zone.monitoring = false
+					aggro_zone.queue_free()
 					
 					for n in room.enemies: n.awake = true 
 					
