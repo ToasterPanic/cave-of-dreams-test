@@ -48,6 +48,13 @@ var direction := Vector3.ZERO
 ## Jank ass variable for fixing knockback. TODO: check if this is actually doing anything of value lololol
 var preserved_velocity = null
 
+## Whether the character is shielded or not.
+var shielded: bool = randi_range(1, 4) != 0
+
+## Whether the character is invulnerable to being melee hit or not.
+## Mostly used for shielded enemies.
+var invulnerable_melee: bool = shielded
+
 ## The root node of the main scene.
 @onready var game = get_parent().get_parent()
 ## The player character.
@@ -97,15 +104,31 @@ func on_knockback(new_velocity: Vector3 = Vector3.ZERO) -> void:
 	preserved_velocity = velocity
 	direction = Vector3.ZERO
 	
+	if shielded:
+		shielded = false
+		invulnerable_melee = false
+		
+		Sounds.play($HitEnemy, Sounds.list.hit.shield_break)
+		
+		var effect = Effects.list.hit.shield_break.instantiate()
+		game.add_child(effect)
+		effect.global_position = global_position
+		
+		effect.play()
+	
 	navigation_agent.avoidance_enabled = false
 
 func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	set_weapon(current_weapon)
 	
+	if get_my_weapon_info("ranged_weapon"): shielded = false; invulnerable_melee = false
+	
 func _process(delta: float) -> void:
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
+		
+	$DreamerBody/Shield.visible = shielded
 		
 	if get_my_weapon_info("ranged_weapon"):
 		var target = get_node("RangedTarget") if has_node("RangedTarget") else null
@@ -131,9 +154,13 @@ func _physics_process(delta: float) -> void:
 	if face_left:
 		$DreamerBody.rotation.y = face_rotation + deg_to_rad(180)
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 1.0)
+		
+		$DreamerBody/Shield.position.z = -0.1
 	else:
 		$DreamerBody.rotation.y = face_rotation
 		$DreamerBody/Animator.set("parameters/layering/blend_amount", 0.0)
+		
+		$DreamerBody/Shield.position.z = 0.1
 	
 	if player.global_position.distance_squared_to(global_position) > 360 ^ 2:
 		if abs(velocity.length_squared()) > 0: velocity = Vector3()
@@ -178,14 +205,19 @@ func _physics_process(delta: float) -> void:
 			$HitCollision.look_at(player.global_position)
 			$HitCollision.rotation.x = 0
 			
+			var attack_ready = true
+			#if shielded: attack_ready = randi_range(0, 90) == 0
 			
 			if (
+				attack_ready and
 				!get_my_weapon_info("ranged_weapon") and
 				get_my_weapon_info("range") and 
 				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8))
 			):
 				state = STATE_CHARGE_ATTACK
 				state_timer = 0.9
+				
+				if shielded: invulnerable_melee = true
 				
 				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
@@ -234,17 +266,6 @@ func _physics_process(delta: float) -> void:
 				$HitCollision.look_at(player.global_position)
 				$HitCollision.rotation.x = 0
 				
-			if (
-				!get_my_weapon_info("ranged_weapon") and 
-				get_my_weapon_info("range") and 
-				((player.global_position - global_position).length() < (get_my_weapon_info("range") * 0.8)) and 
-				(randf_range(0.00, 1.0) < 0.05)
-			):
-				state = STATE_CHARGE_ATTACK
-				state_timer = 0.6
-				
-				$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-				$DreamerBody/Animator.set("parameters/charge_speed/scale", 1 / state_timer)
 		elif state == STATE_CHARGE_ATTACK:
 			if get_my_weapon_info("ranged_weapon"):
 				var target = get_node("RangedTarget") if has_node("RangedTarget") else null
@@ -307,6 +328,8 @@ func _physics_process(delta: float) -> void:
 			if state_timer <= 0:
 				state = STATE_APPROACH_ENEMY
 				state_timer = 2.0
+				
+				if shielded: invulnerable_melee = true
 		elif state == STATE_HIT:
 			$DreamerBody/Animator.set("parameters/charge_weapon/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 			$DreamerBody/Animator.set("parameters/hit/blend_amount", 1.0)

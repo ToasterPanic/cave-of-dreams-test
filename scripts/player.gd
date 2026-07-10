@@ -272,6 +272,8 @@ func _attack() -> void:
 		for body in hits:
 			if body == self: continue
 			
+			if ("invulnerable_melee" in body) and body.invulnerable_melee: continue
+			
 			if ("health" in body) and (body.health > 0):
 				var pow = Effects.list.hit.pow.instantiate()
 				game.add_child(pow)

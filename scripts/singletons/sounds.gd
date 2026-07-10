@@ -45,6 +45,13 @@ var list = {
 		},
 	},
 	"hit": {
+		"shield_break": {
+			"speed_variation": 0.15,
+			"volume": 0.8,
+			"list": [
+				load("res://sounds/hit/shield_break.mp3"),
+			]
+		},
 		"heavy": {
 			"volume": 0.8,
 			"list": [
