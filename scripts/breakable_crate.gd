@@ -6,6 +6,8 @@ var health = 35
 @onready var camera = game.get_node("PlayerCamera")
 @onready var player = game.get_node("Player")
 
+var currency_amount: float = 10.0
+
 func _ready() -> void:
 	pass
 
@@ -25,6 +27,19 @@ func _physics_process(delta: float) -> void:
 		pow.global_position = global_position
 		
 		pow.play()
+		
+		if currency_amount > 0.0:
+			for i in currency_amount:
+				var object = preload("res://scenes/living/currency.tscn").instantiate()
+				
+				game.add_child(object)
+				object.global_position = global_position
+				
+				object.velocity = Vector3(
+					randf_range(-1, 1),
+					randf_range(-1, 1),
+					randf_range(-1, 1),
+				).normalized() * 5.0
 		
 		queue_free()
 		
