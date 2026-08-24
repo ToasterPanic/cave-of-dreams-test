@@ -61,6 +61,19 @@ var list = {
 				load("res://sounds/licensed/hit/punch_heavy_huge_distorted_04.wav"),
 			]
 		},
+		"wood": {
+			"volume": 0.8,
+			"list": [
+				load("res://sounds/licensed/hit/wood/impact_1.wav"),
+				load("res://sounds/licensed/hit/wood/impact_2.wav"),
+				load("res://sounds/licensed/hit/wood/impact_3.wav"),
+				load("res://sounds/licensed/hit/wood/impact_4.wav"),
+				load("res://sounds/licensed/hit/wood/impact_5.wav"),
+				load("res://sounds/licensed/hit/wood/impact_6.wav"),
+				load("res://sounds/licensed/hit/wood/impact_7.wav"),
+				load("res://sounds/licensed/hit/wood/impact_8.wav"),
+			]
+		},
 		"sword": {
 			"speed_variation": 0.15,
 			"volume": 0.7,
@@ -83,6 +96,13 @@ var list = {
 			load("res://sounds/licensed/hit/slam_attack.wav"),
 		]
 	},
+	"collect_coin": {
+		"speed_variation": 0.1,
+		"volume": 0.5,
+		"list": [
+			load("res://sounds/licensed/collect_coin.wav"),
+		]
+	},
 }
 
 func get_sound_effect(sound_list: Dictionary):
@@ -98,6 +118,8 @@ func get_sound_effect(sound_list: Dictionary):
 ## The sound argument must be either a Sounds.list entry, or an AudioStream.
 func play(sound_player: AudioStreamPlayer3D, sound) -> void:
 	var sound_data
+	
+	if (!sound_player): return
 	
 	if typeof(sound) == TYPE_DICTIONARY:
 		sound_data = sound
@@ -122,4 +144,7 @@ func play(sound_player: AudioStreamPlayer3D, sound) -> void:
 		sound_player.volume_linear = 1
 		
 	sound_player.stream = sound
-	sound_player.play()
+	if sound_player is SoundEffectPlayer:
+		sound_player.start()
+	else:
+		sound_player.play()

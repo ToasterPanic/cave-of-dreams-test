@@ -6,6 +6,8 @@ var health = 35
 @onready var camera = game.get_node("PlayerCamera")
 @onready var player = game.get_node("Player")
 
+var hit_sound_override = Sounds.list.hit.wood
+
 func _ready() -> void:
 	pass
 

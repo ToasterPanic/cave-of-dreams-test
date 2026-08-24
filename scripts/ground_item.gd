@@ -5,13 +5,10 @@ extends CharacterBody3D
 @onready var player = game.get_node("Player")
 
 ## The item that this entity corresponds to.
-var item = {
+@export var item = {
 	"id": "basic_hammer",
 	"cooldown": 0,
 }
-
-func _ready() -> void:
-	pass
 
 func _physics_process(delta: float) -> void:
 	$Body.look_at(player.camera.global_position)

@@ -20,7 +20,7 @@ func _physics_process(delta: float) -> void:
 	
 	if player.global_position.distance_squared_to(global_position) < follow_distance:
 		if player.global_position.distance_squared_to(global_position) < fast_follow_distance:
-			velocity += global_position.direction_to(player.global_position) * delta * 16
+			velocity = global_position.direction_to(player.global_position) * delta * 200
 		else:
 			velocity += global_position.direction_to(player.global_position) * delta * 8
 		
@@ -31,6 +31,15 @@ func _physics_process(delta: float) -> void:
 			
 			particle.global_position = global_position
 			particle.play()
+			
+			var sound = SoundEffectPlayer.new()
+			
+			game.add_child(sound)
+			
+			sound.global_position = global_position
+			sound.delete_on_end = true
+			
+			Sounds.play(sound, Sounds.list.collect_coin)
 			
 			queue_free()
 	else:

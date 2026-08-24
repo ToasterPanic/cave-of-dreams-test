@@ -233,6 +233,7 @@ func _attack() -> void:
 			combo_hits += 1
 			
 			var hit_sound = get_my_weapon_info("hit_sound")
+			if "hit_sound_override" in hit_enemy: hit_sound = hit_enemy.hit_sound_override
 			if hit_sound == null: hit_sound = Sounds.list.hit.heavy
 			
 			Sounds.play($HitEnemy, hit_sound)
