@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://bplhu5rget5ri"
+path="res://.godot/imported/hub.1.map-e92b11b873111670537608bb08718c73.tres"
+
+[deps]
+
+source_file="res://maps/autosave/hub.1.map"
+dest_files=["res://.godot/imported/hub.1.map-e92b11b873111670537608bb08718c73.tres"]
+
+[params]
+

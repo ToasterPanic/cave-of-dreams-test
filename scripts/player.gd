@@ -494,6 +494,9 @@ func _process(delta: float) -> void:
 	elif state == STATE_DODGING:
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 0)
 		
+		if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0):
+			_attack()
+		
 		if state_timer < 0.0:
 			state = STATE_NORMAL
 	elif state == STATE_TUNNEL_TRANSITION:

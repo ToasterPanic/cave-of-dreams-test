@@ -57,6 +57,7 @@ navigation_mesh_source_group=""
 shadow_toggled=""
 entity=""
 enemy=""
+spawnpoint=""
 
 [gui]
 

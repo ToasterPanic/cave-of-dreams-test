@@ -11,6 +11,9 @@ var debug_show_markers = false
 var smooth_camera_movement = false
 var game_master_flow_speed = 1.0
 var developer = OS.is_debug_build() # If in editor, it should be enabled by default.
+var selected
+
+var player_inventory = []
 
 func set_visual_optimization(value: bool): visual_optimization = value
 func set_freecam(value: bool): freecam = value

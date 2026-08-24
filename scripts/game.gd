@@ -29,6 +29,8 @@ var update_timer = 0.1
 ## Game update ticks until UI backgrounds are updated.
 var scribble_timer = 5
 
+var selected_map 
+
 ## The player character.
 @onready var player := $Player
 ## The player camera.
@@ -168,18 +170,11 @@ func _cmd_spawn_class(spawn_class: String) -> void:
 	
 func _cmd_goto_camera() -> void:
 	player.global_position = camera.global_position
-			
-func _ready() -> void:
-	LimboConsole.register_command(_cmd_spawn_class, "spawn_class", "Spawns an entity by spawnclass.")
-	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
-	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
 	
+func _generate() -> void:
 	var rooms = 0
 	var room_goal = 6
 	var set_go_further = false
-	var selected_map = Procgen.maps.test1
-	
-	var player_spawn
 	
 	Global.print("[PROCGEN] Generating rooms... [1/3]")
 	
@@ -187,6 +182,7 @@ func _ready() -> void:
 	var procgen_rooms = []
 	var room_type_index = -1
 	var rooms_left = 0
+	var player_spawn
 	
 	while procgen_rooms.size() < room_goal:
 		procgen_rooms.push_back({
@@ -293,6 +289,37 @@ func _ready() -> void:
 		Global.print("[PROCGEN] Navigation mesh generation is already done! [3/3]")
 	
 	Global.print("[PROCGEN] Generation complete!")
+			
+func _ready() -> void:
+	LimboConsole.register_command(_cmd_spawn_class, "spawn_class", "Spawns an entity by spawnclass.")
+	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
+	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
+	selected_map = preload("res://scenes/maps/hub.tscn")
+	var do_procgen = false
+	
+	var player_spawn
+	
+	if do_procgen:
+		_generate()
+	else:
+		var map = selected_map.instantiate()
+		add_child(map)
+		
+		if map.has_node("CameraZones"):
+			for n in map.get_node("CameraZones").get_children():
+				var pos = n.global_position
+				var rot = n.global_rotation
+				map.get_node("CameraZones").remove_child(n)
+				$CameraZones.add_child(n)
+				
+				n.set_meta("parent_room", map)
+				
+				n.global_position = pos
+				n.global_rotation = rot
+				
+		if map.has_node("PlayerSpawn"):
+			player.global_position = map.get_node("PlayerSpawn").global_position
+			map.get_node("PlayerSpawn").queue_free()
 	
 	if player_spawn: player.global_position = player_spawn.global_position
 

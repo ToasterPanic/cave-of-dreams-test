@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bo6k8jih8vl0u"]
+
+[ext_resource type="Texture2D" uid="uid://bd30io3slumj4" path="res://textures/marker/player_spawn_point.png" id="1_yprcl"]
+
+[node name="PlayerSpawn" type="Sprite3D" unique_id=1741762025 groups=["spawnpoint"]]
+billboard = 1
+texture_filter = 0
+texture = ExtResource("1_yprcl")

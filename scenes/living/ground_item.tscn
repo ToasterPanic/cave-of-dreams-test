@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d0qfcgifylwyr"]
+
+[ext_resource type="Script" uid="uid://dndyhvv24jqb4" path="res://scripts/ground_item.gd" id="1_aoxb3"]
+[ext_resource type="PackedScene" uid="uid://h61jhot2sjto" path="res://scenes/effects/shadow.tscn" id="2_dlmpq"]
+[ext_resource type="Texture2D" uid="uid://h0m123dkbf80" path="res://textures/breakable_crate.png" id="3_kito0"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_b4oae"]
+height = 0.4883423
+radius = 0.24804688
+
+[node name="GroundItem" type="CharacterBody3D" unique_id=393738189]
+collision_layer = 2
+collision_mask = 6
+script = ExtResource("1_aoxb3")
+
+[node name="Shadow" parent="." unique_id=1110338895 instance=ExtResource("2_dlmpq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1791576244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0063171387, 0)
+shape = SubResource("CylinderShape3D_b4oae")
+
+[node name="Body" type="Sprite3D" parent="." unique_id=1136011871]
+pixel_size = 0.03
+shaded = true
+texture_filter = 0
+texture = ExtResource("3_kito0")

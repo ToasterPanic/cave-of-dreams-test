@@ -100,7 +100,7 @@ light_specular = 0.0
 omni_range = 4096.0
 omni_attenuation = 0.0
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1201448850]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1201448850 groups=["spawnpoint"]]
 collision_mask = 5
 script = ExtResource("1_yqjtg")
 
@@ -391,3 +391,5 @@ navigation_mesh = SubResource("NavigationMesh_p57ef")
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=303718324]
 stream = ExtResource("9_0tnpc")
 volume_db = -18.0
+autoplay = true
+bus = &"Music"
