@@ -16,6 +16,9 @@
 [ext_resource type="Texture2D" uid="uid://ciupay1my34bc" path="res://textures/ui/health_3.png" id="11_trtic"]
 [ext_resource type="Texture2D" uid="uid://csm7l1bm7cr2x" path="res://textures/ui/health_4.png" id="12_ir15t"]
 [ext_resource type="Texture2D" uid="uid://cc13ua30q6mrx" path="res://textures/ui/stamina_1.png" id="13_ir15t"]
+[ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="16_rysoc"]
+[ext_resource type="Texture2D" uid="uid://dauoebs801ngm" path="res://addons/super_awesome_input_icons/textures/keyboard/question.png" id="17_264po"]
+[ext_resource type="Script" uid="uid://b2maxk5g6yb0i" path="res://addons/super_awesome_input_icons/classes/input_icon_texture_rect.gd" id="18_1kice"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
 auto_exposure_scale = 0.3
@@ -58,6 +61,9 @@ shader_parameter/pixel_size = 0.08
 shader_parameter/alpha = 0.0
 shader_parameter/height = -1.0
 shader_parameter/disable_pixel = true
+
+[sub_resource type="LabelSettings" id="LabelSettings_264po"]
+outline_size = 2
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_p57ef"]
 geometry_source_geometry_mode = 1
@@ -384,6 +390,71 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 1
 color = Color(0, 0, 0, 0)
+
+[node name="GroundItemTooltip" type="PanelContainer" parent="UI" unique_id=1006053460]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Flow" type="HBoxContainer" parent="UI/GroundItemTooltip" unique_id=480635268]
+custom_minimum_size = Vector2(128, 0)
+custom_maximum_size = Vector2(256, -1)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="UI/GroundItemTooltip/Flow" unique_id=142597365]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("16_rysoc")
+
+[node name="Info" type="VBoxContainer" parent="UI/GroundItemTooltip/Flow" unique_id=217872696]
+layout_mode = 2
+
+[node name="Text" type="RichTextLabel" parent="UI/GroundItemTooltip/Flow/Info" unique_id=625426746]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+bbcode_enabled = true
+text = "0 test test2 test"
+fit_content = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info" unique_id=1749007788]
+layout_mode = 2
+
+[node name="EquipTooltip" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer" unique_id=1775492129]
+layout_mode = 2
+
+[node name="Text2" type="Label" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=692802478]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "PICK UP"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=567200796]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "interact"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="EquipTooltip2" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer" unique_id=1283682857]
+layout_mode = 2
+
+[node name="Text2" type="Label" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=946205352]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "EQUIP"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=1434261852]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "alternate_interact"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
 [node name="Navmesh" type="NavigationRegion3D" parent="." unique_id=143990250]
 navigation_mesh = SubResource("NavigationMesh_p57ef")

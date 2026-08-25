@@ -566,6 +566,24 @@ func _process(delta: float) -> void:
 				
 				if hit_position: 
 					$HitCollision.look_at(hit_position)
+					
+					var hit_object = $CursorFinder.get_collider()
+					if "interact_text" in hit_object:
+						print("test")
+						
+					var ground_item_tooltip = game.get_node("UI/GroundItemTooltip")
+					
+					if "ground_item" in hit_object:
+						ground_item_tooltip.visible = true
+						ground_item_tooltip.position = mouse_pos
+						ground_item_tooltip.get_node("Flow/Info/Text").text = "[font size=28]%s[/font]\n" % [ hit_object.item.id ]
+					
+						if Input.is_action_just_pressed("interact"):
+							hit_object.pick_up()
+						elif Input.is_action_just_pressed("alternate_interact"):
+							hit_object.equip()
+					else:
+						ground_item_tooltip.visible = false
 			
 			if get_my_weapon_info("ranged_weapon") or !$CursorFinder.is_colliding() or (!is_on_floor() and Input.is_action_pressed("alternate")):
 				if !get_my_weapon_info("ranged_weapon") and !is_on_floor() and Input.is_action_pressed("alternate"): $DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 1.0)

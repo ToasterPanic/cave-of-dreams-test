@@ -2,12 +2,18 @@ extends CharacterBody3D
 
 var health = 35
 
-@onready var game = get_parent().get_parent()
+@onready var game = get_tree().current_scene
 @onready var camera = game.get_node("PlayerCamera")
 @onready var player = game.get_node("Player")
 
 var hit_sound_override = Sounds.list.hit.wood
 var currency_amount: float = 10.0
+var item_contents: Array = [
+	{
+		"id": "basic_hammer",
+		"cooldown": 0,
+	}
+]
 
 func _ready() -> void:
 	pass
@@ -41,6 +47,21 @@ func _physics_process(delta: float) -> void:
 					randf_range(-1, 1),
 					randf_range(-1, 1),
 				).normalized() * 5.0
+		
+		if item_contents.size() > 0:
+			for item in item_contents:
+				var object = preload("res://scenes/living/ground_item.tscn").instantiate()
+				
+				object.item = item
+				
+				game.add_child(object)
+				object.global_position = global_position
+				
+				object.velocity = Vector3(
+					randf_range(-1, 1),
+					randf_range(-1, 1),
+					randf_range(-1, 1),
+				)
 		
 		queue_free()
 		

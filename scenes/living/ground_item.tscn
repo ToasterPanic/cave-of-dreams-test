@@ -21,7 +21,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0063171387, 0)
 shape = SubResource("CylinderShape3D_b4oae")
 
 [node name="Body" type="Sprite3D" parent="." unique_id=1136011871]
+modulate = Color(0, 0.4666667, 1, 1)
 pixel_size = 0.03
-shaded = true
 texture_filter = 0
 texture = ExtResource("3_kito0")

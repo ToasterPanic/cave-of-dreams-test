@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" uid="uid://d0qfcgifylwyr" path="res://scenes/living/ground_item.tscn" id="16_vloid"]
 [ext_resource type="PackedScene" uid="uid://bg0rm8la3m7rt" path="res://scenes/living/currency.tscn" id="17_ferqe"]
 [ext_resource type="PackedScene" uid="uid://dgn0q2dkbr744" path="res://scenes/marker/proc_player_spawn.tscn" id="18_p2qn5"]
+[ext_resource type="Texture2D" uid="uid://bb0eryt7p8gw7" path="res://textures/map_decal/shop_logo.png" id="19_27oxy"]
+[ext_resource type="PackedScene" uid="uid://6tf0l7aa1v3s" path="res://scenes/prefabs/store_door.tscn" id="20_7dhfe"]
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="22_2chwa"]
 [ext_resource type="PackedScene" uid="uid://dnoda1mdtnx6k" path="res://scenes/prefabs/lantern.tscn" id="23_yx0g6"]
 
@@ -301,10 +303,18 @@ shape = SubResource("ConvexPolygonShape3D_va8xm")
 
 [node name="Props" type="Node3D" parent="Map" unique_id=536157616 groups=["navigation_mesh_source_group"]]
 
-[node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("22_2chwa")]
+[node name="Door" parent="Map/Props" unique_id=1788537513 instance=ExtResource("20_7dhfe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.5, -1.25)
 
-[node name="Lantern" parent="." unique_id=1051156058 instance=ExtResource("23_yx0g6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.802057, 1.397852, 0.36293578)
+[node name="Lantern" parent="Map/Props" unique_id=1051156058 instance=ExtResource("23_yx0g6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.802057, 1.397852, 0.3629358)
+
+[node name="Decal" type="Decal" parent="Map/Props" unique_id=1406176209]
+transform = Transform3D(1, 0, 0, 0, 1.3907092e-07, -1, 0, 1, 1.3907092e-07, -5.25, 3.5, -0.25000003)
+size = Vector3(4, 1, 1)
+texture_albedo = ExtResource("19_27oxy")
+
+[node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("22_2chwa")]
 
 [node name="BreakableCrate" parent="." unique_id=393738189 instance=ExtResource("15_wi3kj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.080158, 2.5, 4.4881883)
