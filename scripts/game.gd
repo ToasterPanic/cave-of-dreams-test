@@ -202,7 +202,11 @@ func select_window(window: Control = null) -> void:
 	for n in windows:
 		n.visible = n == window
 		
-	if window == $UI/Inventory: _update_inventory_ui()
+	if window == $UI/Inventory: 
+		_update_inventory_ui()
+		player.state = player.STATE_MOVE_TO_POINT
+	elif player.state == player.STATE_MOVE_TO_POINT:
+		player.state = player.STATE_NORMAL
 		
 	$UI/Hotbar.visible = !current_window
 
