@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dnf0ueann8hfr"]
+
+[ext_resource type="Script" uid="uid://ba506ntt2rs2" path="res://scripts/ui/inventory_item_button.gd" id="1_1srfs"]
+[ext_resource type="Texture2D" uid="uid://c4jowqvoxibh2" path="res://textures/ui/item_background_2.png" id="2_qydy5"]
+[ext_resource type="Texture2D" uid="uid://d1abd236mlb6" path="res://textures/weapons/inhands/basic_hammer.png" id="3_eworp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ca42v"]
+bg_color = Color(0, 0, 0, 0)
+
+[node name="ItemButton" type="Button" unique_id=1888094213]
+custom_minimum_size = Vector2(64, 64)
+custom_maximum_size = Vector2(64, 64)
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ca42v")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ca42v")
+script = ExtResource("1_1srfs")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1569677810]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_qydy5")
+stretch_mode = 5
+
+[node name="Sprite" type="TextureRect" parent="." unique_id=511065380]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_eworp")
+stretch_mode = 5
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

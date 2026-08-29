@@ -11,3 +11,6 @@ extends Node3D
 
 # Hide the icon in-game
 func _ready() -> void: $Icon.visible = false
+
+func _process(delta: float) -> void:
+	if !Engine.is_editor_hint(): return

@@ -8,10 +8,10 @@ const distance_to_allow_interaction: float = 2.0 * 2.0
 const ground_item: bool = true
 
 ## The item that this entity corresponds to.
-@export var item = {
+@export var item: GameItem = GameItem.new({
 	"id": "basic_hammer",
 	"cooldown": 0,
-}
+})
 
 func equip() -> void:
 	var old_item = item
@@ -23,6 +23,8 @@ func equip() -> void:
 	player.set_weapon(old_item)
 	
 func pick_up() -> void:
+	Global.player_inventory.push_front(item)
+	
 	queue_free()
 	
 func _physics_process(delta: float) -> void:
@@ -33,7 +35,9 @@ func _physics_process(delta: float) -> void:
 		$Body.shaded = false
 	else:
 		$Body.shaded = true
-	
+		
+	$Body.texture = load("res://textures/weapons/inhands/" + item.id + ".png")
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	else:

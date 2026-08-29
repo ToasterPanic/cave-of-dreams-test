@@ -29,7 +29,10 @@ var update_timer = 0.1
 ## Game update ticks until UI backgrounds are updated.
 var scribble_timer = 5
 
-var selected_map 
+var currency_counter_timer = 1.0
+
+var selected_map = Global.selected_map
+var current_selected_interact
 
 ## The player character.
 @onready var player := $Player
@@ -50,6 +53,78 @@ const max_room_attempts := 3
 ## Unimplemented. Max amount of room attempts over the whole map until it entirely restarts. 
 const max_failures_before_panic := 20
 
+func _update_inventory_ui() -> void:
+	var ui_children = $UI/Inventory/Box/Inventory.get_children()
+	
+	for item in Global.player_inventory:
+		var button = ui_children.find_custom(func(n): return (n.weapon == item))
+		
+		if button != -1: continue
+		
+		button = preload("res://scenes/ui/inventory_item_button.tscn").instantiate()
+		button.weapon = item
+		button.started = true
+		_attach_hover_detection(button)
+		
+		$UI/Inventory/Box/Inventory.add_child(button)
+		
+	for button in ui_children:
+		var item = Global.player_inventory.find_custom(func(n): return (button.weapon == n))
+		
+		if item != -1: continue
+		
+		button.queue_free()
+		
+	ui_children = $UI/Inventory/Box/Equipped.get_children()
+	
+	for item in player.slots:
+		var button = ui_children.find_custom(func(n): return (n.weapon == item))
+		
+		if button != -1: continue
+		
+		button = preload("res://scenes/ui/inventory_item_button.tscn").instantiate()
+		button.weapon = item
+		button.started = true
+		button.in_inventory = false
+		_attach_hover_detection(button)
+		
+		$UI/Inventory/Box/Equipped.add_child(button)
+		
+	for button in ui_children:
+		var item = player.slots.find_custom(func(n): return (button.weapon == n))
+		
+		if item != -1: continue
+		
+		button.queue_free()
+		
+	ui_children = $UI/Hotbar/Items/List.get_children()
+	
+	var i = 0
+	
+	for item in player.slots:
+		var button = ui_children.find_custom(func(n): return (n.weapon == item))
+		
+		if button != -1: continue
+		
+		button = preload("res://scenes/ui/item_button.tscn").instantiate()
+		button.weapon = item
+		button.player = player
+		
+		print(item)
+		
+		$UI/Hotbar/Items/List.add_child(button)
+		
+		button.started = true
+		
+	for button in ui_children:
+		if player.slots.size() <= i: 
+			button.queue_free()
+			continue
+			
+		button.weapon = player.slots[i]
+		
+		i += 1
+
 func populate_room(room) -> void:
 	if "populated" in room: return
 	
@@ -63,7 +138,7 @@ func populate_room(room) -> void:
 			if n.spawn_class: enemy = Procgen.create_npc_by_class(Procgen.spawn_classes[n.spawn_class])
 			elif n.spawn_enemy: enemy = Global.enemies[n.spawn_enemy].instantiate()
 			
-			enemy.awake = false
+			if "awake" in enemy: enemy.awake = false
 			
 			$Entities.add_child(enemy)
 			
@@ -74,6 +149,44 @@ func populate_room(room) -> void:
 	room.populated = true
 	
 	Global.devprint("          Success!")
+
+var hovered_elements = []
+
+func _hover_detect_mouse_entered(node: Control) -> void:
+	if hovered_elements.has(node): return
+	
+	print("HOVER")
+	
+	hovered_elements.push_back(node)
+	
+func _hover_detect_mouse_exited(node: Control) -> void:
+	if !hovered_elements.has(node): return
+	
+	print("UNHOVER")
+	
+	hovered_elements.erase(node)
+
+func _attach_hover_detection(node: Control) -> void:
+	node.mouse_entered.connect(func():  _hover_detect_mouse_entered(node))
+	node.mouse_exited.connect(func(): _hover_detect_mouse_exited(node))
+
+var current_window: Control:
+	get:
+		for n in windows:
+			if n.visible: return n
+		
+		return null
+
+@onready var windows = [
+	$UI/Inventory
+]
+
+## Opens a specific window, or closes if window == null
+func select_window(window: Control = null) -> void:
+	for n in windows:
+		n.visible = n == window
+		
+	$UI/Hotbar.visible = !current_window
 
 ## Picks the next room based on room weights and special rooms.
 func _procgen_pick_room(selected_map, room: int) -> Resource:
@@ -173,7 +286,7 @@ func _cmd_goto_camera() -> void:
 	
 func _generate() -> void:
 	var rooms = 0
-	var room_goal = 6
+	var room_goal = selected_map.length
 	var set_go_further = false
 	
 	Global.print("[PROCGEN] Generating rooms... [1/3]")
@@ -246,7 +359,7 @@ func _generate() -> void:
 				if body == player: 
 					aggro_zone.queue_free()
 					
-					for n in room.enemies: n.awake = true 
+					for n in room.enemies: if "awake" in n: n.awake = true 
 					
 					for n in procgen_item.get_node("Tunnels").get_children():
 						clear_on_combat_ended.push_front(n)
@@ -287,6 +400,8 @@ func _generate() -> void:
 		Global.print("[PROCGEN] Navigation mesh generation finished!")
 	else:
 		Global.print("[PROCGEN] Navigation mesh generation is already done! [3/3]")
+		
+	populate_room(procgen_map[0]) 
 	
 	Global.print("[PROCGEN] Generation complete!")
 			
@@ -294,8 +409,9 @@ func _ready() -> void:
 	LimboConsole.register_command(_cmd_spawn_class, "spawn_class", "Spawns an entity by spawnclass.")
 	LimboConsole.register_command(_cmd_spawn, "spawn", "Spawns an entity by name.")
 	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
-	selected_map = preload("res://scenes/maps/hub.tscn")
-	var do_procgen = false
+	var do_procgen = !(selected_map is PackedScene)
+	
+	print(selected_map)
 	
 	var player_spawn
 	
@@ -322,6 +438,11 @@ func _ready() -> void:
 			map.get_node("PlayerSpawn").queue_free()
 	
 	if player_spawn: player.global_position = player_spawn.global_position
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("inventory"):
+		if current_window == $UI/Inventory: select_window()
+		elif selected_map is PackedScene: select_window($UI/Inventory)
 
 var current_room_entry = null
 			
@@ -373,6 +494,18 @@ func _process(delta: float) -> void:
 		
 		i += 1
 		
+	currency_counter_timer -= delta
+	
+	if currency_counter_timer < 0.0:
+		$UI/CurrencyCounter.offset_transform_position.x += delta * 128
+	else:
+		$UI/CurrencyCounter.offset_transform_position.x = 0
+		$UI/CurrencyCounter/Label.text = str(floori(Global.player_currency)) + " COINS"
+	
+	$UI/CurrencyCounter.offset_transform_scale.x = lerp($UI/CurrencyCounter.offset_transform_scale.x, 1.0, delta * 4)
+	$UI/CurrencyCounter.offset_transform_scale.y = lerp($UI/CurrencyCounter.offset_transform_scale.y, 1.0, delta * 4)
+	$UI/CurrencyCounter.offset_transform_rotation = lerp($UI/CurrencyCounter.offset_transform_rotation, 0.0, delta * 4)
+		
 	#$UI/Hotbar/Bars/Stamina/Bar.value = player.stamina
 	
 	"""var stamina_child_count = $UI/Hotbar/Bars/Stamina.get_children().size()
@@ -385,12 +518,65 @@ func _process(delta: float) -> void:
 		if scribble_timer == 0: n.texture_progress = stamina_sprites[randi_range(0, stamina_sprites.size() - 1)]
 		
 		i += 1"""
+						
+	var item_tooltip = $UI/ItemTooltip
+	
+	var hit_object = $Player/CursorFinder.get_collider()
+	
+	var from = camera.project_ray_origin(player.mouse_pos)
+	var to = camera.project_ray_normal(player.mouse_pos) * 256
+	
+	$Player/InteractFinder.global_position = from
+	$Player/InteractFinder.target_position = to
+	$Player/InteractFinder.force_raycast_update()
+	
+	var hit_interact_object = $Player/InteractFinder.get_collider()
+	
+	var item_tooltip_item
+	
+	if hit_interact_object and ("interact" in hit_interact_object) and (
+		hit_interact_object.max_range > hit_interact_object.global_position.distance_to(player.global_position)
+	):
+		if current_selected_interact != hit_interact_object: 
+			if current_selected_interact: current_selected_interact.selection_exited.emit()
+			
+			current_selected_interact = hit_interact_object
+			current_selected_interact.selection_entered.emit()
+			
+		if Input.is_action_just_pressed("interact"):
+			hit_interact_object.interact.emit()
+	else:
+		if current_selected_interact: current_selected_interact.selection_exited.emit()
+		current_selected_interact = null
+		
+	if hit_object and ("ground_item" in hit_object):
+		item_tooltip_item = hit_object.item
+		
+	for n in hovered_elements:
+		if !("inventory_item_button" in n): continue
+		
+		item_tooltip_item = n.weapon
+		break
+	
+	if item_tooltip_item:
+		item_tooltip.visible = true
+		item_tooltip.position = player.mouse_pos
+		item_tooltip.get_node("Flow/Info/Text").text = "[font size=28]%s[/font]\n" % [ item_tooltip_item.id ]
+	
+		if Input.is_action_just_pressed("interact"):
+			hit_object.pick_up()
+		elif Input.is_action_just_pressed("alternate_interact"):
+			hit_object.equip()
+	else:
+		item_tooltip.visible = false
 	
 	if scribble_timer == 0: scribble_timer = 5
 	
 	if update_timer <= 0:
 		update_timer = 0.1
 		scribble_timer -= 1
+		
+		_update_inventory_ui()
 		
 		# This is all the stuff that removes barriers when combat ends in a room
 		if clear_on_combat_ended.size() > 0:
@@ -411,8 +597,6 @@ func _process(delta: float) -> void:
 				n.get_node("Background").texture = item_background_sprites[randi_range(0, item_background_sprites.size() - 1)]
 		
 		$UI/FPS.text = str(Engine.get_frames_per_second()) + " FPS"
-		
-		var item_buttons = $UI/Hotbar/Items/List.get_children()
 		
 		var current_camera_zone = $PlayerCamera.current_zone
 		
@@ -448,22 +632,6 @@ func _process(delta: float) -> void:
 					n.item.visible = false
 				else:
 					n.item.visible = true
-				
-		i = 0
-		
-		for n in player.slots:
-			if item_buttons.size() <= i:
-				var button = preload("res://scenes/ui/item_button.tscn").instantiate()
-				button.weapon = player.slots[i]
-				button.player = player
-				
-				$UI/Hotbar/Items/List.add_child(button)
-				
-				button.started = true
-			elif item_buttons[i].weapon != player.slots[i]:
-				item_buttons[i].weapon = player.slots[i]
-				
-			i += 1
 			
 		var status_buttons = $UI/Statuses.get_children()
 		

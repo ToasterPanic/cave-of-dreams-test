@@ -5,7 +5,7 @@ extends CharacterBody3D
 @onready var player = game.get_node("Player")
 
 ## The amount of currency in this.
-var amount: float = 1.0
+var amount: int = 1
 
 var physics_only_timer: float = 0.5
 
@@ -19,6 +19,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	$Body.look_at(player.camera.global_position)
 	$Body.rotation.x = 0
+	
+	$Body.modulate = Global.currency_sizes[amount]
 	
 	if physics_only_timer <= 0.0 and (player.global_position.distance_squared_to(global_position) < follow_distance):
 		if player.global_position.distance_squared_to(global_position) < fast_follow_distance:
@@ -42,6 +44,13 @@ func _physics_process(delta: float) -> void:
 			sound.delete_on_end = true
 			
 			Sounds.play(sound, Sounds.list.collect_coin)
+			
+			game.currency_counter_timer = 2.0
+			game.get_node("UI/CurrencyCounter").offset_transform_scale.x = 1.25
+			game.get_node("UI/CurrencyCounter").offset_transform_scale.y = 1.25
+			game.get_node("UI/CurrencyCounter").offset_transform_rotation = randf_range(-0.2, 0.2)
+			
+			Global.player_currency += amount
 			
 			queue_free()
 	else:

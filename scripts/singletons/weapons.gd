@@ -10,12 +10,12 @@ extends Node
 # Stamina restorer
 #
 
-func _adrenaline_use(player: CharacterBody3D, slot: Dictionary):
+func _adrenaline_use(player: CharacterBody3D, slot: GameItem):
 	player.health = 200
 	
 	return true
 
-func _health_stim_use(player: CharacterBody3D, slot: Dictionary):
+func _health_stim_use(player: CharacterBody3D, slot: GameItem):
 	player.heal(45, false)
 	
 	return true

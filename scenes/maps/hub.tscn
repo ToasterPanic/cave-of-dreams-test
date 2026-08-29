@@ -17,8 +17,11 @@
 [ext_resource type="PackedScene" uid="uid://bg0rm8la3m7rt" path="res://scenes/living/currency.tscn" id="17_ferqe"]
 [ext_resource type="PackedScene" uid="uid://dgn0q2dkbr744" path="res://scenes/marker/proc_player_spawn.tscn" id="18_p2qn5"]
 [ext_resource type="Texture2D" uid="uid://bb0eryt7p8gw7" path="res://textures/map_decal/shop_logo.png" id="19_27oxy"]
+[ext_resource type="Script" uid="uid://b4barln3b0qjw" path="res://scripts/prefabs/world_map.gd" id="19_vkds1"]
 [ext_resource type="PackedScene" uid="uid://6tf0l7aa1v3s" path="res://scenes/prefabs/store_door.tscn" id="20_7dhfe"]
+[ext_resource type="Texture2D" uid="uid://oprxfcb2ymfp" path="res://textures/world_map.png" id="21_2jq8d"]
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="22_2chwa"]
+[ext_resource type="Script" uid="uid://mexuklilegsg" path="res://scripts/interact_zone.gd" id="22_bjggk"]
 [ext_resource type="PackedScene" uid="uid://dnoda1mdtnx6k" path="res://scenes/prefabs/lantern.tscn" id="23_yx0g6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wiqw0"]
@@ -180,6 +183,9 @@ points = PackedVector3Array(5.5, 3.5, -2.5, 5.5, 1, -2.5, 5, 3.5, -2.5, 5, 1, -2
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_va8xm"]
 points = PackedVector3Array(3.5, 1, 1.5, 3.5, 0, 1.5, 2.5, 1, 1.5, 2.5, 0, 1.5, 3.5, 1, -0.5, 3.5, 0, -0.5, 2.5, 1, -0.5, 2.5, 0, -0.5)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_bjggk"]
+size = Vector3(4, 2, 0.5)
+
 [node name="Hub" type="Node3D" unique_id=1898621031]
 
 [node name="PlayerSpawn" parent="." unique_id=2054091961 instance=ExtResource("18_p2qn5")]
@@ -316,6 +322,25 @@ texture_albedo = ExtResource("19_27oxy")
 
 [node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("22_2chwa")]
 
+[node name="WorldMap" type="Sprite3D" parent="." unique_id=1853133239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.5)
+pixel_size = 0.0625
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("21_2jq8d")
+script = ExtResource("19_vkds1")
+
+[node name="InteractArea" type="Area3D" parent="WorldMap" unique_id=1607525342]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("22_bjggk")
+metadata/_custom_type_script = "uid://mexuklilegsg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldMap/InteractArea" unique_id=567912794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
+shape = SubResource("BoxShape3D_bjggk")
+
 [node name="BreakableCrate" parent="." unique_id=393738189 instance=ExtResource("15_wi3kj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.080158, 2.5, 4.4881883)
 
@@ -345,3 +370,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.132087, 2.5, 5.059486)
 
 [node name="Currency8" parent="." unique_id=1740066273 instance=ExtResource("17_ferqe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.632087, 2.5, 4.059486)
+
+[connection signal="interact" from="WorldMap/InteractArea" to="WorldMap" method="_on_interact_area_interact"]
+[connection signal="selection_entered" from="WorldMap/InteractArea" to="WorldMap" method="_on_interact_area_selection_entered"]
+[connection signal="selection_exited" from="WorldMap/InteractArea" to="WorldMap" method="_on_interact_area_selection_exited"]

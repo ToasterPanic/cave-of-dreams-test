@@ -13,7 +13,19 @@ var game_master_flow_speed = 1.0
 var developer = OS.is_debug_build() # If in editor, it should be enabled by default.
 var selected
 
+var uuid_counter = 0
+
 var player_inventory = []
+var player_currency = 0
+var selected_map = preload("res://scenes/maps/hub.tscn")
+
+var currency_sizes: Dictionary = {
+	1: Color.hex(0xf2ff00FF),
+	5: Color.hex(0xFFA100FF),
+	10: Color.hex(0x00F7FFFF),
+	100: Color.hex(0x000DFFFF),
+	1000: Color.hex(0xE600FFFF)
+}
 
 func set_visual_optimization(value: bool): visual_optimization = value
 func set_freecam(value: bool): freecam = value
@@ -67,6 +79,7 @@ func profile_calculate(array: Array[int], name: String) -> void:
 	print("[" + name + "] Total time: " + str(array[array.size() - 1] - array[0]) + "usec")
 
 const enemies = {
+	"breakable_crate": preload("res://scenes/living/breakable_crate.tscn"),
 	"dreamer": preload("res://scenes/dreamer.tscn"),
 	"slime": preload("res://scenes/living/slime.tscn")
 }

@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://dyd5xjgr7hajt" path="res://scenes/marker/pitfall.tscn" id="15_5uim0"]
 [ext_resource type="PackedScene" uid="uid://beax23vfh46yx" path="res://scenes/marker/pitfall_return_marker.tscn" id="16_ba18g"]
 [ext_resource type="PackedScene" uid="uid://bpkg5vy54815e" path="res://scenes/marker/procedural_start.tscn" id="16_c528b"]
+[ext_resource type="PackedScene" uid="uid://d2v1prhy01lcv" path="res://scenes/marker/procgen_spawn.tscn" id="18_ba18g"]
 [ext_resource type="PackedScene" uid="uid://bxnxusr283opg" path="res://scenes/marker/room_collision_procgen.tscn" id="18_j6ml3"]
 [ext_resource type="PackedScene" uid="uid://djvj11avwyffr" path="res://scenes/world_environments/caves1.tscn" id="19_0urrx"]
 
@@ -428,40 +429,43 @@ transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.3420
 [node name="blockbench_export3" parent="Map/Props" unique_id=274342244 instance=ExtResource("13_25wqe")]
 transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 5.959009, 0.49367946, -3.4076488)
 
+[node name="blockbench_export4" parent="Map/Props" unique_id=1509742770 instance=ExtResource("13_25wqe")]
+transform = Transform3D(-0.819152, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, -0.819152, 13.209009, 0.49367946, 1.8423512)
+
 [node name="Lantern" parent="Map/Props" unique_id=1051156058 instance=ExtResource("14_nahdp")]
 transform = Transform3D(0.84574646, 0, -0.533585, 0, 1, 0, 0.533585, 0, 0.84574646, 12.397748, 0.9999094, -4.0535154)
 
 [node name="WaterTexture" parent="Map/Props" unique_id=110360546 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 0.5, -3, -11)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture3" parent="Map/Props" unique_id=725083859 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 6.5, -3, -11)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture4" parent="Map/Props" unique_id=1000218007 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 12.5, -3, -11)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture7" parent="Map/Props" unique_id=1891593721 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-8.395972e-08, -0.017835759, 0.9982313, -1.4192327e-07, -0.29946938, -0.05945253, 1, -4.3999158e-08, 7.537352e-08, 15.418917, -2.1196637, -11)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture8" parent="Map/Props" unique_id=411355997 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-8.395972e-08, -0.017835759, 0.9982313, -1.4192327e-07, -0.29946938, -0.05945253, 1, -4.3999158e-08, 7.537352e-08, 15.418917, -2.1196637, -5)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture2" parent="Map/Props" unique_id=2146553839 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 0.5, -3, -5)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture5" parent="Map/Props" unique_id=459149740 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 6.5, -3, -5)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="WaterTexture6" parent="Map/Props" unique_id=1343406903 instance=ExtResource("14_cdqam")]
 transform = Transform3D(-4.371139e-08, -1, -7.54979e-08, 0, 7.54979e-08, -1, 1, -4.371139e-08, -3.300118e-15, 12.5, -3, -5)
-frame_progress = 0.85145867
+frame_progress = 0.83128506
 
 [node name="AreaLight3D" type="AreaLight3D" parent="Map/Props" unique_id=2044913709]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 7, -3.5, -6.5)
@@ -485,6 +489,26 @@ shape = SubResource("BoxShape3D_funib")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 19.25, -11.75)
 
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
+
+[node name="Spawn" parent="Spawns" unique_id=1185500058 instance=ExtResource("18_ba18g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 1, 2)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="Spawn2" parent="Spawns" unique_id=466579615 instance=ExtResource("18_ba18g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, 1.5)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="Spawn3" parent="Spawns" unique_id=1911416874 instance=ExtResource("18_ba18g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1, -5)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="Spawn4" parent="Spawns" unique_id=1249568343 instance=ExtResource("18_ba18g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1, -5.5)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("16_c528b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -3.25)

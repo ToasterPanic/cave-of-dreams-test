@@ -1,6 +1,6 @@
 extends Button
 
-var weapon = null
+var weapon: GameItem
 var player = null
 var started = false
 

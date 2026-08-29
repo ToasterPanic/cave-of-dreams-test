@@ -4,6 +4,7 @@ extends Node
 var maps = {
 	"test1": {
 		"fancy_name": "Test 1",
+		"length": 12,
 		"rooms": [
 			{
 				"name": "straights",
@@ -24,14 +25,45 @@ var maps = {
 		],
 		"special_rooms": [
 			{
-				"name": "testroom",
+				"name": "start",
 				"index": 0,
 				"scenes": [
 					preload("res://scenes/procgens/test1/start_room_1.tscn")
 				]
+			},
+			
+			{
+				"name": "middle_loot",
+				"index": 1,
+				"scenes": [
+					preload("res://scenes/procgens/test1/mid_loot_room_1.tscn")
+				]
 			}
 		]
 	}
+}
+
+var crate_loot_tables = {
+	"junky": {
+		"currency_minimum": 6,
+		"currency_maximum": 20,
+		"items": []
+	},
+	"mid_1": {
+		"currency_minimum": 1000,
+		"currency_maximum": 2000,
+		"items": [
+			{
+				"id": "basic_hammer",
+				"chance": 3
+			},
+			{
+				"id": "basic_handcannon",
+				"chance": 1
+			}
+		],
+		"item_count": 1,
+	},
 }
 
 var spawn_classes = {
@@ -60,6 +92,22 @@ var spawn_classes = {
 		},
 		#"custom_function": func(npc): Global.print("Hello world!")
 	},
+	"loot_crate_junky": {
+		"spawned": Global.enemies.breakable_crate,
+		"set_random": {},
+		"set": {
+			"loot_table": crate_loot_tables.junky,
+		},
+		#"custom_function": func(npc): Global.print("Hello world!")
+	},
+	"loot_crate_mid_1": {
+		"spawned": Global.enemies.breakable_crate,
+		"set_random": {},
+		"set": {
+			"loot_table": crate_loot_tables.mid_1,
+		},
+		#"custom_function": func(npc): Global.print("Hello world!")
+	},
 	"slime": {
 		"spawned": Global.enemies.slime,
 	}
@@ -85,3 +133,19 @@ func create_npc_by_class(spawn_class):
 	if "custom_function" in spawn_class: spawn_class.custom_function.call(npc)
 	
 	return npc
+	
+func _ready() -> void:
+	for loot_table in crate_loot_tables.values():
+		if !("items" in loot_table): continue
+		
+		var compiled_item_table = []
+		
+		for item in loot_table.items:
+			var i = 0
+			
+			while i < item.chance:
+				compiled_item_table.push_front(item)
+				
+				i += 1
+				
+		loot_table.compiled_items = compiled_item_table

@@ -77,6 +77,8 @@ func _physics_process(delta: float) -> void:
 	if camera_point:
 		fov = camera_point.fov
 		
+		if game.get_node("UI/Inventory").visible: fov /= 2.0
+		
 		if camera_point.camera_zone_type == camera_point.CameraZoneType.MOVING:
 			var goal_position = player.get_node("Collision").global_position + offset  
 	

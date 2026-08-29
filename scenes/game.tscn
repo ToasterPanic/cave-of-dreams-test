@@ -62,8 +62,14 @@ shader_parameter/alpha = 0.0
 shader_parameter/height = -1.0
 shader_parameter/disable_pixel = true
 
+[sub_resource type="LabelSettings" id="LabelSettings_nyih0"]
+font_size = 32
+
 [sub_resource type="LabelSettings" id="LabelSettings_264po"]
 outline_size = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_rhjac"]
+font_size = 32
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_p57ef"]
 geometry_source_geometry_mode = 1
@@ -142,6 +148,12 @@ target_position = Vector3(0, -16, 0)
 visible = false
 target_position = Vector3(0, -16, 0)
 collision_mask = 251
+
+[node name="InteractFinder" type="RayCast3D" parent="Player" unique_id=2131658528]
+visible = false
+target_position = Vector3(0, -16, 0)
+collision_mask = 48
+collide_with_areas = true
 
 [node name="WeaponWoosh" parent="Player" unique_id=1983626725 instance=ExtResource("7_gee14")]
 unit_size = 35.0
@@ -373,11 +385,6 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(-4, -4)
 alignment = 2
 
-[node name="FPS" type="Label" parent="UI" unique_id=21855276]
-offset_right = 40.0
-offset_bottom = 23.0
-text = "120 FPS"
-
 [node name="FadeEffect" type="ColorRect" parent="UI" unique_id=96628984]
 z_index = 2
 material = SubResource("ShaderMaterial_gee14")
@@ -391,25 +398,75 @@ size_flags_vertical = 4
 mouse_filter = 1
 color = Color(0, 0, 0, 0)
 
-[node name="GroundItemTooltip" type="PanelContainer" parent="UI" unique_id=1006053460]
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="Inventory" type="PanelContainer" parent="UI" unique_id=1266310563]
+visible = false
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 512.0
+grow_vertical = 2
 
-[node name="Flow" type="HBoxContainer" parent="UI/GroundItemTooltip" unique_id=480635268]
+[node name="Box" type="VBoxContainer" parent="UI/Inventory" unique_id=1966717886]
+custom_minimum_size = Vector2(512, 0)
+custom_maximum_size = Vector2(512, -1)
+layout_mode = 2
+
+[node name="Title" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=288147966]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Box/Title" unique_id=1225313327]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIPPED"
+label_settings = SubResource("LabelSettings_nyih0")
+
+[node name="Button" type="Button" parent="UI/Inventory/Box/Title" unique_id=1889261352]
+layout_mode = 2
+text = "CLOSE"
+
+[node name="InventoryInfo" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=624840497]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Box/InventoryInfo" unique_id=794177009]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0/2 weapons, 0/2 utilities"
+
+[node name="Equipped" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=45002036]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+
+[node name="InventoryTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=1858989322]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Box/InventoryTitle" unique_id=1600902761]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INVENTORY"
+label_settings = SubResource("LabelSettings_nyih0")
+
+[node name="Inventory" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=916583348]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+
+[node name="ItemTooltip" type="PanelContainer" parent="UI" unique_id=1006053460]
+offset_right = 214.0
+offset_bottom = 64.0
+
+[node name="Flow" type="HBoxContainer" parent="UI/ItemTooltip" unique_id=480635268]
 custom_minimum_size = Vector2(128, 0)
 custom_maximum_size = Vector2(256, -1)
 layout_mode = 2
 
-[node name="Icon" type="TextureRect" parent="UI/GroundItemTooltip/Flow" unique_id=142597365]
+[node name="Icon" type="TextureRect" parent="UI/ItemTooltip/Flow" unique_id=142597365]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 0
 texture = ExtResource("16_rysoc")
 
-[node name="Info" type="VBoxContainer" parent="UI/GroundItemTooltip/Flow" unique_id=217872696]
+[node name="Info" type="VBoxContainer" parent="UI/ItemTooltip/Flow" unique_id=217872696]
 layout_mode = 2
 
-[node name="Text" type="RichTextLabel" parent="UI/GroundItemTooltip/Flow/Info" unique_id=625426746]
+[node name="Text" type="RichTextLabel" parent="UI/ItemTooltip/Flow/Info" unique_id=625426746]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
@@ -417,19 +474,19 @@ bbcode_enabled = true
 text = "0 test test2 test"
 fit_content = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info" unique_id=1749007788]
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info" unique_id=1749007788]
 layout_mode = 2
 
-[node name="EquipTooltip" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer" unique_id=1775492129]
+[node name="EquipTooltip" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1775492129]
 layout_mode = 2
 
-[node name="Text2" type="Label" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=692802478]
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=692802478]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "PICK UP"
 label_settings = SubResource("LabelSettings_264po")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=567200796]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=567200796]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -438,16 +495,16 @@ script = ExtResource("18_1kice")
 action_name = "interact"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
-[node name="EquipTooltip2" type="HBoxContainer" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer" unique_id=1283682857]
+[node name="EquipTooltip2" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1283682857]
 layout_mode = 2
 
-[node name="Text2" type="Label" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=946205352]
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=946205352]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "EQUIP"
 label_settings = SubResource("LabelSettings_264po")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/GroundItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=1434261852]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=1434261852]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -455,6 +512,29 @@ texture = ExtResource("17_264po")
 script = ExtResource("18_1kice")
 action_name = "alternate_interact"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="FPS" type="Label" parent="UI" unique_id=21855276]
+offset_right = 45.0
+offset_bottom = 23.0
+text = "120 FPS"
+
+[node name="CurrencyCounter" type="HBoxContainer" parent="UI" unique_id=118570547]
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 32.0
+grow_horizontal = 0
+size_flags_horizontal = 10
+size_flags_vertical = 3
+offset_transform_enabled = true
+
+[node name="Label" type="Label" parent="UI/CurrencyCounter" unique_id=1964948734]
+layout_mode = 2
+text = "1000 CURRENCY"
+label_settings = SubResource("LabelSettings_rhjac")
 
 [node name="Navmesh" type="NavigationRegion3D" parent="." unique_id=143990250]
 navigation_mesh = SubResource("NavigationMesh_p57ef")

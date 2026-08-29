@@ -22,18 +22,21 @@ var health := 100.0
 
 ## The player's hotbar inventory (i.e. the items they have equipped.)
 var slots = [
-	{
+	GameItem.new({
 		"id": "basic_sword",
 		"cooldown": 0,
-	},
-	{
+		"stickers": [
+			"red"
+		]
+	}),
+	GameItem.new({
 		"id": "basic_handcannon",
 		"cooldown": 0,
-	},
-	{
+	}),
+	GameItem.new({
 		"id": "health_stim",
 		"cooldown": 0,
-	},
+	}),
 ]
 
 ## Status effects of the player. See more info in singletons/status_effects.gd.
@@ -57,7 +60,7 @@ var dodge_direction = null
 ## The index of the current weapon selected.
 var current_slot := 0
 ## The current weapon selected.
-var current_weapon: Dictionary
+var current_weapon: GameItem
 
 ## The direction the player is moving.
 var direction: Vector3
@@ -104,11 +107,22 @@ func charge_me() -> void:
 	slots[current_slot].cooldown = 0.0
 	
 func get_my_weapon_info(value: String):
-	return get_weapon_info(current_weapon.id, value)
+	return get_weapon_info(current_weapon, value)
 	
-func get_weapon_info(weapon: String, value: String):
-	if value in Weapons.list[weapon]: 
-		return Weapons.list[weapon][value]
+func get_weapon_info(weapon: GameItem, value: String):
+	if value in Weapons.list[weapon.id]: 
+		var return_value = Weapons.list[weapon.id][value]
+		
+		for sticker in weapon.stickers:
+			print(Stickers)
+			var sticker_data = Stickers.list[sticker]
+			
+			if ("weapon_stat_modifiers" in sticker_data) and (value in sticker_data.weapon_stat_modifiers):
+				return_value += sticker_data.weapon_stat_modifiers[value]
+			if ("weapon_stat_multipliers" in sticker_data) and (value in sticker_data.weapon_stat_multipliers):
+				return_value *= sticker_data.weapon_stat_multipliers[value]
+				
+		return return_value
 	else: return null
 	
 func on_hit(hitter: Node3D = null) -> void:
@@ -136,13 +150,13 @@ func set_weapon_from_slot(slot: int) -> void:
 	current_slot = slot
 	set_weapon(slots[slot])
 	
-func set_weapon(weapon_data: Dictionary) -> void:
+func set_weapon(weapon_data: GameItem) -> void:
 	current_weapon = weapon_data
 	$DreamerBody.set_inhand(weapon_data.id)
 	
-	var range = get_weapon_info(weapon_data.id, "range")
+	var range = get_weapon_info(weapon_data, "range")
 	if not range: range = 1
-	var width = get_weapon_info(weapon_data.id, "width")
+	var width = get_weapon_info(weapon_data, "width")
 	if not width: width = 1
 	
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
@@ -150,16 +164,17 @@ func set_weapon(weapon_data: Dictionary) -> void:
 	$HitCollision/Shape.position.z = range * -0.5
 	
 func dps(weapon_name: String = "basic_sword") -> void:
-	var damage = get_weapon_info(weapon_name, "damage")
-	var time = get_weapon_info(weapon_name, "swing_time")
-	
-	if get_weapon_info(weapon_name, "combo_weapon"):
-		var combo_damage = get_weapon_info(weapon_name, "damage_mid_combo") * get_weapon_info(weapon_name, "hits_to_finish")
-		time *= float(get_weapon_info(weapon_name, "hits_to_finish"))
-		time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
-	
-	LimboConsole.print_line(str(damage / time))
-	
+	pass
+	#var damage = get_weapon_info(weapon_name, "damage")
+	#var time = get_weapon_info(weapon_name, "swing_time")
+	#
+	#if get_weapon_info(weapon_name, "combo_weapon"):
+		#var combo_damage = get_weapon_info(weapon_name, "damage_mid_combo") * get_weapon_info(weapon_name, "hits_to_finish")
+		#time *= float(get_weapon_info(weapon_name, "hits_to_finish"))
+		#time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
+	#
+	#LimboConsole.print_line(str(damage / time))
+	#
 ## Starts the tunnel transition state.
 func _start_tunnel_transition(data: Dictionary) -> void:
 	state = STATE_TUNNEL_TRANSITION
@@ -516,6 +531,8 @@ func _process(delta: float) -> void:
 			var transition_item = transition_room.item
 			var transition_zone = transition_room.camera_zones[0]
 			
+			transition_data.tunnel.get_node("TunnelProcess").active = false
+			
 			camera.set_camera_zone(transition_zone)
 		
 		$DreamerBody/Animator.set("parameters/walk/blend_amount", 1)
@@ -568,22 +585,8 @@ func _process(delta: float) -> void:
 					$HitCollision.look_at(hit_position)
 					
 					var hit_object = $CursorFinder.get_collider()
-					if "interact_text" in hit_object:
-						print("test")
-						
-					var ground_item_tooltip = game.get_node("UI/GroundItemTooltip")
-					
-					if "ground_item" in hit_object:
-						ground_item_tooltip.visible = true
-						ground_item_tooltip.position = mouse_pos
-						ground_item_tooltip.get_node("Flow/Info/Text").text = "[font size=28]%s[/font]\n" % [ hit_object.item.id ]
-					
-						if Input.is_action_just_pressed("interact"):
-							hit_object.pick_up()
-						elif Input.is_action_just_pressed("alternate_interact"):
-							hit_object.equip()
-					else:
-						ground_item_tooltip.visible = false
+					#if "interact_text" in hit_object:
+					#	print("test")
 			
 			if get_my_weapon_info("ranged_weapon") or !$CursorFinder.is_colliding() or (!is_on_floor() and Input.is_action_pressed("alternate")):
 				if !get_my_weapon_info("ranged_weapon") and !is_on_floor() and Input.is_action_pressed("alternate"): $DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 1.0)
