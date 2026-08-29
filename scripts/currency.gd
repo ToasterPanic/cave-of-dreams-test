@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 			game.get_node("UI/CurrencyCounter").offset_transform_scale.y = 1.25
 			game.get_node("UI/CurrencyCounter").offset_transform_rotation = randf_range(-0.2, 0.2)
 			
-			Global.player_currency += amount
+			PlayerInfo.currency += amount
 			
 			queue_free()
 	else:

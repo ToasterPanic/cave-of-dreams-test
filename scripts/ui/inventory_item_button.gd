@@ -14,18 +14,34 @@ func _process(delta: float) -> void:
 	if !started: return
 	
 	$Sprite.texture = load("res://textures/weapons/inhands/" + weapon.id + ".png")
+	
+	
 
-
-func _on_pressed() -> void:
-	if in_inventory:
-		Global.player_inventory.erase(weapon)
-		player.slots.push_back(weapon)
-	else:
-		player.slots.erase(weapon)
-		Global.player_inventory.push_front(weapon)
-		
-	if player.current_slot != 0: player.current_slot -= 1
-		
-	player.set_weapon_from_slot(player.current_slot)
-		
-	queue_free()
+func _on_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		print(event.button_index)
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				if in_inventory:
+					PlayerInfo.inventory.erase(weapon)
+					PlayerInfo.hotbar.push_back(weapon)
+				else:
+					PlayerInfo.hotbar.erase(weapon)
+					PlayerInfo.inventory.push_front(weapon)
+					
+				if player.current_slot != 0: player.current_slot -= 1
+					
+				player.set_weapon_from_slot(player.current_slot)
+					
+				queue_free()
+			MOUSE_BUTTON_RIGHT:
+				if game.inventory_mode != game.InventoryMode.RECYCLING: return
+				if !in_inventory: return
+				
+				PlayerInfo.inventory.erase(weapon)
+				
+				PlayerInfo.currency += Weapons.get_weapon_info(weapon, "value")
+				game.currency_counter_timer = 0.5
+					
+				queue_free()
+					

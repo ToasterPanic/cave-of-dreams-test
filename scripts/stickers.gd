@@ -5,8 +5,6 @@ func is_compatible(item: GameItem, sticker: String) -> bool:
 	
 	if "requirements" in sticker_item:
 		for n: String in sticker_item.requirements:
-			print(n)
-			
 			var expected_value = true
 			
 			if n.begins_with("!"):
@@ -32,21 +30,24 @@ var list = {
 		"weapon_stat_multipliers": {
 			"damage": 1.5,
 		},
-		"requirements": [ "combo_weapon", "!ranged_weapon" ]
+		"requirements": [ "combo_weapon", "!ranged_weapon" ],
+		"value": 32,
 	},
 	"magenta": {
 		"fancy_name": "Magenta Sticker",
 		"color": Color(1.0, 0.0, 0.85, 1.0),
 		"description": "On weapons with combos, you deal 18% more damage for every hit in this weapon's combo.",
 		
-		"requirements": [ "combo_weapon", "!ranged_weapon" ]
+		"requirements": [ "combo_weapon", "!ranged_weapon" ],
+		"value": 50,
 	},
 	"shield": {
 		"fancy_name": "Shield Sticker",
 		"color": Color(0.0, 0.617, 1.0, 1.0),
 		"description": "On a successful full combo, you recieve a shield for 0.5 seconds.",
 		
-		"requirements": [ "combo_weapon" ]
+		"requirements": [ "combo_weapon" ],
+		"value": 102,
 	},
 	"yellow": {
 		"fancy_name": "Yellow Sticker",
@@ -56,7 +57,8 @@ var list = {
 		"weapon_stat_multipliers": {
 			"stun_time": 2.0
 		},
-		"requirements": [ "!ranged_weapon" ]
+		"requirements": [ "!ranged_weapon" ],
+		"value": 15,
 	},
 	"purple": {
 		"fancy_name": "Purple Sticker",
@@ -66,7 +68,8 @@ var list = {
 		"weapon_stat_modifiers": {
 			"hits_to_finish": 2
 		},
-		"requirements": [ "combo_weapon" ]
+		"requirements": [ "combo_weapon" ],
+		"value": 15,
 	},
 	"lime": {
 		"fancy_name": "Lime Sticker",
@@ -76,14 +79,16 @@ var list = {
 		"weapon_stat_modifiers": {
 			"hits_to_finish": -2
 		},
-		"requirements": [ "combo_weapon" ]
+		"requirements": [ "combo_weapon" ],
+		"value": 15,
 	},
 	"green": {
 		"fancy_name": "Green Sticker",
 		"color": Color(0.0, 1.0, 0.2, 1.0),
 		"description": "When an enemy is hit with this weapon, they are poisoned for 5 seconds.",
 		
-		"requirements": [  ]
+		"requirements": [  ],
+		"value": 30,
 	},
 	"blue": {
 		"fancy_name": "Blue Sticker",
@@ -93,7 +98,8 @@ var list = {
 		"weapon_stat_multipliers": {
 			"stun_time": 2.0
 		},
-		"requirements": [ "!ranged_weapon" ]
+		"requirements": [ "!ranged_weapon" ],
+		"value": 15,
 	},
 	"black": {
 		"fancy_name": "Black Sticker",
@@ -103,7 +109,8 @@ var list = {
 		"weapon_stat_multipliers": {
 			"recharge_time": 0.8
 		},
-		"requirements": [ "ranged_weapon" ]
+		"requirements": [ "ranged_weapon" ],
+		"value": 100,
 	},
 	"comic": {
 		"fancy_name": "Comic Sticker",
@@ -118,6 +125,7 @@ var list = {
 			"knockback": 50.0,
 		},
 		
-		"requirements": [ ]
+		"requirements": [ ],
+		"value": 6.9,
 	},
 }

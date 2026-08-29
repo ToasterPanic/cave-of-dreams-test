@@ -4,7 +4,7 @@ extends Node
 var maps = {
 	"test1": {
 		"fancy_name": "Test 1",
-		"length": 12,
+		"length": 8,
 		"rooms": [
 			{
 				"name": "straights",
@@ -34,7 +34,14 @@ var maps = {
 			
 			{
 				"name": "middle_loot",
-				"index": 1,
+				"index": 3,
+				"scenes": [
+					preload("res://scenes/procgens/test1/mid_loot_room_1.tscn")
+				]
+			},
+			{
+				"name": "end_room",
+				"index": 7,
 				"scenes": [
 					preload("res://scenes/procgens/test1/mid_loot_room_1.tscn")
 				]

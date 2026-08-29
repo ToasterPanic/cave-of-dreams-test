@@ -78,6 +78,7 @@ var list = {
 		"width": 1.3,
 		
 		"attack_swooshy": "slash",
+		"value": 41,
 	},
 	"basic_knife": {
 		"combo_weapon": false,
@@ -99,6 +100,7 @@ var list = {
 		
 		"attack_swooshy": "slash",
 		"attack_swooshy_scale": Vector3(0.8, 0.6, 1),
+		"value": 30,
 	},
 	"basic_hammer": {
 		"combo_weapon": true,
@@ -119,6 +121,7 @@ var list = {
 		"width": 1.3,
 		
 		"attack_swooshy": "pierce",
+		"value": 56,
 	},
 	
 	"basic_spear": {
@@ -140,6 +143,7 @@ var list = {
 		
 		"attack_swooshy": "pierce",
 		"attack_swooshy_scale": Vector3(1.5, 1, 1),
+		"value": 41,
 	},
 	"basic_handcannon": {
 		"ranged_weapon": true,
@@ -155,6 +159,7 @@ var list = {
 		
 		"attack_swooshy": "pierce",
 		"attack_swooshy_scale": Vector3(1.5, 1, 1),
+		"value": 73,
 	},
 	
 	"adrenaline": {
@@ -162,7 +167,8 @@ var list = {
 		"use_sound": Sounds.list.woosh.handcannon,
 		"one_hand": true,
 		
-		"on_use": _adrenaline_use
+		"on_use": _adrenaline_use,
+		"value": 11,
 	},
 	
 	"health_stim": {
@@ -170,9 +176,27 @@ var list = {
 		"use_sound": Sounds.list.woosh.handcannon,
 		"one_hand": true,
 		
-		"on_use": _health_stim_use
+		"on_use": _health_stim_use,
+		"value": 11,
 	}
 }
+
+func get_weapon_info(weapon: GameItem, value: String):
+	if value in Weapons.list[weapon.id]: 
+		var return_value = Weapons.list[weapon.id][value]
+		
+		for sticker in weapon.stickers:
+			var sticker_data = Stickers.list[sticker]
+			
+			if ("weapon_stat_modifiers" in sticker_data) and (value in sticker_data.weapon_stat_modifiers):
+				return_value += sticker_data.weapon_stat_modifiers[value]
+			if ("weapon_stat_multipliers" in sticker_data) and (value in sticker_data.weapon_stat_multipliers):
+				return_value *= sticker_data.weapon_stat_multipliers[value]
+				
+			if (value == "value") and ("value" in sticker_data): return_value += sticker_data.value
+				
+		return return_value
+	else: return null
 
 var inhands = {}
 

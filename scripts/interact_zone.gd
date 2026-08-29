@@ -7,5 +7,5 @@ signal selection_entered
 ## Emitted when the mouse stops touching this area.s
 signal selection_exited
 
-var label = "Interact"
-var max_range: float = 3.0
+@export var label = "INTERACT"
+@export var max_range: float = 3.0

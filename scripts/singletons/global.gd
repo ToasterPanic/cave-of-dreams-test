@@ -15,8 +15,6 @@ var selected
 
 var uuid_counter = 0
 
-var player_inventory = []
-var player_currency = 0
 var selected_map = preload("res://scenes/maps/hub.tscn")
 
 var currency_sizes: Dictionary = {

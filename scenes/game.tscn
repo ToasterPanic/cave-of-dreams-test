@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" uid="uid://ciupay1my34bc" path="res://textures/ui/health_3.png" id="11_trtic"]
 [ext_resource type="Texture2D" uid="uid://csm7l1bm7cr2x" path="res://textures/ui/health_4.png" id="12_ir15t"]
 [ext_resource type="Texture2D" uid="uid://cc13ua30q6mrx" path="res://textures/ui/stamina_1.png" id="13_ir15t"]
-[ext_resource type="Texture2D" uid="uid://b8sc3vq5pmwil" path="res://textures/slime.png" id="16_rysoc"]
 [ext_resource type="Texture2D" uid="uid://dauoebs801ngm" path="res://addons/super_awesome_input_icons/textures/keyboard/question.png" id="17_264po"]
 [ext_resource type="Script" uid="uid://b2maxk5g6yb0i" path="res://addons/super_awesome_input_icons/classes/input_icon_texture_rect.gd" id="18_1kice"]
 
@@ -61,6 +60,9 @@ shader_parameter/pixel_size = 0.08
 shader_parameter/alpha = 0.0
 shader_parameter/height = -1.0
 shader_parameter/disable_pixel = true
+
+[sub_resource type="LabelSettings" id="LabelSettings_ssvqc"]
+font_size = 48
 
 [sub_resource type="LabelSettings" id="LabelSettings_nyih0"]
 font_size = 32
@@ -399,7 +401,6 @@ mouse_filter = 1
 color = Color(0, 0, 0, 0)
 
 [node name="Inventory" type="PanelContainer" parent="UI" unique_id=1266310563]
-visible = false
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 512.0
@@ -417,11 +418,34 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "EQUIPPED"
-label_settings = SubResource("LabelSettings_nyih0")
+label_settings = SubResource("LabelSettings_ssvqc")
 
-[node name="Button" type="Button" parent="UI/Inventory/Box/Title" unique_id=1889261352]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/Inventory/Box/Title" unique_id=920464434]
+custom_maximum_size = Vector2(64, 64)
 layout_mode = 2
-text = "CLOSE"
+size_flags_horizontal = 10
+size_flags_vertical = 4
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "inventory"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="RecyclingInfo" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=802443235]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Box/RecyclingInfo" unique_id=1662832298]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Right-click any item in your inventory to sell it."
+
+[node name="EquippedTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=212672275]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Box/EquippedTitle" unique_id=832635620]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIPPED"
+label_settings = SubResource("LabelSettings_nyih0")
 
 [node name="InventoryInfo" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=624840497]
 layout_mode = 2
@@ -449,6 +473,7 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
 [node name="ItemTooltip" type="PanelContainer" parent="UI" unique_id=1006053460]
+visible = false
 custom_minimum_size = Vector2(128, 0)
 custom_maximum_size = Vector2(256, -1)
 offset_right = 214.0
@@ -462,13 +487,6 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
-
-[node name="Icon" type="TextureRect" parent="UI/ItemTooltip/Flow" unique_id=142597365]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 0
-mouse_filter = 2
-texture = ExtResource("16_rysoc")
 
 [node name="Info" type="VBoxContainer" parent="UI/ItemTooltip/Flow" unique_id=217872696]
 layout_mode = 2
@@ -525,6 +543,48 @@ mouse_filter = 2
 texture = ExtResource("17_264po")
 script = ExtResource("18_1kice")
 action_name = "alternate_interact"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="InteractTooltip" type="PanelContainer" parent="UI" unique_id=1455583713]
+custom_maximum_size = Vector2(256, -1)
+offset_right = 95.0
+offset_bottom = 24.0
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Flow" type="HBoxContainer" parent="UI/InteractTooltip" unique_id=1332327284]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="UI/InteractTooltip/Flow" unique_id=632139493]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/InteractTooltip/Flow/Info" unique_id=1904697247]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EquipTooltip" type="HBoxContainer" parent="UI/InteractTooltip/Flow/Info/HBoxContainer" unique_id=1413899599]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text2" type="Label" parent="UI/InteractTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=522769240]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "INTERACT"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/InteractTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=578168860]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "interact"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
 [node name="FPS" type="Label" parent="UI" unique_id=21855276]

@@ -20,23 +20,6 @@ var iframes := 0.0
 ## Player health.
 var health := 100.0
 
-## The player's hotbar inventory (i.e. the items they have equipped.)
-var slots = [
-	GameItem.new({
-		"id": "basic_sword",
-		"cooldown": 0,
-		"stickers": []
-	}),
-	GameItem.new({
-		"id": "basic_handcannon",
-		"cooldown": 0,
-	}),
-	GameItem.new({
-		"id": "health_stim",
-		"cooldown": 0,
-	}),
-]
-
 ## Status effects of the player. See more info in singletons/status_effects.gd.
 var status_effects = []
 
@@ -102,26 +85,11 @@ func hit_me():
 	health -= 10
 	
 func charge_me() -> void:
-	slots[current_slot].cooldown = 0.0
+	PlayerInfo.hotbar[current_slot].cooldown = 0.0
 	
 func get_my_weapon_info(value: String):
-	return get_weapon_info(current_weapon, value)
+	return Weapons.get_weapon_info(current_weapon, value)
 	
-func get_weapon_info(weapon: GameItem, value: String):
-	if value in Weapons.list[weapon.id]: 
-		var return_value = Weapons.list[weapon.id][value]
-		
-		for sticker in weapon.stickers:
-			print(Stickers)
-			var sticker_data = Stickers.list[sticker]
-			
-			if ("weapon_stat_modifiers" in sticker_data) and (value in sticker_data.weapon_stat_modifiers):
-				return_value += sticker_data.weapon_stat_modifiers[value]
-			if ("weapon_stat_multipliers" in sticker_data) and (value in sticker_data.weapon_stat_multipliers):
-				return_value *= sticker_data.weapon_stat_multipliers[value]
-				
-		return return_value
-	else: return null
 	
 func on_hit(hitter: Node3D = null) -> void:
 	iframes = 0.8
@@ -146,33 +114,21 @@ func give_weapon(weapon_name: String = "basic_sword") -> void:
 	
 func set_weapon_from_slot(slot: int) -> void:
 	current_slot = slot
-	set_weapon(slots[slot])
+	set_weapon(PlayerInfo.hotbar[slot])
 	
 func set_weapon(weapon_data: GameItem) -> void:
 	current_weapon = weapon_data
 	$DreamerBody.set_inhand(weapon_data.id)
 	
-	var range = get_weapon_info(weapon_data, "range")
+	var range = Weapons.get_weapon_info(weapon_data, "range")
 	if not range: range = 1
-	var width = get_weapon_info(weapon_data, "width")
+	var width = Weapons.get_weapon_info(weapon_data, "width")
 	if not width: width = 1
 	
 	$HitCollision/Shape.shape.size = Vector3(range, 1.0, width)
 	
 	$HitCollision/Shape.position.z = range * -0.5
-	
-func dps(weapon_name: String = "basic_sword") -> void:
-	pass
-	#var damage = get_weapon_info(weapon_name, "damage")
-	#var time = get_weapon_info(weapon_name, "swing_time")
-	#
-	#if get_weapon_info(weapon_name, "combo_weapon"):
-		#var combo_damage = get_weapon_info(weapon_name, "damage_mid_combo") * get_weapon_info(weapon_name, "hits_to_finish")
-		#time *= float(get_weapon_info(weapon_name, "hits_to_finish"))
-		#time += float(get_weapon_info(weapon_name, "swing_time_combo_finish"))
-	#
-	#LimboConsole.print_line(str(damage / time))
-	#
+
 ## Starts the tunnel transition state.
 func _start_tunnel_transition(data: Dictionary) -> void:
 	state = STATE_TUNNEL_TRANSITION
@@ -336,7 +292,6 @@ var viewport_half: Vector2
 func _ready() -> void:
 	LimboConsole.register_command(hit_me)
 	LimboConsole.register_command(charge_me)
-	LimboConsole.register_command(dps)
 	LimboConsole.register_command(heal)
 	set_weapon_from_slot(0)
 	
@@ -542,8 +497,8 @@ func _process(delta: float) -> void:
 	
 	# Set weapons
 	var i = 0
-	while i < slots.size():
-		if ("cooldown" in slots[i]) and (slots[i].cooldown > 0): slots[i].cooldown -= delta
+	while i < PlayerInfo.hotbar.size():
+		if ("cooldown" in PlayerInfo.hotbar[i]) and (PlayerInfo.hotbar[i].cooldown > 0): PlayerInfo.hotbar[i].cooldown -= delta
 		
 		if (state == STATE_NORMAL) and Input.is_action_just_pressed("hotbar_item_" + str(i + 1)):
 			set_weapon_from_slot(i)
@@ -621,13 +576,13 @@ func _process(delta: float) -> void:
 				
 			if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0) and (game.hovered_elements.size() == 0):
 				if get_my_weapon_info("utility"):
-					var remove = get_my_weapon_info("on_use").call(self, slots[current_slot])
+					var remove = get_my_weapon_info("on_use").call(self, PlayerInfo.hotbar[current_slot])
 					
 					if remove:
-						slots.remove_at(current_slot)
+						PlayerInfo.hotbar.remove_at(current_slot)
 						
 						# Don't let the player try and hold an item that doesn't exist
-						if current_slot >= slots.size(): current_slot -= 1
+						if current_slot >= PlayerInfo.hotbar.size(): current_slot -= 1
 						
 						set_weapon_from_slot(current_slot)
 				elif !is_on_floor() and Input.is_action_pressed("alternate") and (closest_enemy != null) and !StatusEffects.has_effect(self, "dive_cooldown"):
@@ -661,7 +616,8 @@ func _process(delta: float) -> void:
 					closest_enemy.velocity = pos_1.direction_to(pos_2) * knockback
 					
 					closest_enemy.health -= get_my_weapon_info("damage")
-					closest_enemy.on_knockback() 
+					if "on_knockback" in closest_enemy:
+						closest_enemy.on_knockback()
 					
 					var pow = Effects.list.hit.pow.instantiate()
 					game.add_child(pow)

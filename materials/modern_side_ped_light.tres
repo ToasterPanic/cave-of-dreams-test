@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bi71pc6ry1bpg"]
+
+[ext_resource type="Texture2D" uid="uid://b6vmjuguocobg" path="res://textures/prefabs/modern_side_ped_light.png" id="1_k1bvr"]
+[ext_resource type="Texture2D" uid="uid://04l5qqsp2x7t" path="res://textures/prefabs/modern_side_ped_light_emission.png" id="2_uow6v"]
+
+[resource]
+albedo_texture = ExtResource("1_k1bvr")
+emission_enabled = true
+emission_texture = ExtResource("2_uow6v")
+texture_filter = 0
+disable_receive_shadows = true

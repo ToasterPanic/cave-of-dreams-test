@@ -23,7 +23,7 @@ func equip() -> void:
 	player.set_weapon(old_item)
 	
 func pick_up() -> void:
-	Global.player_inventory.push_front(item)
+	PlayerInfo.inventory.push_front(item)
 	
 	queue_free()
 	

@@ -34,6 +34,14 @@ var currency_counter_timer = 1.0
 var selected_map = Global.selected_map
 var current_selected_interact
 
+enum InventoryMode {
+	DEFAULT,
+	RECYCLING,
+	SHOP
+}
+
+var inventory_mode: InventoryMode = InventoryMode.DEFAULT
+
 ## The player character.
 @onready var player := $Player
 ## The player camera.
@@ -54,9 +62,49 @@ const max_room_attempts := 3
 const max_failures_before_panic := 20
 
 func _update_inventory_ui() -> void:
-	var ui_children = $UI/Inventory/Box/Inventory.get_children()
+	var ui_children = $UI/Hotbar/Items/List.get_children()
 	
-	for item in Global.player_inventory:
+	var i = 0
+	
+	for item in PlayerInfo.hotbar:
+		var button = ui_children.find_custom(func(n): return (n.weapon == item))
+		
+		if button != -1: 
+			if (ui_children[button].weapon != PlayerInfo.hotbar[i]): 
+				ui_children[button].weapon = PlayerInfo.hotbar[i]
+			
+			continue
+		
+		button = preload("res://scenes/ui/item_button.tscn").instantiate()
+		button.weapon = item
+		button.player = player
+		
+		print(item)
+		
+		$UI/Hotbar/Items/List.add_child(button)
+		
+		button.started = true
+		
+		i += 1
+		
+	for button in ui_children:
+		if PlayerInfo.hotbar.size() <= i: 
+			button.queue_free()
+			continue
+			
+		button.weapon = PlayerInfo.hotbar[i]
+		
+		i += 1
+	if !($UI/Inventory.visible): return
+	
+	if inventory_mode == InventoryMode.DEFAULT: $UI/Inventory/Box/Title/Label.text = "INVENTORY"
+	elif inventory_mode == InventoryMode.RECYCLING: $UI/Inventory/Box/Title/Label.text = "RECYCLING"
+	
+	$UI/Inventory/Box/RecyclingInfo.visible = inventory_mode == InventoryMode.RECYCLING
+	
+	ui_children = $UI/Inventory/Box/Inventory.get_children()
+	
+	for item in PlayerInfo.inventory:
 		var button = ui_children.find_custom(func(n): return (n.weapon == item))
 		
 		if button != -1: continue
@@ -69,7 +117,7 @@ func _update_inventory_ui() -> void:
 		$UI/Inventory/Box/Inventory.add_child(button)
 		
 	for button in ui_children:
-		var item = Global.player_inventory.find_custom(func(n): return (button.weapon == n))
+		var item = PlayerInfo.inventory.find_custom(func(n): return (button.weapon == n))
 		
 		if item != -1: continue
 		
@@ -77,7 +125,7 @@ func _update_inventory_ui() -> void:
 		
 	ui_children = $UI/Inventory/Box/Equipped.get_children()
 	
-	for item in player.slots:
+	for item in PlayerInfo.hotbar:
 		var button = ui_children.find_custom(func(n): return (n.weapon == item))
 		
 		if button != -1: continue
@@ -91,39 +139,11 @@ func _update_inventory_ui() -> void:
 		$UI/Inventory/Box/Equipped.add_child(button)
 		
 	for button in ui_children:
-		var item = player.slots.find_custom(func(n): return (button.weapon == n))
+		var item = PlayerInfo.hotbar.find_custom(func(n): return (button.weapon == n))
 		
 		if item != -1: continue
 		
 		button.queue_free()
-		
-	ui_children = $UI/Hotbar/Items/List.get_children()
-	
-	var i = 0
-	
-	for item in player.slots:
-		var button = ui_children.find_custom(func(n): return (n.weapon == item))
-		
-		if button != -1: continue
-		
-		button = preload("res://scenes/ui/item_button.tscn").instantiate()
-		button.weapon = item
-		button.player = player
-		
-		print(item)
-		
-		$UI/Hotbar/Items/List.add_child(button)
-		
-		button.started = true
-		
-	for button in ui_children:
-		if player.slots.size() <= i: 
-			button.queue_free()
-			continue
-			
-		button.weapon = player.slots[i]
-		
-		i += 1
 
 func populate_room(room) -> void:
 	if "populated" in room: return
@@ -186,6 +206,8 @@ var current_window: Control:
 func select_window(window: Control = null) -> void:
 	for n in windows:
 		n.visible = n == window
+		
+	if window == $UI/Inventory: _update_inventory_ui()
 		
 	$UI/Hotbar.visible = !current_window
 
@@ -443,7 +465,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
 		if current_window == $UI/Inventory: select_window()
-		elif selected_map is PackedScene: select_window($UI/Inventory)
+		elif selected_map is PackedScene: inventory_mode = InventoryMode.DEFAULT; select_window($UI/Inventory)
 
 var current_room_entry = null
 			
@@ -501,7 +523,7 @@ func _process(delta: float) -> void:
 		$UI/CurrencyCounter.offset_transform_position.x += delta * 128
 	else:
 		$UI/CurrencyCounter.offset_transform_position.x = 0
-		$UI/CurrencyCounter/Label.text = str(floori(Global.player_currency)) + " COINS"
+		$UI/CurrencyCounter/Label.text = str(floori(PlayerInfo.currency)) + " COINS"
 	
 	$UI/CurrencyCounter.offset_transform_scale.x = lerp($UI/CurrencyCounter.offset_transform_scale.x, 1.0, delta * 4)
 	$UI/CurrencyCounter.offset_transform_scale.y = lerp($UI/CurrencyCounter.offset_transform_scale.y, 1.0, delta * 4)
@@ -534,10 +556,13 @@ func _process(delta: float) -> void:
 	var hit_interact_object = $Player/InteractFinder.get_collider()
 	
 	var item_tooltip_item
+	var show_interact_tooltip = false
 	
 	if hit_interact_object and ("interact" in hit_interact_object) and (
 		hit_interact_object.max_range > hit_interact_object.global_position.distance_to(player.global_position)
 	):
+		show_interact_tooltip = true
+		
 		if current_selected_interact != hit_interact_object: 
 			if current_selected_interact: current_selected_interact.selection_exited.emit()
 			
@@ -561,6 +586,7 @@ func _process(delta: float) -> void:
 	
 	if item_tooltip_item:
 		item_tooltip.visible = true
+		$UI/InteractTooltip.visible = false
 		item_tooltip.position = player.mouse_pos
 		var text = "[font size=28]%s[/font]\n" % [ item_tooltip_item.id ]
 		
@@ -577,8 +603,16 @@ func _process(delta: float) -> void:
 			hit_object.pick_up()
 		elif Input.is_action_just_pressed("alternate_interact"):
 			hit_object.equip()
+	elif show_interact_tooltip:
+		$UI/InteractTooltip.visible = true
+		$UI/InteractTooltip.position = player.mouse_pos
+		
+		$UI/InteractTooltip/Flow/Info/HBoxContainer/EquipTooltip/Text2.text = hit_interact_object.label
+		
+		$UI/InteractTooltip.size = Vector2.ZERO
 	else:
 		item_tooltip.visible = false
+		$UI/InteractTooltip.visible = false
 	
 	if scribble_timer == 0: scribble_timer = 5
 	

@@ -16,6 +16,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_ca42v")
 theme_override_styles/hover = SubResource("StyleBoxFlat_ca42v")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_ca42v")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ca42v")
+button_mask = 7
 script = ExtResource("1_srjjs")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1569677810]
@@ -50,3 +51,5 @@ value = 100.0
 fill_mode = 4
 nine_patch_stretch = true
 texture_progress = ExtResource("1_f7n08")
+
+[connection signal="gui_input" from="." to="." method="_on_gui_input"]
