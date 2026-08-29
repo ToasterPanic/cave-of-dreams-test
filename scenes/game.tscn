@@ -451,34 +451,41 @@ layout_mode = 2
 [node name="ItemTooltip" type="PanelContainer" parent="UI" unique_id=1006053460]
 offset_right = 214.0
 offset_bottom = 64.0
+mouse_filter = 2
 
 [node name="Flow" type="HBoxContainer" parent="UI/ItemTooltip" unique_id=480635268]
 custom_minimum_size = Vector2(128, 0)
 custom_maximum_size = Vector2(256, -1)
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Icon" type="TextureRect" parent="UI/ItemTooltip/Flow" unique_id=142597365]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 0
+mouse_filter = 2
 texture = ExtResource("16_rysoc")
 
 [node name="Info" type="VBoxContainer" parent="UI/ItemTooltip/Flow" unique_id=217872696]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Text" type="RichTextLabel" parent="UI/ItemTooltip/Flow/Info" unique_id=625426746]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
+mouse_filter = 2
 bbcode_enabled = true
 text = "0 test test2 test"
 fit_content = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info" unique_id=1749007788]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="EquipTooltip" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1775492129]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=692802478]
 layout_mode = 2
@@ -490,6 +497,7 @@ label_settings = SubResource("LabelSettings_264po")
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 texture = ExtResource("17_264po")
 script = ExtResource("18_1kice")
 action_name = "interact"
@@ -497,6 +505,7 @@ metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
 [node name="EquipTooltip2" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1283682857]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=946205352]
 layout_mode = 2
@@ -508,6 +517,7 @@ label_settings = SubResource("LabelSettings_264po")
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 texture = ExtResource("17_264po")
 script = ExtResource("18_1kice")
 action_name = "alternate_interact"

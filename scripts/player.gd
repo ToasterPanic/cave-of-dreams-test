@@ -620,14 +620,8 @@ func _process(delta: float) -> void:
 			else:
 				$DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 0.0)
 				$AimTarget.visible = false
-		
-			#if abs(rad_to_deg(mouse_point_angle) - (-90)) < 50:
-			#	$HitCollision/Shape.shape.size.x = 1.5
-			#else:
-			#	$HitCollision/Shape.shape.size.x = 1.2
 				
-				
-			if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0):
+			if Input.is_action_just_pressed("attack") and (current_weapon.cooldown <= 0) and (game.hovered_elements.size() == 0):
 				if get_my_weapon_info("utility"):
 					var remove = get_my_weapon_info("on_use").call(self, slots[current_slot])
 					

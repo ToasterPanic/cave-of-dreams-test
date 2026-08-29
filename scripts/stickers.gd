@@ -7,7 +7,7 @@ var list = {
 		"description": "On weapons with combos, you deal 50% more damage on the last hit.",
 		
 		"weapon_stat_multipliers": {
-			"damage": 1602e150,
+			"damage": 1.5,
 		},
 		"weapon_requirements": [ "combo_weapon", "!ranged_weapon" ]
 	},

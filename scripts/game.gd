@@ -161,6 +161,7 @@ func _hover_detect_mouse_entered(node: Control) -> void:
 	
 func _hover_detect_mouse_exited(node: Control) -> void:
 	if !hovered_elements.has(node): return
+	#if Rect2(Vector2(), node.size).has_point($UI/ItemTooltip.get_local_mouse_position()): return
 	
 	print("UNHOVER")
 	
@@ -561,7 +562,14 @@ func _process(delta: float) -> void:
 	if item_tooltip_item:
 		item_tooltip.visible = true
 		item_tooltip.position = player.mouse_pos
-		item_tooltip.get_node("Flow/Info/Text").text = "[font size=28]%s[/font]\n" % [ item_tooltip_item.id ]
+		var text = "[font size=28]%s[/font]\n" % [ item_tooltip_item.id ]
+		
+		for sticker in item_tooltip_item.stickers:
+			text += "\n[font size=24][color=%s]+ %s[/color][/font]\n[font size=16][color=aaaaaa]%s[/color][/font]" % [ 
+				Stickers.list[sticker].color.to_html(), Stickers.list[sticker].fancy_name, Stickers.list[sticker].description
+			]
+		
+		item_tooltip.get_node("Flow/Info/Text").text = text
 	
 		if Input.is_action_just_pressed("interact"):
 			hit_object.pick_up()
