@@ -15,5 +15,11 @@ var hotbar = [
 		"cooldown": 0,
 	}),
 ]
-var inventory = []
+var inventory = [
+	GameItem.new({
+		"id": "sticker",
+		"sticker_id": "green",
+	}),
+	
+]
 var currency = 0

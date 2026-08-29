@@ -178,10 +178,17 @@ var list = {
 		
 		"on_use": _health_stim_use,
 		"value": 11,
+	},
+	
+	"sticker": {
+		"can_be_equipped": false,
 	}
 }
 
 func get_weapon_info(weapon: GameItem, value: String):
+	if (weapon.id == "sticker") and (value == "value"):
+		return Stickers.list[weapon.sticker_id].value
+		
 	if value in Weapons.list[weapon.id]: 
 		var return_value = Weapons.list[weapon.id][value]
 		

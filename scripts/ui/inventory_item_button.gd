@@ -13,15 +13,21 @@ const inventory_item_button: bool = true
 func _process(delta: float) -> void:
 	if !started: return
 	
-	$Sprite.texture = load("res://textures/weapons/inhands/" + weapon.id + ".png")
+	var icon = weapon.get_icon()
+	
+	$Sprite.texture = icon.resource
+	$Sprite.offset_transform_scale = Vector2(icon.scale, icon.scale)
 	
 	
 
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		print(event.button_index)
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:
+				if (
+					is_same(Weapons.get_weapon_info(weapon, "can_be_equipped"), false)
+				): return
+				
 				if in_inventory:
 					PlayerInfo.inventory.erase(weapon)
 					PlayerInfo.hotbar.push_back(weapon)

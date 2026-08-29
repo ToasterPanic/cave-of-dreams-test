@@ -175,15 +175,10 @@ var hovered_elements = []
 func _hover_detect_mouse_entered(node: Control) -> void:
 	if hovered_elements.has(node): return
 	
-	print("HOVER")
-	
 	hovered_elements.push_back(node)
 	
 func _hover_detect_mouse_exited(node: Control) -> void:
-	if !hovered_elements.has(node): return
-	#if Rect2(Vector2(), node.size).has_point($UI/ItemTooltip.get_local_mouse_position()): return
-	
-	print("UNHOVER")
+	if !hovered_elements.has(node): return 
 	
 	hovered_elements.erase(node)
 

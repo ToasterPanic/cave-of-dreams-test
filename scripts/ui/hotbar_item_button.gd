@@ -8,7 +8,10 @@ var started = false
 func _process(delta: float) -> void:
 	if !started: return
 	
-	$Sprite.texture = load("res://textures/weapons/inhands/" + weapon.id + ".png")
+	var icon = weapon.get_icon()
+	
+	$Sprite.texture = icon.resource
+	$Sprite.offset_transform_scale = Vector2(icon.scale, icon.scale)
 	
 	if weapon.cooldown > 0:
 		$Cooldown.visible = true

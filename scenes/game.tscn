@@ -72,6 +72,8 @@ outline_size = 2
 
 [sub_resource type="LabelSettings" id="LabelSettings_rhjac"]
 font_size = 32
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_p57ef"]
 geometry_source_geometry_mode = 1
@@ -401,6 +403,7 @@ mouse_filter = 1
 color = Color(0, 0, 0, 0)
 
 [node name="Inventory" type="PanelContainer" parent="UI" unique_id=1266310563]
+visible = false
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 512.0
@@ -501,21 +504,21 @@ bbcode_enabled = true
 text = "0 test test2 test"
 fit_content = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info" unique_id=1749007788]
+[node name="Hints" type="HFlowContainer" parent="UI/ItemTooltip/Flow/Info" unique_id=776563013]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="EquipTooltip" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1775492129]
+[node name="PickUp" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1775492129]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=692802478]
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/PickUp" unique_id=692802478]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "PICK UP"
 label_settings = SubResource("LabelSettings_264po")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip" unique_id=567200796]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/PickUp" unique_id=567200796]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -525,17 +528,17 @@ script = ExtResource("18_1kice")
 action_name = "interact"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
-[node name="EquipTooltip2" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/HBoxContainer" unique_id=1283682857]
+[node name="Equip" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1283682857]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=946205352]
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Equip" unique_id=946205352]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "EQUIP"
 label_settings = SubResource("LabelSettings_264po")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/HBoxContainer/EquipTooltip2" unique_id=1434261852]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Equip" unique_id=1434261852]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -543,6 +546,46 @@ mouse_filter = 2
 texture = ExtResource("17_264po")
 script = ExtResource("18_1kice")
 action_name = "alternate_interact"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="Swap" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=793725197]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Swap" unique_id=1159165337]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "ADD TO HOTBAR"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Swap" unique_id=1525508823]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "attack"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="Recycle" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=923287583]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle" unique_id=381194286]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "RECYCLE"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle" unique_id=301735928]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "alternate"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
 [node name="InteractTooltip" type="PanelContainer" parent="UI" unique_id=1455583713]
