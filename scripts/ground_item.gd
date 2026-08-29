@@ -18,7 +18,7 @@ func equip() -> void:
 	
 	item = player.current_weapon
 	
-	player.slots[player.current_slot] = old_item
+	PlayerInfo.hotbar[player.current_slot] = old_item
 	
 	player.set_weapon(old_item)
 	
