@@ -71,7 +71,7 @@ var crate_loot_tables = {
 			"blue",
 			"black"
 		],
-		"sticker_chance": 1.0,
+		"sticker_chances": [ 0.8, 0.3 ],
 		"sticker_count": 2,
 	},
 }

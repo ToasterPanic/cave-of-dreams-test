@@ -25,14 +25,16 @@ func _ready() -> void:
 		})
 		
 		if "stickers" in loot_table:
+			var failures = 0
 			var i = 0
 			while i < loot_table.sticker_count:
-				if randf() > loot_table.sticker_chance: break
+				if failures > 75: break
+				if randf() > loot_table.sticker_chances[i]: break
 				
 				var sticker = loot_table.stickers.pick_random()
 				
-				if item_object.stickers.has(sticker): continue
-				if !Stickers.is_compatible(item_object, sticker): continue
+				if item_object.stickers.has(sticker): failures += 1; continue
+				if !Stickers.is_compatible(item_object, sticker): failures += 1; continue
 				
 				item_object.stickers.push_front(sticker)
 				
