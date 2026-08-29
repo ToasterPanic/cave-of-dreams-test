@@ -570,6 +570,8 @@ func _process(delta: float) -> void:
 			]
 		
 		item_tooltip.get_node("Flow/Info/Text").text = text
+		
+		item_tooltip.size = Vector2.ZERO
 	
 		if Input.is_action_just_pressed("interact"):
 			hit_object.pick_up()

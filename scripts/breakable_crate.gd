@@ -24,6 +24,20 @@ func _ready() -> void:
 			"id": item.id
 		})
 		
+		if "stickers" in loot_table:
+			var i = 0
+			while i < loot_table.sticker_count:
+				if randf() > loot_table.sticker_chance: break
+				
+				var sticker = loot_table.stickers.pick_random()
+				
+				if item_object.stickers.has(sticker): continue
+				if !Stickers.is_compatible(item_object, sticker): continue
+				
+				item_object.stickers.push_front(sticker)
+				
+				i += 1
+		
 		item_contents.push_front(item_object)
 
 func _physics_process(delta: float) -> void:

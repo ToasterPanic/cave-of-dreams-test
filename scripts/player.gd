@@ -25,9 +25,7 @@ var slots = [
 	GameItem.new({
 		"id": "basic_sword",
 		"cooldown": 0,
-		"stickers": [
-			"red"
-		]
+		"stickers": []
 	}),
 	GameItem.new({
 		"id": "basic_handcannon",

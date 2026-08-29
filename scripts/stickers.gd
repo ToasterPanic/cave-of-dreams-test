@@ -1,5 +1,28 @@
 extends Node
 
+func is_compatible(item: GameItem, sticker: String) -> bool:
+	var sticker_item = list[sticker]
+	
+	if "requirements" in sticker_item:
+		for n: String in sticker_item.requirements:
+			print(n)
+			
+			var expected_value = true
+			
+			if n.begins_with("!"):
+				expected_value = false
+				n = n.replace("!", "")
+				
+			var attributes = Weapons.list[item.id]
+			
+			if expected_value == true:
+				if !(n in attributes): return false
+				if !(attributes[n]): return false
+			else:
+				if (n in attributes) and (attributes[n] == true): return false
+	
+	return true
+
 var list = {
 	"red": {
 		"fancy_name": "Red Sticker",
@@ -9,14 +32,21 @@ var list = {
 		"weapon_stat_multipliers": {
 			"damage": 1.5,
 		},
-		"weapon_requirements": [ "combo_weapon", "!ranged_weapon" ]
+		"requirements": [ "combo_weapon", "!ranged_weapon" ]
+	},
+	"magenta": {
+		"fancy_name": "Magenta Sticker",
+		"color": Color(1.0, 0.0, 0.85, 1.0),
+		"description": "On weapons with combos, you deal 18% more damage for every hit in this weapon's combo.",
+		
+		"requirements": [ "combo_weapon", "!ranged_weapon" ]
 	},
 	"shield": {
 		"fancy_name": "Shield Sticker",
 		"color": Color(0.0, 0.617, 1.0, 1.0),
 		"description": "On a successful full combo, you recieve a shield for 0.5 seconds.",
 		
-		"weapon_requirements": [ "combo_weapon" ]
+		"requirements": [ "combo_weapon" ]
 	},
 	"yellow": {
 		"fancy_name": "Yellow Sticker",
@@ -26,7 +56,7 @@ var list = {
 		"weapon_stat_multipliers": {
 			"stun_time": 2.0
 		},
-		"weapon_requirements": [ "!ranged_weapon" ]
+		"requirements": [ "!ranged_weapon" ]
 	},
 	"purple": {
 		"fancy_name": "Purple Sticker",
@@ -36,7 +66,7 @@ var list = {
 		"weapon_stat_modifiers": {
 			"hits_to_finish": 2
 		},
-		"weapon_requirements": [ "!ranged_weapon" ]
+		"requirements": [ "combo_weapon" ]
 	},
 	"lime": {
 		"fancy_name": "Lime Sticker",
@@ -46,7 +76,14 @@ var list = {
 		"weapon_stat_modifiers": {
 			"hits_to_finish": -2
 		},
-		"weapon_requirements": [ "!ranged_weapon" ]
+		"requirements": [ "combo_weapon" ]
+	},
+	"green": {
+		"fancy_name": "Green Sticker",
+		"color": Color(0.0, 1.0, 0.2, 1.0),
+		"description": "When an enemy is hit with this weapon, they are poisoned for 5 seconds.",
+		
+		"requirements": [  ]
 	},
 	"blue": {
 		"fancy_name": "Blue Sticker",
@@ -56,7 +93,7 @@ var list = {
 		"weapon_stat_multipliers": {
 			"stun_time": 2.0
 		},
-		"weapon_requirements": [ "!ranged_weapon" ]
+		"requirements": [ "!ranged_weapon" ]
 	},
 	"black": {
 		"fancy_name": "Black Sticker",
@@ -66,6 +103,21 @@ var list = {
 		"weapon_stat_multipliers": {
 			"recharge_time": 0.8
 		},
-		"weapon_requirements": [ "ranged_weapon" ]
+		"requirements": [ "ranged_weapon" ]
+	},
+	"comic": {
+		"fancy_name": "Comic Sticker",
+		"color": Color(1.0, 0.63, 0.944, 1.0),
+		"description": "This weapon no longer deals damage (except for the final hit in a combo), but it does a LOT of knockback.",
+		
+		"weapon_stat_multipliers": {
+			"damage": 0.0,
+		},
+		"weapon_stat_modifiers": {
+			"knockback_mid_combo": 50.0,
+			"knockback": 50.0,
+		},
+		
+		"requirements": [ ]
 	},
 }

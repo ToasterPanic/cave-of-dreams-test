@@ -47,11 +47,11 @@ var crate_loot_tables = {
 	"junky": {
 		"currency_minimum": 6,
 		"currency_maximum": 20,
-		"items": []
+		"items": [],
 	},
 	"mid_1": {
-		"currency_minimum": 1000,
-		"currency_maximum": 2000,
+		"currency_minimum": 128,
+		"currency_maximum": 256,
 		"items": [
 			{
 				"id": "basic_hammer",
@@ -63,6 +63,16 @@ var crate_loot_tables = {
 			}
 		],
 		"item_count": 1,
+		"stickers": [
+			"red",
+			"yellow",
+			"purple",
+			"lime",
+			"blue",
+			"black"
+		],
+		"sticker_chance": 1.0,
+		"sticker_count": 2,
 	},
 }
 
