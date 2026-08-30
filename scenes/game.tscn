@@ -64,6 +64,9 @@ shader_parameter/disable_pixel = true
 [sub_resource type="LabelSettings" id="LabelSettings_ssvqc"]
 font_size = 48
 
+[sub_resource type="LabelSettings" id="LabelSettings_1kice"]
+font_size = 24
+
 [sub_resource type="LabelSettings" id="LabelSettings_nyih0"]
 font_size = 32
 
@@ -403,7 +406,6 @@ mouse_filter = 1
 color = Color(0, 0, 0, 0)
 
 [node name="Inventory" type="PanelContainer" parent="UI" unique_id=1266310563]
-visible = false
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 512.0
@@ -439,7 +441,9 @@ layout_mode = 2
 [node name="Label" type="Label" parent="UI/Inventory/Box/RecyclingInfo" unique_id=1662832298]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Right-click any item in your inventory to sell it."
+text = "Right-click any item in your inventory to sell it.
+"
+label_settings = SubResource("LabelSettings_1kice")
 
 [node name="EquippedTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=212672275]
 layout_mode = 2

@@ -627,14 +627,14 @@ visible = false
 
 [node name="Decal" type="Decal" parent="Map/Props" unique_id=1406176209]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -5.25, 3.5, -0.25000003)
-size = Vector3(4, 1, 1)
+size = Vector3(3.999, 0.001, 1)
 texture_albedo = ExtResource("15_g4quh")
 upper_fade = 1e-05
 lower_fade = 1.0352646e-05
 
 [node name="Decal2" type="Decal" parent="Map/Props" unique_id=338960777]
 transform = Transform3D(1, 0, 0, 0, 1.3907092e-07, -1, 0, 1, 1.3907092e-07, 1.25, 3.5, -0.25000003)
-size = Vector3(3.5, 1, 1)
+size = Vector3(3.5, 0.001, 1)
 texture_albedo = ExtResource("16_g4quh")
 
 [node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("22_2chwa")]
@@ -696,18 +696,6 @@ metadata/_custom_type_script = "uid://mexuklilegsg"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RecyclingCenterDoor/InteractArea" unique_id=338145917]
 shape = SubResource("BoxShape3D_dvvib")
-
-[node name="Label3D" type="Label3D" parent="." unique_id=176909022]
-transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0.5, 3.5)
-billboard = 1
-no_depth_test = true
-text = "everything in this hub world is wip! there are a lot of dev textures and stuff, please don't mind them (or do i can't stop you).
-
-if something lights up when you hover over it, you can press E to interact with it (you have to be close enough for it to light up!)
-"
-font_size = 64
-autowrap_mode = 3
-width = 1280.0
 
 [node name="Storefront" type="Sprite3D" parent="." unique_id=943146479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 2, -0.749)

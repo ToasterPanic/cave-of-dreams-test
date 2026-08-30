@@ -425,6 +425,8 @@ func _generate() -> void:
 		
 	populate_room(procgen_map[0]) 
 	
+	if player_spawn: player.global_position = player_spawn.global_position
+	
 	Global.print("[PROCGEN] Generation complete!")
 			
 func _ready() -> void:
