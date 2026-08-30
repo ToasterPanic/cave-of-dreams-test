@@ -57,9 +57,12 @@ shader = ExtResource("7_u5sy4")
 shader_parameter/AspectRatio = 2.0
 shader_parameter/Diamonds = 32.0
 shader_parameter/pixel_size = 0.08
-shader_parameter/alpha = 0.0
-shader_parameter/height = -1.0
+shader_parameter/alpha = 1.0
+shader_parameter/height = 1.0
 shader_parameter/disable_pixel = true
+
+[sub_resource type="LabelSettings" id="LabelSettings_tcyxp"]
+font_size = 48
 
 [sub_resource type="LabelSettings" id="LabelSettings_ssvqc"]
 font_size = 48
@@ -405,7 +408,22 @@ size_flags_vertical = 4
 mouse_filter = 1
 color = Color(0, 0, 0, 0)
 
+[node name="LoadingText" type="Label" parent="UI" unique_id=1415017219]
+z_index = 2
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -17.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "CARRYING ON..."
+label_settings = SubResource("LabelSettings_tcyxp")
+
 [node name="Inventory" type="PanelContainer" parent="UI" unique_id=1266310563]
+visible = false
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 512.0

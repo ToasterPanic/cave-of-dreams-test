@@ -40,6 +40,15 @@ enum InventoryMode {
 	SHOP
 }
 
+var game_loading: bool = true
+var loading_text: String = [
+	"CARRYING ON",
+	"TRAVELLING",
+	"GETTING THERE",
+	"LOADING"
+].pick_random()
+var loading_dots: int = 0
+var loading_dot_up_timer: float = 0.25
 var inventory_mode: InventoryMode = InventoryMode.DEFAULT
 
 ## The player character.
@@ -435,12 +444,14 @@ func _ready() -> void:
 	LimboConsole.register_command(_cmd_goto_camera, "goto_camera", "Sends the player to the camera's position.")
 	var do_procgen = !(selected_map is PackedScene)
 	
+	$UI/FadeEffect.material.set_shader_parameter("height", 1.0)
+	
 	print(selected_map)
 	
 	var player_spawn
 	
 	if do_procgen:
-		_generate()
+		await _generate()
 	else:
 		var map = selected_map.instantiate()
 		add_child(map)
@@ -460,8 +471,18 @@ func _ready() -> void:
 		if map.has_node("PlayerSpawn"):
 			player.global_position = map.get_node("PlayerSpawn").global_position
 			map.get_node("PlayerSpawn").queue_free()
+			
+	game_loading = false
 	
 	if player_spawn: player.global_position = player_spawn.global_position
+	while $UI/FadeEffect.material.get_shader_parameter("height") > -1.0:
+		await get_tree().process_frame
+		
+	
+		$UI/FadeEffect.material.set_shader_parameter(
+			"height",
+			$UI/FadeEffect.material.get_shader_parameter("height") - (get_process_delta_time() * 2.0)
+		)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
@@ -474,17 +495,33 @@ var current_room_entry = null
 func _process(delta: float) -> void:
 	update_timer -= delta
 	
+	$UI/FadeEffect.size = get_viewport().get_visible_rect().size
+	$UI/FadeEffect.anchor_left = 0.5
+	$UI/FadeEffect.anchor_right = 0.5
+	$UI/FadeEffect.anchor_top = 0.5
+	$UI/FadeEffect.anchor_bottom = 0.5
+	$UI/FadeEffect.offset_left = -$UI/FadeEffect.size.x / 2
+	$UI/FadeEffect.offset_right = $UI/FadeEffect.size.x / 2
+	$UI/FadeEffect.offset_top = -$UI/FadeEffect.size.y / 2
+	$UI/FadeEffect.offset_bottom = $UI/FadeEffect.size.y / 2
+	
+	if game_loading:
+		loading_dot_up_timer -= delta
+		
+		if loading_dot_up_timer < 0.0:
+			loading_dot_up_timer = 0.4
+			loading_dots += 1
+			
+		var result_text = loading_text
+		
+		for i in loading_dots:
+			result_text += "."
+			
+		$UI/LoadingText.text = result_text
+	else:
+		$UI/LoadingText.modulate.a -= delta * 3.0
 	
 	if player.state == player.STATE_TUNNEL_TRANSITION:
-		$UI/FadeEffect.size = get_viewport().get_visible_rect().size
-		$UI/FadeEffect.anchor_left = 0.5
-		$UI/FadeEffect.anchor_right = 0.5
-		$UI/FadeEffect.anchor_top = 0.5
-		$UI/FadeEffect.anchor_bottom = 0.5
-		$UI/FadeEffect.offset_left = -$UI/FadeEffect.size.x / 2
-		$UI/FadeEffect.offset_right = $UI/FadeEffect.size.x / 2
-		$UI/FadeEffect.offset_top = -$UI/FadeEffect.size.y / 2
-		$UI/FadeEffect.offset_bottom = $UI/FadeEffect.size.y / 2
 		
 		var height = $UI/FadeEffect.material.get_shader_parameter("height")
 		var alpha = $UI/FadeEffect.material.get_shader_parameter("alpha")
