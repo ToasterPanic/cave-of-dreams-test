@@ -474,6 +474,11 @@ func _process(delta: float) -> void:
 		if transition_time_to_switch_camera <= 0:
 			transition_time_to_switch_camera = INF
 			
+			if transition_data.return_to_hub: 
+				Global.selected_map = load("res://scenes/maps/hub.tscn")
+				get_tree().reload_current_scene()
+				return
+			
 			var current_room = camera.current_zone.get_meta("parent_room")
 			
 			var transition_room

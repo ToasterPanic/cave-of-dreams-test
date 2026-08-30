@@ -60,6 +60,7 @@ shadow_toggled=""
 entity=""
 enemy=""
 spawnpoint=""
+return_to_hub=""
 
 [gui]
 

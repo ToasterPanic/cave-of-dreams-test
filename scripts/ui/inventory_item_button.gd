@@ -46,7 +46,7 @@ func _on_gui_input(event: InputEvent) -> void:
 				
 				PlayerInfo.inventory.erase(weapon)
 				
-				PlayerInfo.currency += Weapons.get_weapon_info(weapon, "value")
+				PlayerInfo.currency += Weapons.get_weapon_info(weapon, "value") * 0.85
 				game.currency_counter_timer = 0.5
 					
 				queue_free()

@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cc13ua30q6mrx" path="res://textures/ui/stamina_1.png" id="13_ir15t"]
 [ext_resource type="Texture2D" uid="uid://dauoebs801ngm" path="res://addons/super_awesome_input_icons/textures/keyboard/question.png" id="17_264po"]
 [ext_resource type="Script" uid="uid://b2maxk5g6yb0i" path="res://addons/super_awesome_input_icons/classes/input_icon_texture_rect.gd" id="18_1kice"]
+[ext_resource type="PackedScene" uid="uid://bvambkb32aoha" path="res://scenes/ui/shop_item_button.tscn" id="18_264po"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
 auto_exposure_scale = 0.3
@@ -58,7 +59,7 @@ shader_parameter/AspectRatio = 2.0
 shader_parameter/Diamonds = 32.0
 shader_parameter/pixel_size = 0.08
 shader_parameter/alpha = 1.0
-shader_parameter/height = 1.0
+shader_parameter/height = -1.0
 shader_parameter/disable_pixel = true
 
 [sub_resource type="LabelSettings" id="LabelSettings_tcyxp"]
@@ -463,6 +464,24 @@ text = "Right-click any item in your inventory to sell it.
 "
 label_settings = SubResource("LabelSettings_1kice")
 
+[node name="ShopItems" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=1509780824]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+
+[node name="ItemButton" parent="UI/Inventory/Box/ShopItems" unique_id=1888094213 instance=ExtResource("18_264po")]
+layout_mode = 2
+
+[node name="ItemButton2" parent="UI/Inventory/Box/ShopItems" unique_id=771367488 instance=ExtResource("18_264po")]
+layout_mode = 2
+
+[node name="ItemButton3" parent="UI/Inventory/Box/ShopItems" unique_id=2068375852 instance=ExtResource("18_264po")]
+layout_mode = 2
+
+[node name="ItemButton4" parent="UI/Inventory/Box/ShopItems" unique_id=949482199 instance=ExtResource("18_264po")]
+layout_mode = 2
+
 [node name="EquippedTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=212672275]
 layout_mode = 2
 
@@ -480,7 +499,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "0/2 weapons, 0/2 utilities"
 
-[node name="Equipped" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=45002036]
+[node name="Equipped" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=1320056525]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
@@ -493,7 +512,7 @@ size_flags_horizontal = 3
 text = "INVENTORY"
 label_settings = SubResource("LabelSettings_nyih0")
 
-[node name="Inventory" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=916583348]
+[node name="Inventory" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=288014666]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 

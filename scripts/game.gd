@@ -108,8 +108,10 @@ func _update_inventory_ui() -> void:
 	
 	if inventory_mode == InventoryMode.DEFAULT: $UI/Inventory/Box/Title/Label.text = "INVENTORY"
 	elif inventory_mode == InventoryMode.RECYCLING: $UI/Inventory/Box/Title/Label.text = "RECYCLING"
+	elif inventory_mode == InventoryMode.SHOP: $UI/Inventory/Box/Title/Label.text = "SHOP"
 	
 	$UI/Inventory/Box/RecyclingInfo.visible = inventory_mode == InventoryMode.RECYCLING
+	$UI/Inventory/Box/ShopItems.visible = inventory_mode == InventoryMode.SHOP
 	
 	ui_children = $UI/Inventory/Box/Inventory.get_children()
 	
@@ -557,7 +559,7 @@ func _process(delta: float) -> void:
 		
 	currency_counter_timer -= delta
 	
-	if currency_counter_timer < 0.0:
+	if (currency_counter_timer < 0.0) and !$UI/Inventory.visible:
 		$UI/CurrencyCounter.offset_transform_position.x += delta * 128
 	else:
 		$UI/CurrencyCounter.offset_transform_position.x = 0

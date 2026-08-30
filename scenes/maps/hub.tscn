@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://ck28eonpsp0lq" path="res://textures/storefronts/recycling_centre.png" id="22_680rr"]
 [ext_resource type="Script" uid="uid://mexuklilegsg" path="res://scripts/interact_zone.gd" id="22_bjggk"]
 [ext_resource type="Texture2D" uid="uid://dj2go7gtsubd4" path="res://textures/door.png" id="22_vkds1"]
+[ext_resource type="Script" uid="uid://dl7g0i6bknwt0" path="res://scripts/prefabs/shop_door.gd" id="23_6crj1"]
 [ext_resource type="PackedScene" uid="uid://dnoda1mdtnx6k" path="res://scenes/prefabs/lantern.tscn" id="23_yx0g6"]
 [ext_resource type="Texture2D" uid="uid://b78oflcsnatbr" path="res://textures/storefronts/popu.png" id="24_g4quh"]
 
@@ -734,7 +735,7 @@ shaded = true
 alpha_cut = 2
 texture_filter = 0
 texture = ExtResource("22_vkds1")
-script = ExtResource("21_g4quh")
+script = ExtResource("23_6crj1")
 
 [node name="InteractArea" type="Area3D" parent="ShopDoor" unique_id=1462692078]
 collision_layer = 32

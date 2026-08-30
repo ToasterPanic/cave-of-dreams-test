@@ -5,12 +5,14 @@ extends Area3D
 ## For a 4m tunnel, the default value will generally be fine.
 @export var transition_time = 1.5
 
+## Should this tunnel return the player to the hub after entering?
+@export var return_to_hub: bool = false
+
 ## Whether this tunnel is actively running a transition or not.
 var active = false
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _ready() -> void:
+	if get_parent().is_in_group("return_to_hub"): return_to_hub = true
 
 func _on_body_entered(body: Node3D) -> void:
 	if active: return
@@ -28,6 +30,7 @@ func _on_body_entered(body: Node3D) -> void:
 			"next_room": next_room,
 			"last_room": last_room,
 			"transition_time": transition_time,
+			"return_to_hub": return_to_hub
 		})
 		
 		get_parent().get_parent().get_parent().get_parent().populate_room(last_room)

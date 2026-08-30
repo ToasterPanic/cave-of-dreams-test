@@ -488,9 +488,64 @@ transform = Transform3D(0.84574646, 0, -0.533585, 0, 1, 0, 0.533585, 0, 0.845746
 
 [node name="Spawns" type="Node3D" parent="." unique_id=1153235281]
 
-[node name="Spawn" parent="Spawns" unique_id=2054091961 instance=ExtResource("17_vwtn1")]
+[node name="big" parent="Spawns" unique_id=2054091961 instance=ExtResource("17_vwtn1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1, -3.25)
 spawn_class = "loot_crate_mid_1"
+spawn_enemy = ""
+
+[node name="smol" parent="Spawns" unique_id=971407666 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -1.5)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="smol2" parent="Spawns" unique_id=1041463842 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.25, 1, -0.25)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="smol3" parent="Spawns" unique_id=485778041 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 1, -6)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="smol4" parent="Spawns" unique_id=436959185 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, -3)
+spawn_class = "loot_crate_junky"
+spawn_enemy = ""
+
+[node name="Spawn" parent="Spawns" unique_id=1671732657 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.039595, 1, 0.9105396)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn2" parent="Spawns" unique_id=1051279277 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3462887, 1, 0.047349453)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn3" parent="Spawns" unique_id=1343481065 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2697773, 1, -4.3173842)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn4" parent="Spawns" unique_id=877550875 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2190943, 1, -0.3798871)
+spawn_class = "dreamer_ranged_1"
+spawn_enemy = ""
+
+[node name="Spawn7" parent="Spawns" unique_id=1280113657 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2190943, 1, -6.629887)
+spawn_class = "dreamer_ranged_1"
+spawn_enemy = ""
+
+[node name="Spawn5" parent="Spawns" unique_id=512463275 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6755, 1, -3.6165428)
+spawn_class = "dreamer_melee_1"
+spawn_enemy = ""
+
+[node name="Spawn6" parent="Spawns" unique_id=896248521 instance=ExtResource("17_vwtn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07005715, 1, 0.63690805)
+spawn_class = "dreamer_melee_1"
 spawn_enemy = ""
 
 [node name="ProceduralStart" parent="." unique_id=1915860137 instance=ExtResource("18_i3yfd")]

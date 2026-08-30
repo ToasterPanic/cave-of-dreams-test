@@ -12,7 +12,6 @@ var item_contents: Array[GameItem] = []
 var loot_table = Procgen.crate_loot_tables.mid_1
 
 func _ready() -> void:
-	print("BUIT")
 	currency_amount = randi_range(loot_table.currency_minimum, loot_table.currency_maximum)
 	
 	if "compiled_items" in loot_table:

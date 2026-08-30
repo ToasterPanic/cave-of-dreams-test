@@ -4,7 +4,7 @@ extends Node
 var maps = {
 	"test1": {
 		"fancy_name": "Test 1",
-		"length": 8,
+		"length": 9,
 		"rooms": [
 			{
 				"name": "straights",
@@ -34,16 +34,16 @@ var maps = {
 			
 			{
 				"name": "middle_loot",
-				"index": 3,
+				"index": 4,
 				"scenes": [
 					preload("res://scenes/procgens/test1/mid_loot_room_1.tscn")
 				]
 			},
 			{
 				"name": "end_room",
-				"index": 7,
+				"index": 8,
 				"scenes": [
-					preload("res://scenes/procgens/test1/mid_loot_room_1.tscn")
+					preload("res://scenes/procgens/test1/end_loot_room_1.tscn")
 				]
 			}
 		]
@@ -57,16 +57,32 @@ var crate_loot_tables = {
 		"items": [],
 	},
 	"mid_1": {
-		"currency_minimum": 128,
-		"currency_maximum": 256,
+		"currency_minimum": 64,
+		"currency_maximum": 96,
 		"items": [
 			{
 				"id": "basic_hammer",
-				"chance": 3
+				"chance": 1
+			},
+			{
+				"id": "basic_knife",
+				"chance": 1
+			},
+			{
+				"id": "basic_sword",
+				"chance": 1
+			},
+			{
+				"id": "basic_spear",
+				"chance": 1
+			},
+			{
+				"id": "health_stim",
+				"chance": 1
 			},
 			{
 				"id": "basic_handcannon",
-				"chance": 1
+				"chance": 3
 			}
 		],
 		"item_count": 1,
@@ -80,6 +96,47 @@ var crate_loot_tables = {
 		],
 		"sticker_chances": [ 0.8, 0.3 ],
 		"sticker_count": 2,
+	},
+	"end_1": {
+		"currency_minimum": 64,
+		"currency_maximum": 96,
+		"items": [
+			{
+				"id": "basic_hammer",
+				"chance": 1
+			},
+			{
+				"id": "basic_knife",
+				"chance": 1
+			},
+			{
+				"id": "basic_sword",
+				"chance": 1
+			},
+			{
+				"id": "basic_spear",
+				"chance": 1
+			},
+			{
+				"id": "health_stim",
+				"chance": 1
+			},
+			{
+				"id": "basic_handcannon",
+				"chance": 3
+			}
+		],
+		"item_count": 1,
+		"stickers": [
+			"red",
+			"yellow",
+			"purple",
+			"lime",
+			"blue",
+			"black"
+		],
+		"sticker_chances": [ 1.0, 0.45, 0.05],
+		"sticker_count": 3,
 	},
 }
 
@@ -122,6 +179,16 @@ var spawn_classes = {
 		"set_random": {},
 		"set": {
 			"loot_table": crate_loot_tables.mid_1,
+			"scale": Vector3(2.0, 2.0, 2.0)
+		},
+		#"custom_function": func(npc): Global.print("Hello world!")
+	},
+	"loot_crate_end_1": {
+		"spawned": Global.enemies.breakable_crate,
+		"set_random": {},
+		"set": {
+			"loot_table": crate_loot_tables.end_1,
+			"scale": Vector3(2.0, 2.0, 2.0)
 		},
 		#"custom_function": func(npc): Global.print("Hello world!")
 	},
