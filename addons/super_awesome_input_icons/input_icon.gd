@@ -29,8 +29,8 @@ static var button_dictionary = {
 
 static var mouse_button_dictionary = {
 	MOUSE_BUTTON_LEFT: "left",
-	MOUSE_BUTTON_MIDDLE: "left",
-	MOUSE_BUTTON_RIGHT: "left",
+	MOUSE_BUTTON_MIDDLE: "middle",
+	MOUSE_BUTTON_RIGHT: "right",
 	MOUSE_BUTTON_WHEEL_DOWN: "scroll_down",
 	MOUSE_BUTTON_WHEEL_UP: "scroll_up",
 }

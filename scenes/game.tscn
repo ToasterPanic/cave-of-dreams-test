@@ -64,6 +64,11 @@ shader_parameter/disable_pixel = true
 [sub_resource type="LabelSettings" id="LabelSettings_tcyxp"]
 font_size = 48
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1kice"]
+bg_color = Color(0, 0, 0, 0.8627451)
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+
 [sub_resource type="LabelSettings" id="LabelSettings_ssvqc"]
 font_size = 48
 
@@ -452,6 +457,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 512.0
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1kice")
 
 [node name="Scroll" type="ScrollContainer" parent="UI/Inventory" unique_id=993056753]
 layout_mode = 2
@@ -645,6 +651,26 @@ text = "RECYCLE"
 label_settings = SubResource("LabelSettings_264po")
 
 [node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle" unique_id=301735928]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "alternate"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="Recycle2" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1491967898]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle2" unique_id=574928605]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "RECYCLE"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle2" unique_id=810804550]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
