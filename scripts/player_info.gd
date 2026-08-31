@@ -1,5 +1,17 @@
 extends Node
 
+func get_hotbar_counts() -> Dictionary:
+	var result = {
+		"weapon": 0,
+		"other": 0
+	}
+	
+	for n in hotbar:
+		if Weapons.get_weapon_info(n, "utility"): result.other += 1
+		else: result.weapon += 1
+		
+	return result
+
 var hotbar = [
 	GameItem.new({
 		"id": "basic_sword",

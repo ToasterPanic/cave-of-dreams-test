@@ -110,6 +110,13 @@ const max_room_attempts := 3
 const max_failures_before_panic := 20
 
 func _update_inventory_ui() -> void:
+	var hotbar_counts = PlayerInfo.get_hotbar_counts()
+	
+	$UI/Inventory/Scroll/Box/InventoryInfo/Label.text = "%s/2 weapons, %s/2 utilities" % [
+		str(hotbar_counts.weapon),
+		str(hotbar_counts.other)
+	]
+		
 	var ui_children = $UI/Hotbar/Items/List.get_children()
 	
 	var i = 0

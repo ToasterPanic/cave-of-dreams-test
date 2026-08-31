@@ -760,7 +760,7 @@ script = ExtResource("24_rwrvw")
 collision_layer = 32
 collision_mask = 0
 script = ExtResource("22_yr8v4")
-label = "RECYCLING"
+label = "SKIP TRAINING"
 metadata/_custom_type_script = "uid://mexuklilegsg"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingSkipDoor/InteractArea" unique_id=1928492695]

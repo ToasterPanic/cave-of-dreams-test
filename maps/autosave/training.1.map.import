@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://cjtvo30p5fv2f"
+path="res://.godot/imported/training.1.map-d8d66a9c90030ada05a4f8e78732fc70.tres"
+
+[deps]
+
+source_file="res://maps/autosave/training.1.map"
+dest_files=["res://.godot/imported/training.1.map-d8d66a9c90030ada05a4f8e78732fc70.tres"]
+
+[params]
+

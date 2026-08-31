@@ -43,6 +43,13 @@ func _on_gui_input(event: InputEvent) -> void:
 				): return
 				
 				if in_inventory:
+					var hotbar_counts = PlayerInfo.get_hotbar_counts()
+					
+					if Weapons.get_weapon_info(weapon, "utility"):
+						if hotbar_counts.other >= 2: return
+					else:
+						if hotbar_counts.weapon >= 2: return
+						
 					PlayerInfo.inventory.erase(weapon)
 					PlayerInfo.hotbar.push_back(weapon)
 				else:
