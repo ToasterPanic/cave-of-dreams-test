@@ -7,7 +7,7 @@ extends Button
 var started = true
 var in_inventory: bool = true
 
-const inventory_item_button: bool = true
+const shop_item_button: bool = true
 
 @onready var game = get_tree().current_scene
 @onready var player = game.get_node("Player")

@@ -665,6 +665,11 @@ func _process(delta: float) -> void:
 	var item_tooltip_item
 	var show_interact_tooltip = false
 	
+	var is_on_ground = false
+	var is_in_inventory = false
+	var is_equipped = false
+	var is_in_shop = false
+	
 	if hit_interact_object and ("interact" in hit_interact_object) and (
 		hit_interact_object.max_range > hit_interact_object.global_position.distance_to(player.global_position)
 	):
@@ -684,17 +689,25 @@ func _process(delta: float) -> void:
 		
 	if hit_object and ("ground_item" in hit_object):
 		item_tooltip_item = hit_object.item
+		is_on_ground = true
 		
 	for n in hovered_elements:
-		if !("inventory_item_button" in n): continue
+		if !("inventory_item_button" in n) and !("shop_item_button" in n): continue
 		
 		item_tooltip_item = n.weapon
+		
+		if ("inventory_item_button" in n): is_in_inventory = true
+		if ("shop_item_button" in n): is_in_shop = true
+		
+		is_equipped = n.get_parent() == $UI/Inventory/Scroll/Box/Equipped
+		
 		break
 	
 	if item_tooltip_item:
 		item_tooltip.visible = true
 		$UI/InteractTooltip.visible = false
 		item_tooltip.position = player.mouse_pos + Vector2(16, 8)
+		
 		var color = "FFFFFFFF"
 		if item_tooltip_item.id == "sticker": color = Stickers.list[item_tooltip_item.sticker_id].color.to_html() 
 		
@@ -716,6 +729,27 @@ func _process(delta: float) -> void:
 		item_tooltip.get_node("Flow/Info/Text").text = text
 		
 		item_tooltip.size = Vector2.ZERO
+		
+		$UI/ItemTooltip/Flow/Info/Hints/PickUp.visible = is_on_ground
+		$UI/ItemTooltip/Flow/Info/Hints/Equip.visible = is_on_ground
+		$UI/ItemTooltip/Flow/Info/Hints/Swap.visible = is_in_inventory and (inventory_mode != InventoryMode.APPLY_STICKER)
+		$UI/ItemTooltip/Flow/Info/Hints/ApplySticker.visible = is_in_inventory and (inventory_mode == InventoryMode.APPLY_STICKER)
+		$UI/ItemTooltip/Flow/Info/Hints/ApplyTo.visible = (
+			is_in_inventory 
+			and (item_tooltip_item.id == "sticker") 
+			and (inventory_mode != InventoryMode.APPLY_STICKER)
+			and (inventory_mode != InventoryMode.RECYCLING)
+		)
+		
+		$UI/ItemTooltip/Flow/Info/Hints/Recycle.visible = (
+			is_in_inventory 
+			and !is_equipped 
+			and (inventory_mode == InventoryMode.RECYCLING)
+		)
+		$UI/ItemTooltip/Flow/Info/Hints/Recycle/Text.text = "RECYCLE (%sc)" % [ Weapons.get_weapon_info(item_tooltip_item, "value")]
+		
+		$UI/ItemTooltip/Flow/Info/Hints/Buy.visible = is_in_shop
+		$UI/ItemTooltip/Flow/Info/Hints/Buy/Text.text = "BUY (%sc)" % [ Weapons.get_weapon_info(item_tooltip_item, "value")]
 	
 		if Input.is_action_just_pressed("interact"):
 			hit_object.pick_up()
@@ -723,7 +757,7 @@ func _process(delta: float) -> void:
 			hit_object.equip()
 	elif show_interact_tooltip:
 		$UI/InteractTooltip.visible = true
-		$UI/InteractTooltip.position = player.mouse_pos
+		$UI/InteractTooltip.position = player.mouse_pos + Vector2(16, 8)
 		
 		$UI/InteractTooltip/Flow/Info/HBoxContainer/EquipTooltip/Text2.text = hit_interact_object.label
 		

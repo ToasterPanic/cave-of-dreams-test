@@ -627,10 +627,30 @@ mouse_filter = 2
 [node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Swap" unique_id=1159165337]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "ADD TO HOTBAR"
+text = "MOVE"
 label_settings = SubResource("LabelSettings_264po")
 
 [node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Swap" unique_id=1525508823]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "attack"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="Buy" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1815273438]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Buy" unique_id=347698312]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "BUY"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Buy" unique_id=1703204988]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -644,7 +664,7 @@ metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle" unique_id=381194286]
+[node name="Text" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle" unique_id=381194286]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "RECYCLE"
@@ -660,17 +680,37 @@ script = ExtResource("18_1kice")
 action_name = "alternate"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
-[node name="Recycle2" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1491967898]
+[node name="ApplyTo" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1491967898]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle2" unique_id=574928605]
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/ApplyTo" unique_id=574928605]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "RECYCLE"
+text = "APPLY TO..."
 label_settings = SubResource("LabelSettings_264po")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/Recycle2" unique_id=810804550]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/ApplyTo" unique_id=810804550]
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("17_264po")
+script = ExtResource("18_1kice")
+action_name = "attack"
+metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
+
+[node name="ApplySticker" type="HBoxContainer" parent="UI/ItemTooltip/Flow/Info/Hints" unique_id=1297915792]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Text2" type="Label" parent="UI/ItemTooltip/Flow/Info/Hints/ApplySticker" unique_id=1319556865]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "APPLY STICKER"
+label_settings = SubResource("LabelSettings_264po")
+
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/ItemTooltip/Flow/Info/Hints/ApplySticker" unique_id=497337575]
 custom_maximum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_horizontal = 0

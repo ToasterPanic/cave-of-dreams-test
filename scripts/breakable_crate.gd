@@ -9,7 +9,7 @@ var health = 35
 var hit_sound_override = Sounds.list.hit.wood
 var currency_amount: float = 45.0
 var item_contents: Array[GameItem] = []
-var loot_table = Procgen.crate_loot_tables.mid_1
+var loot_table = Procgen.crate_loot_tables.junky
 
 func _ready() -> void:
 	currency_amount = randi_range(loot_table.currency_minimum, loot_table.currency_maximum)
