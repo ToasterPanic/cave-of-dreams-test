@@ -298,7 +298,22 @@ func _ready() -> void:
 	viewport_half = (get_viewport().get_visible_rect().size / 2.0)
 	
 func _physics_process(delta: float) -> void:
-	if state == STATE_SLAM_ATTACK:
+	if (health <= 0.0) and (state != STATE_DEATH):
+		state_timer = 1.0
+		state = STATE_DEATH
+		
+	if state == STATE_DEATH:
+		game.get_node("UI/FadeEffect").material.set_shader_parameter("alpha", 1.0)
+		game.get_node("UI/FadeEffect").material.set_shader_parameter(
+			"height", 
+			game.get_node("UI/FadeEffect").material.get_shader_parameter("height") + (delta * 2.0)
+		)
+		
+		if state_timer <= 0.0:
+			Global.selected_map = load("res://scenes/maps/hub.tscn")
+			get_tree().reload_current_scene()
+	
+	elif state == STATE_SLAM_ATTACK:
 		# Don't lower the timer if we haven't hit the ground yet!
 		if !is_on_floor(): 
 			state_timer += delta
