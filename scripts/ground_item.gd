@@ -9,7 +9,7 @@ const ground_item: bool = true
 
 ## The item that this entity corresponds to.
 @export var item: GameItem = GameItem.new({
-	"id": "basic_hammer",
+	"id": "health_stim",
 	"cooldown": 0,
 })
 

@@ -177,6 +177,7 @@ var list = {
 		"one_hand": true,
 		
 		"on_use": _health_stim_use,
+		"description": "On use, +45% HP.",
 		"value": 11,
 	},
 	
@@ -188,6 +189,21 @@ var list = {
 func get_weapon_info(weapon: GameItem, value: String):
 	if (weapon.id == "sticker") and (value == "value"):
 		return Stickers.list[weapon.sticker_id].value
+		
+	if (value == "fancy_name"):
+		if weapon.id == "sticker":
+			return Stickers.list[weapon.sticker_id].fancy_name
+		
+		var name = weapon.id.split("_")
+		var result = ""
+		
+		for section in name:
+			result += section.capitalize() + " "
+		
+		return result
+	
+	if (value == "description") and (weapon.id == "sticker"):
+		return Stickers.list[weapon.sticker_id].description
 		
 	if value in Weapons.list[weapon.id]: 
 		var return_value = Weapons.list[weapon.id][value]
@@ -201,6 +217,8 @@ func get_weapon_info(weapon: GameItem, value: String):
 				return_value *= sticker_data.weapon_stat_multipliers[value]
 				
 			if (value == "value") and ("value" in sticker_data): return_value += sticker_data.value
+			
+		if (value == "value") and !weapon.is_for_sale: return_value = floori(return_value * 0.75)
 				
 		return return_value
 	else: return null

@@ -1,22 +1,24 @@
 class_name GameItem extends Resource
 
 ## The item ID of this item.
-var id: String = "basic_sword"
+@export var id: String = "basic_sword"
 ## The unique item ID of this item (i.e. the ID that identifies this instance specifically.)
-var uuid: String = ""
+@export var uuid: String = ""
 ## The current cooldown on this weapon.
-var cooldown: float = 0.0
+@export var cooldown: float = 0.0
 ## Whether this item can be equipped in the hotbar.
-var can_be_equipped: bool = true
+@export var can_be_equipped: bool = true
+## Whether an item is for sale or not (controls whether it has sale value or recycle value.)
+@export var is_for_sale: bool = false
 ## The IDs of every sticker on this item.
-var stickers = []
+@export var stickers = []
 
 # 
 # This is the point where class-specific info starts.
 #
 
 ## In sticker items, what ID of sticker this item correlates to.
-var sticker_id: String = "red"
+@export var sticker_id: String = "red"
 
 func _init(data: Dictionary = {}) -> void:
 	for key in data.keys():

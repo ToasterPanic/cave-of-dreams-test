@@ -14,7 +14,7 @@ var face_left := false
 @export var awake = true
 
 ## Character health.
-var health := 100.0
+@export var health := 100.0
 ## Ticks until the character does its processing loop.
 var ticks_until_ai_process := randi_range(0, Global.ticks_per_ai_process)
 ## Delta time since last AI process.
@@ -24,7 +24,7 @@ var time_since_last_ai_process := 0.0
 var fear := randf_range(0.0, 1.0)
 
 ## The weapon ID of the current weapon of this character.
-var current_weapon := "basic_handcannon"
+var current_weapon := "basic_sword"
 
 enum {
 	STATE_IDLE,					## Idle
@@ -49,7 +49,9 @@ var direction := Vector3.ZERO
 var preserved_velocity = null
 
 ## Whether the character is shielded or not.
-var shielded: bool = randi_range(1, 4) != 0
+@export var shielded: bool = false
+
+@export var randomly_shielded: bool = true
 
 ## Whether the character is invulnerable to being melee hit or not.
 ## Mostly used for shielded enemies.
@@ -122,13 +124,18 @@ func _ready() -> void:
 	$DreamerBody/Animator.set("parameters/hold_weapon/blend_amount", 1.0)
 	set_weapon(current_weapon)
 	
+	if randomly_shielded: 
+		shielded = randi_range(1, 3) != 1
+		invulnerable_melee = shielded
+	
 	if get_my_weapon_info("ranged_weapon"): shielded = false; invulnerable_melee = false
 	
 func _process(delta: float) -> void:
+	$DreamerBody/Shield.visible = shielded
+	
 	if player.global_position.distance_squared_to(global_position) > Global.max_entity_process_distance:
 		return
 		
-	$DreamerBody/Shield.visible = shielded
 		
 	if get_my_weapon_info("ranged_weapon"):
 		var target = get_node("RangedTarget") if has_node("RangedTarget") else null

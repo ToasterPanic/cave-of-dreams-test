@@ -1,7 +1,8 @@
 extends Button
 
-var weapon: GameItem = GameItem.new({
-	"id": "basic_knife"
+@export var weapon: GameItem = GameItem.new({
+	"id": "sticker",
+	"sticker_id": "blue"
 })
 var started = true
 var in_inventory: bool = true
@@ -29,6 +30,8 @@ func _on_gui_input(event: InputEvent) -> void:
 				
 				PlayerInfo.currency -= Weapons.get_weapon_info(weapon, "value")
 				PlayerInfo.inventory.push_front(weapon)
+				
+				weapon.is_for_sale = false
 				
 				queue_free()
 				

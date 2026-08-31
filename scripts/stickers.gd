@@ -1,6 +1,8 @@
 extends Node
 
 func is_compatible(item: GameItem, sticker: String) -> bool:
+	if item.id == "sticker": return false
+	
 	var sticker_item = list[sticker]
 	
 	if "requirements" in sticker_item:
@@ -126,6 +128,6 @@ var list = {
 		},
 		
 		"requirements": [ ],
-		"value": 6.9,
+		"value": 6.7,
 	},
 }

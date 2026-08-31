@@ -15,7 +15,7 @@ var selected
 
 var uuid_counter = 0
 
-var selected_map = preload("res://scenes/maps/hub.tscn")
+var selected_map = preload("res://scenes/maps/training.tscn")
 
 var currency_sizes: Dictionary = {
 	1: Color.hex(0xf2ff00FF),

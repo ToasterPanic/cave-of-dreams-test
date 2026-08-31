@@ -37,7 +37,8 @@ var current_selected_interact
 enum InventoryMode {
 	DEFAULT,
 	RECYCLING,
-	SHOP
+	SHOP,
+	APPLY_STICKER
 }
 
 var game_loading: bool = true
@@ -49,7 +50,9 @@ var loading_text: String = [
 ].pick_random()
 var loading_dots: int = 0
 var loading_dot_up_timer: float = 0.25
+
 var inventory_mode: InventoryMode = InventoryMode.DEFAULT
+var inventory_apply_sticker_item: GameItem
 
 ## The player character.
 @onready var player := $Player
@@ -60,6 +63,42 @@ var inventory_mode: InventoryMode = InventoryMode.DEFAULT
 var procgen_map: Array = []
 ## The amount of rooms generated thus far.
 var rooms := 0
+
+var shop_items := [
+	{
+		"type": "item",
+		"ids": [
+			"basic_hammer",
+			"basic_handcannon",
+			"basic_knife"
+		],
+		"amount": 1,
+	},
+	{
+		"type": "item",
+		"ids": [
+			"health_stim",
+			"health_stim",
+		],
+		"amount": 2,
+	},
+	{
+		"type": "sticker",
+		"ids": [
+			"red",
+			"green",
+			"blue",
+			"comic",
+			"magenta",
+			"yellow",
+			"purple",
+			"lime",
+			"black",
+			"black",
+		],
+		"amount": 5,
+	},
+]
 
 ## The tunnels that have active combat barriers. 
 ## Once combat ends, the barriers will be opened and this array will be cleared.
@@ -106,14 +145,16 @@ func _update_inventory_ui() -> void:
 		i += 1
 	if !($UI/Inventory.visible): return
 	
-	if inventory_mode == InventoryMode.DEFAULT: $UI/Inventory/Box/Title/Label.text = "INVENTORY"
-	elif inventory_mode == InventoryMode.RECYCLING: $UI/Inventory/Box/Title/Label.text = "RECYCLING"
-	elif inventory_mode == InventoryMode.SHOP: $UI/Inventory/Box/Title/Label.text = "SHOP"
+	if inventory_mode == InventoryMode.DEFAULT: $UI/Inventory/Scroll/Box/Title/Label.text = "INVENTORY"
+	elif inventory_mode == InventoryMode.RECYCLING: $UI/Inventory/Scroll/Box/Title/Label.text = "RECYCLING"
+	elif inventory_mode == InventoryMode.SHOP: $UI/Inventory/Scroll/Box/Title/Label.text = "SHOP"
+	elif inventory_mode == InventoryMode.APPLY_STICKER: $UI/Inventory/Scroll/Box/Title/Label.text = "APPLY STICKER"
 	
-	$UI/Inventory/Box/RecyclingInfo.visible = inventory_mode == InventoryMode.RECYCLING
-	$UI/Inventory/Box/ShopItems.visible = inventory_mode == InventoryMode.SHOP
+	$UI/Inventory/Scroll/Box/RecyclingInfo.visible = inventory_mode == InventoryMode.RECYCLING
+	$UI/Inventory/Scroll/Box/ShopItems.visible = inventory_mode == InventoryMode.SHOP
+	$UI/Inventory/Scroll/Box/ApplyStickerInfo.visible = inventory_mode == InventoryMode.APPLY_STICKER
 	
-	ui_children = $UI/Inventory/Box/Inventory.get_children()
+	ui_children = $UI/Inventory/Scroll/Box/Inventory.get_children()
 	
 	for item in PlayerInfo.inventory:
 		var button = ui_children.find_custom(func(n): return (n.weapon == item))
@@ -125,7 +166,7 @@ func _update_inventory_ui() -> void:
 		button.started = true
 		_attach_hover_detection(button)
 		
-		$UI/Inventory/Box/Inventory.add_child(button)
+		$UI/Inventory/Scroll/Box/Inventory.add_child(button)
 		
 	for button in ui_children:
 		var item = PlayerInfo.inventory.find_custom(func(n): return (button.weapon == n))
@@ -134,7 +175,7 @@ func _update_inventory_ui() -> void:
 		
 		button.queue_free()
 		
-	ui_children = $UI/Inventory/Box/Equipped.get_children()
+	ui_children = $UI/Inventory/Scroll/Box/Equipped.get_children()
 	
 	for item in PlayerInfo.hotbar:
 		var button = ui_children.find_custom(func(n): return (n.weapon == item))
@@ -147,7 +188,7 @@ func _update_inventory_ui() -> void:
 		button.in_inventory = false
 		_attach_hover_detection(button)
 		
-		$UI/Inventory/Box/Equipped.add_child(button)
+		$UI/Inventory/Scroll/Box/Equipped.add_child(button)
 		
 	for button in ui_children:
 		var item = PlayerInfo.hotbar.find_custom(func(n): return (button.weapon == n))
@@ -448,6 +489,32 @@ func _ready() -> void:
 	
 	$UI/FadeEffect.material.set_shader_parameter("height", 1.0)
 	
+	for shop_item in shop_items:
+		
+		var i = 0
+		
+		while i < shop_item.amount:
+			var button = preload("res://scenes/ui/shop_item_button.tscn").instantiate()
+			button.weapon = GameItem.new({
+				"is_for_sale": true,
+			})
+				
+			var picked = shop_item.ids.pick_random()
+			shop_item.ids.erase(picked)
+			
+			if shop_item.type == "sticker":
+				button.weapon.id = "sticker"
+				button.weapon.sticker_id = picked
+			else:
+				button.weapon.id = picked
+			
+			button.started = true
+			_attach_hover_detection(button)
+	
+			$UI/Inventory/Scroll/Box/ShopItems.add_child(button)
+			
+			i += 1
+	
 	print(selected_map)
 	
 	var player_spawn
@@ -627,12 +694,23 @@ func _process(delta: float) -> void:
 	if item_tooltip_item:
 		item_tooltip.visible = true
 		$UI/InteractTooltip.visible = false
-		item_tooltip.position = player.mouse_pos
-		var text = "[font size=28]%s[/font]\n" % [ item_tooltip_item.id ]
+		item_tooltip.position = player.mouse_pos + Vector2(16, 8)
+		var color = "FFFFFFFF"
+		if item_tooltip_item.id == "sticker": color = Stickers.list[item_tooltip_item.sticker_id].color.to_html() 
+		
+		var text = "[font size=28][color=%s]%s[/color][/font]\n" % [ 
+			color,
+			Weapons.get_weapon_info(item_tooltip_item, "fancy_name") 
+		]
 		
 		for sticker in item_tooltip_item.stickers:
 			text += "\n[font size=24][color=%s]+ %s[/color][/font]\n[font size=16][color=aaaaaa]%s[/color][/font]" % [ 
 				Stickers.list[sticker].color.to_html(), Stickers.list[sticker].fancy_name, Stickers.list[sticker].description
+			]
+			
+		if Weapons.get_weapon_info(item_tooltip_item, "description"):
+			text += "[color=aaaaaa]%s[/color]" % [ 
+				Weapons.get_weapon_info(item_tooltip_item, "description")
 			]
 		
 		item_tooltip.get_node("Flow/Info/Text").text = text

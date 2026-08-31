@@ -18,12 +18,26 @@ func _process(delta: float) -> void:
 	$Sprite.texture = icon.resource
 	$Sprite.offset_transform_scale = Vector2(icon.scale, icon.scale)
 	
-	
+	if game.inventory_mode == game.InventoryMode.APPLY_STICKER:
+		if Stickers.is_compatible(weapon, game.inventory_apply_sticker_item.sticker_id): modulate.a = 1.0
+		else: modulate.a = 0.1
+	else:
+		modulate.a = 1.0
 
 func _on_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:
+				if game.inventory_mode == game.InventoryMode.APPLY_STICKER:
+					if !Stickers.is_compatible(weapon, game.inventory_apply_sticker_item.sticker_id): return
+					
+					weapon.stickers.push_back(game.inventory_apply_sticker_item.sticker_id)
+					PlayerInfo.inventory.erase(game.inventory_apply_sticker_item)
+					
+					game.inventory_mode = game.InventoryMode.DEFAULT
+					
+					return
+					
 				if (
 					is_same(Weapons.get_weapon_info(weapon, "can_be_equipped"), false)
 				): return
@@ -41,13 +55,17 @@ func _on_gui_input(event: InputEvent) -> void:
 					
 				queue_free()
 			MOUSE_BUTTON_RIGHT:
-				if game.inventory_mode != game.InventoryMode.RECYCLING: return
-				if !in_inventory: return
-				
-				PlayerInfo.inventory.erase(weapon)
-				
-				PlayerInfo.currency += Weapons.get_weapon_info(weapon, "value") * 0.85
-				game.currency_counter_timer = 0.5
+				if game.inventory_mode == game.InventoryMode.RECYCLING:
+					if !in_inventory: return
 					
-				queue_free()
+					PlayerInfo.inventory.erase(weapon)
 					
+					PlayerInfo.currency += Weapons.get_weapon_info(weapon, "value") * 0.85
+					game.currency_counter_timer = 0.5
+						
+					queue_free()
+				elif weapon.id == "sticker":
+					
+					game.inventory_mode = game.InventoryMode.APPLY_STICKER
+					game.inventory_apply_sticker_item = weapon
+						

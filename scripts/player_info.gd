@@ -18,7 +18,7 @@ var hotbar = [
 var inventory = [
 	GameItem.new({
 		"id": "sticker",
-		"sticker_id": "green",
+		"sticker_id": "black",
 	}),
 	
 ]

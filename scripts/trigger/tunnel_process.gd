@@ -22,7 +22,9 @@ func _on_body_entered(body: Node3D) -> void:
 		
 		var entry = get_parent().get_parent().get_parent().get_meta("parent_entry")
 		
-		var next_room = entry.next_room
+		var next_room = null
+		if "next_room" in entry: next_room = entry.next_room
+		
 		var last_room = entry
 		
 		body._start_tunnel_transition({

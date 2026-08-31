@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bqgntun3itatf" path="res://scenes/prefabs/modern_side_ped_light.tscn" id="14_680rr"]
 [ext_resource type="Texture2D" uid="uid://bysy1dtren1y2" path="res://textures/map_decal/popup_shop.png" id="15_g4quh"]
 [ext_resource type="Texture2D" uid="uid://brs8l6cqs506o" path="res://textures/map_decal/recycle_centre_logo.png" id="16_g4quh"]
+[ext_resource type="Texture2D" uid="uid://b8ha3yhnpu6h1" path="res://textures/map_decal/training_logo.png" id="18_ftoi6"]
 [ext_resource type="PackedScene" uid="uid://dgn0q2dkbr744" path="res://scenes/marker/proc_player_spawn.tscn" id="18_p2qn5"]
 [ext_resource type="Script" uid="uid://b4barln3b0qjw" path="res://scripts/prefabs/world_map.gd" id="19_vkds1"]
 [ext_resource type="Texture2D" uid="uid://oprxfcb2ymfp" path="res://textures/world_map.png" id="21_2jq8d"]
@@ -26,6 +27,7 @@
 [ext_resource type="Script" uid="uid://dl7g0i6bknwt0" path="res://scripts/prefabs/shop_door.gd" id="23_6crj1"]
 [ext_resource type="PackedScene" uid="uid://dnoda1mdtnx6k" path="res://scenes/prefabs/lantern.tscn" id="23_yx0g6"]
 [ext_resource type="Texture2D" uid="uid://b78oflcsnatbr" path="res://textures/storefronts/popu.png" id="24_g4quh"]
+[ext_resource type="Script" uid="uid://dc6ap8qj1sdma" path="res://scripts/prefabs/training_door.gd" id="26_7sins"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wiqw0"]
 size = Vector3(25.5, 21.5, 18)
@@ -706,6 +708,11 @@ transform = Transform3D(1, 0, 0, 0, 1.3907092e-07, -1, 0, 1, 1.3907092e-07, 1.25
 size = Vector3(3.5, 0.001, 1)
 texture_albedo = ExtResource("16_g4quh")
 
+[node name="Decal3" type="Decal" parent="Map/Props" unique_id=221409741]
+transform = Transform3D(1, 0, 0, 0, 1.3907092e-07, -1, 0, 1, 1.3907092e-07, 12.75, 3.5, -0.25000003)
+size = Vector3(3.5, 0.001, 1)
+texture_albedo = ExtResource("18_ftoi6")
+
 [node name="WorldEnvironment" parent="." unique_id=972144381 instance=ExtResource("22_2chwa")]
 
 [node name="WorldMap" type="Sprite3D" parent="." unique_id=1853133239]
@@ -766,12 +773,24 @@ metadata/_custom_type_script = "uid://mexuklilegsg"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RecyclingCenterDoor/InteractArea" unique_id=338145917]
 shape = SubResource("BoxShape3D_dvvib")
 
-[node name="Storefront" type="Sprite3D" parent="." unique_id=943146479]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 2, -0.749)
+[node name="TrainingDoor" type="Sprite3D" parent="." unique_id=1738125860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 1.25, -1)
 pixel_size = 0.0625
 shaded = true
-texture_filter = 2
-texture = ExtResource("22_680rr")
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("22_vkds1")
+script = ExtResource("26_7sins")
+
+[node name="InteractArea" type="Area3D" parent="TrainingDoor" unique_id=1552150849]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("22_bjggk")
+label = "RECYCLING"
+metadata/_custom_type_script = "uid://mexuklilegsg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingDoor/InteractArea" unique_id=2129546806]
+shape = SubResource("BoxShape3D_dvvib")
 
 [node name="Storefront2" type="Sprite3D" parent="." unique_id=687154378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2, -0.749)
@@ -779,6 +798,13 @@ pixel_size = 0.0625
 shaded = true
 texture_filter = 2
 texture = ExtResource("24_g4quh")
+
+[node name="Storefront" type="Sprite3D" parent="." unique_id=943146479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 2, -0.749)
+pixel_size = 0.0625
+shaded = true
+texture_filter = 2
+texture = ExtResource("22_680rr")
 
 [connection signal="interact" from="WorldMap/InteractArea" to="WorldMap" method="_on_interact_area_interact"]
 [connection signal="selection_entered" from="WorldMap/InteractArea" to="WorldMap" method="_on_interact_area_selection_entered"]
@@ -789,3 +815,6 @@ texture = ExtResource("24_g4quh")
 [connection signal="interact" from="RecyclingCenterDoor/InteractArea" to="RecyclingCenterDoor" method="_on_interact_area_interact"]
 [connection signal="selection_entered" from="RecyclingCenterDoor/InteractArea" to="RecyclingCenterDoor" method="_on_interact_area_selection_entered"]
 [connection signal="selection_exited" from="RecyclingCenterDoor/InteractArea" to="RecyclingCenterDoor" method="_on_interact_area_selection_exited"]
+[connection signal="interact" from="TrainingDoor/InteractArea" to="TrainingDoor" method="_on_interact_area_interact"]
+[connection signal="selection_entered" from="TrainingDoor/InteractArea" to="TrainingDoor" method="_on_interact_area_selection_entered"]
+[connection signal="selection_exited" from="TrainingDoor/InteractArea" to="TrainingDoor" method="_on_interact_area_selection_exited"]

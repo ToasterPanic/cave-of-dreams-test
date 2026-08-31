@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://dpsg72h5g7436"
+path="res://.godot/imported/training.map-6918d18cea623ca78d76ef72713cf987.tres"
+
+[deps]
+
+source_file="res://maps/training.map"
+dest_files=["res://.godot/imported/training.map-6918d18cea623ca78d76ef72713cf987.tres"]
+
+[params]
+

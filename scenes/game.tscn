@@ -18,7 +18,6 @@
 [ext_resource type="Texture2D" uid="uid://cc13ua30q6mrx" path="res://textures/ui/stamina_1.png" id="13_ir15t"]
 [ext_resource type="Texture2D" uid="uid://dauoebs801ngm" path="res://addons/super_awesome_input_icons/textures/keyboard/question.png" id="17_264po"]
 [ext_resource type="Script" uid="uid://b2maxk5g6yb0i" path="res://addons/super_awesome_input_icons/classes/input_icon_texture_rect.gd" id="18_1kice"]
-[ext_resource type="PackedScene" uid="uid://bvambkb32aoha" path="res://scenes/ui/shop_item_button.tscn" id="18_264po"]
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_yqjtg"]
 auto_exposure_scale = 0.3
@@ -74,8 +73,32 @@ font_size = 24
 [sub_resource type="LabelSettings" id="LabelSettings_nyih0"]
 font_size = 32
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ssvqc"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
 [sub_resource type="LabelSettings" id="LabelSettings_264po"]
 outline_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_264po"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_rhjac"]
 font_size = 32
@@ -430,21 +453,24 @@ anchor_bottom = 1.0
 offset_right = 512.0
 grow_vertical = 2
 
-[node name="Box" type="VBoxContainer" parent="UI/Inventory" unique_id=1966717886]
+[node name="Scroll" type="ScrollContainer" parent="UI/Inventory" unique_id=993056753]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Inventory/Scroll" unique_id=1966717886]
 custom_minimum_size = Vector2(512, 0)
 custom_maximum_size = Vector2(512, -1)
 layout_mode = 2
 
-[node name="Title" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=288147966]
+[node name="Title" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=288147966]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Inventory/Box/Title" unique_id=1225313327]
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/Title" unique_id=1225313327]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "EQUIPPED"
 label_settings = SubResource("LabelSettings_ssvqc")
 
-[node name="InputIconTextureRect" type="TextureRect" parent="UI/Inventory/Box/Title" unique_id=920464434]
+[node name="InputIconTextureRect" type="TextureRect" parent="UI/Inventory/Scroll/Box/Title" unique_id=920464434]
 custom_maximum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 10
@@ -454,65 +480,63 @@ script = ExtResource("18_1kice")
 action_name = "inventory"
 metadata/_custom_type_script = "uid://b2maxk5g6yb0i"
 
-[node name="RecyclingInfo" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=802443235]
+[node name="RecyclingInfo" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=802443235]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Inventory/Box/RecyclingInfo" unique_id=1662832298]
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/RecyclingInfo" unique_id=1662832298]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Right-click any item in your inventory to sell it.
 "
 label_settings = SubResource("LabelSettings_1kice")
 
-[node name="ShopItems" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=1509780824]
+[node name="ApplyStickerInfo" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=1987916874]
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/ApplyStickerInfo" unique_id=1654951221]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Left-click any compatible item to place a sticker on it. Items that are grayed out are incompatible."
+label_settings = SubResource("LabelSettings_1kice")
+
+[node name="ShopItems" type="HFlowContainer" parent="UI/Inventory/Scroll/Box" unique_id=1509780824]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 
-[node name="ItemButton" parent="UI/Inventory/Box/ShopItems" unique_id=1888094213 instance=ExtResource("18_264po")]
+[node name="EquippedTitle" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=212672275]
 layout_mode = 2
 
-[node name="ItemButton2" parent="UI/Inventory/Box/ShopItems" unique_id=771367488 instance=ExtResource("18_264po")]
-layout_mode = 2
-
-[node name="ItemButton3" parent="UI/Inventory/Box/ShopItems" unique_id=2068375852 instance=ExtResource("18_264po")]
-layout_mode = 2
-
-[node name="ItemButton4" parent="UI/Inventory/Box/ShopItems" unique_id=949482199 instance=ExtResource("18_264po")]
-layout_mode = 2
-
-[node name="EquippedTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=212672275]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="UI/Inventory/Box/EquippedTitle" unique_id=832635620]
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/EquippedTitle" unique_id=832635620]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "EQUIPPED"
 label_settings = SubResource("LabelSettings_nyih0")
 
-[node name="InventoryInfo" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=624840497]
+[node name="InventoryInfo" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=624840497]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Inventory/Box/InventoryInfo" unique_id=794177009]
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/InventoryInfo" unique_id=794177009]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "0/2 weapons, 0/2 utilities"
 
-[node name="Equipped" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=1320056525]
+[node name="Equipped" type="HFlowContainer" parent="UI/Inventory/Scroll/Box" unique_id=1320056525]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
-[node name="InventoryTitle" type="HBoxContainer" parent="UI/Inventory/Box" unique_id=1858989322]
+[node name="InventoryTitle" type="HBoxContainer" parent="UI/Inventory/Scroll/Box" unique_id=1858989322]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="UI/Inventory/Box/InventoryTitle" unique_id=1600902761]
+[node name="Label" type="Label" parent="UI/Inventory/Scroll/Box/InventoryTitle" unique_id=1600902761]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "INVENTORY"
 label_settings = SubResource("LabelSettings_nyih0")
 
-[node name="Inventory" type="HFlowContainer" parent="UI/Inventory/Box" unique_id=288014666]
+[node name="Inventory" type="HFlowContainer" parent="UI/Inventory/Scroll/Box" unique_id=288014666]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
@@ -525,6 +549,7 @@ offset_bottom = 64.025
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ssvqc")
 
 [node name="Flow" type="HBoxContainer" parent="UI/ItemTooltip" unique_id=480635268]
 layout_mode = 2
@@ -636,6 +661,7 @@ offset_bottom = 24.0
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_264po")
 
 [node name="Flow" type="HBoxContainer" parent="UI/InteractTooltip" unique_id=1332327284]
 layout_mode = 2

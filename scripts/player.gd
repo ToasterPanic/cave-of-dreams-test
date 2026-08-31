@@ -549,7 +549,7 @@ func _process(delta: float) -> void:
 			if get_my_weapon_info("ranged_weapon") or !$CursorFinder.is_colliding() or (!is_on_floor() and Input.is_action_pressed("alternate")):
 				if !get_my_weapon_info("ranged_weapon") and !is_on_floor() and Input.is_action_pressed("alternate"): $DreamerBody/Animator.set("parameters/dive_attack/blend_amount", 1.0)
 				
-				for n in game.get_node("Entities").get_children():
+				for n in get_tree().get_nodes_in_group("entity"):
 					if !("health" in n): continue
 					if n.health <= 0: continue
 					
